@@ -338,7 +338,7 @@ describe("persistent saves", () => {
 
 
 describe("small-association preliminary and open qualifying rounds", () => {
-  it("restricts the preliminary round to clubs outside the top ten associations", () => {
+  it("sends the 555 lowest-ranked clubs to the preliminary round and randomizes their pairings", () => {
     const world=startTournament(createWorld(42));
     const tournament=world.currentTournament;
     expect(tournament.roundName).toBe("Preliminary Round");
@@ -346,10 +346,18 @@ describe("small-association preliminary and open qualifying rounds", () => {
     expect(tournament.directEntryCount).toBe(421);
     expect(tournament.roundMatches).toHaveLength(277);
     expect(tournament.byes).toHaveLength(1);
+    const ranked=Object.keys(world.teams).sort((a,b)=>
+      (world.teams[b].elo-world.teams[a].elo) ||
+      CLUB_BY_ID[a].name.localeCompare(CLUB_BY_ID[b].name)
+    );
+    const expectedDirect=ranked.slice(0,421);
+    const expectedPreliminary=ranked.slice(421);
+    expect(new Set(tournament.currentEntrants)).toEqual(new Set(expectedPreliminary));
+    expect(new Set(tournament.directEntrants)).toEqual(new Set(expectedDirect));
+    expect(tournament.byes).toEqual([expectedPreliminary[0]]);
     const ids=tournament.roundMatches.flatMap(f=>[f.homeId,f.awayId]);
     expect([...ids,...tournament.byes]).toHaveLength(555);
-    expect([...ids,...tournament.byes].every(id=>CLUB_BY_ID[id].associationRank>10)).toBe(true);
-    expect(tournament.directEntrants.every(id=>CLUB_BY_ID[id].associationRank<=10)).toBe(true);
+    expect(new Set([...ids,...tournament.byes])).toEqual(new Set(expectedPreliminary));
   });
 
   it("uses a fully open random cut in qualification to create 512 main-round entrants", () => {
