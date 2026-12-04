@@ -613,3 +613,60 @@ export function simulateRound(inputWorld) {
       world.currentTournament?.roundNo !== startingRoundNo
   };
 }
+
+export function getHistoryHighlights(world) {
+  const records = world.matchHistory ?? [];
+  const biggestWin = [...records].sort((a, b) =>
+    (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
+    ((b.homeScore + b.awayScore) - (a.homeScore + a.awayScore))
+  )[0] ?? null;
+  const biggestUpset = [...records].sort((a, b) => b.upsetProbability - a.upsetProbability)[0] ?? null;
+  const mostGoals = [...records].sort((a, b) =>
+    ((b.homeScore + b.awayScore) - (a.homeScore + a.awayScore))
+  )[0] ?? null;
+  return { biggestWin, biggestUpset, mostGoals };
+}
+
+export function createNewWorldFrom(currentWorld) {
+  const archives = [...(currentWorld.archives ?? []), currentWorld];
+  return { active: createWorld(currentWorld.number + 1), archives };
+}
+export function serializeSave(world, archives = []) {
+  return { schemaVersion: SAVE_SCHEMA, active: world, archives };
+}
+export function hydrateSave(value) {
+  if (!value || ![1, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
+  const active = value.active;
+  if (!active.completedTournaments) active.completedTournaments = [];
+  if (!active.matchHistory) active.matchHistory = [];
+  if (!active.teamTournamentHistory) active.teamTournamentHistory = {};
+  if (!active.archives) active.archives = [];
+  for (const [id, team] of Object.entries(active.teams)) {
+    if (!team.stats) team.stats = emptyTeamStats();
+    if (!Array.isArray(team.rankHistory)) team.rankHistory = [];
+    if (!team.baseElo) team.baseElo = CLUB_BY_ID[id]?.baseElo ?? team.elo ?? 1000;
+    if (!team.baseRating) team.baseRating = CLUB_BY_ID[id]?.baseRating ?? 50;
+    if (!team.peakElo) team.peakElo = team.elo ?? team.baseElo;
+    if (!team.bestRank) team.bestRank = team.startRank || 0;
+  }
+  const ids = Object.keys(active.teams);
+  if (active.currentTournament) {
+    if (!Array.isArray(active.currentTournament.entrants) || active.currentTournament.entrants.length !== ids.length) {
+      active.currentTournament.entrants = ids;
+    }
+    if (!Array.isArray(active.currentTournament.currentEntrants)) {
+      active.currentTournament.currentEntrants = [
+        ...(active.currentTournament.byes ?? []),
+        ...(active.currentTournament.roundMatches ?? []).flatMap((fixture) => [fixture.homeId, fixture.awayId])
+      ];
+    }
+    if (!active.currentTournament.eliminated) active.currentTournament.eliminated = {};
+  }
+  for (const archived of value.archives ?? []) {
+    if (!archived.teamTournamentHistory) archived.teamTournamentHistory = {};
+    for (const team of Object.values(archived.teams ?? {})) {
+      if (!Array.isArray(team.rankHistory)) team.rankHistory = [];
+    }
+  }
+  return { active, archives: value.archives ?? [] };
+}
