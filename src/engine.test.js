@@ -35,6 +35,21 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["portugal-fc-arouca"].baseElo).toBe(1577);
   });
 
+
+  it("uses published individual ClubElo ratings for Red Star and previously estimated clubs", () => {
+    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1671);
+    expect(CLUB_BY_ID["serbia-red-star-belgrade"].ratingConfidence).toBe("individual");
+    expect(CLUB_BY_ID["spain-girona-fc"].baseElo).toBe(1718);
+    expect(CLUB_BY_ID["france-stade-rennais-fc"].baseElo).toBe(1729);
+    expect(CLUB_BY_ID["germany-sc-freiburg"].baseElo).toBe(1803);
+    expect(CLUB_BY_ID["russia-zenit-st-petersburg"].baseElo).toBe(1818);
+    expect(CLUB_BY_ID["norway-fk-bod-glimt"].baseElo).toBe(1786);
+    expect(CLUB_BY_ID["portugal-fc-vizela"].baseElo).toBe(1447);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(560);
+    const redStarRank = rankTeams(createWorld(99)).find((row) => row.club.id === "serbia-red-star-belgrade").rank;
+    expect(redStarRank).toBeLessThan(200);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
