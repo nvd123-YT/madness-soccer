@@ -19038,7 +19038,7 @@
       "baseRating": 36,
       "baseElo": 1282,
       "initialElo": 1282,
-      "logoUrl": "https://assets.football-logos.cc/logos/azerbaijan/3000x3000/sumqayit.33ac21d2.png",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Sumqayit_logo_purple.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1375,
       "ratingConfidence": "individual",
@@ -19047,9 +19047,9 @@
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 13,
       "ratingDate": "2026-12-04",
-      "logoSource": "football-logos.cc (credit required; club owns trademark)",
-      "logoSourceUrl": "https://football-logos.cc/azerbaijan/sumqayit/",
-      "logoMatch": "Exact Sumqayıt FK crest; not Standard Sumqayıt"
+      "logoSource": "Wikimedia Commons · Fərhad Bayramov · CC BY-SA 4.0",
+      "logoSourceUrl": "https://commons.wikimedia.org/wiki/File:Sumqayit_logo_purple.png",
+      "logoMatch": "Exact Sumqayıt FK current purple crest; high-resolution transparent PNG"
     },
     {
       "id": "israel-hapoel-ironi-kiryat-shmona",
