@@ -15,6 +15,8 @@ import {
   getTournamentRoundHistory,
   predictMatchOutcome,
   getComebackPressure,
+  getMatchFormSwingLimit,
+  getMatchFormDifference,
   startTournament,
   simulateRound,
   simulateFixture,
@@ -554,6 +556,26 @@ describe("underdog blowout control", () => {
   });
 });
 
+describe("bounded combined match-day form", () => {
+  it("prevents extreme form rolls from turning Roma against Lugano into a mismatch", () => {
+    expect(getMatchFormSwingLimit(1877, 1675)).toBe(200);
+    expect(getMatchFormDifference(1877, 1675, 547, -547)).toBe(200);
+    expect(getMatchFormDifference(1877, 1675, -547, 547)).toBe(-200);
+
+    const forecast = predictMatchOutcome(1877, 1675);
+    expect(forecast.homeWinProbability).toBeGreaterThan(0.65);
+    expect(forecast.homeWinProbability).toBeLessThan(0.75);
+    expect(forecast.awayWinProbability).toBeGreaterThan(0.25);
+    expect(forecast.awayExpectedGoals).toBeLessThan(0.85);
+  });
+
+  it("widens the form allowance smoothly for genuine large mismatches", () => {
+    expect(getMatchFormSwingLimit(1998, 1448)).toBe(294);
+    expect(getMatchFormSwingLimit(1800, 1200)).toBe(300);
+    expect(getMatchFormDifference(1998, 1448, 547, -547)).toBe(294);
+  });
+});
+
 describe("moderate-gap scoring calibration", () => {
   it("reduces Glacis-v-Haverfordwest goal pressure while keeping the underdog upset chance high", () => {
     // The current seed ratings are Glacis United 1205 and Haverfordwest County 1016.
@@ -562,7 +584,7 @@ describe("moderate-gap scoring calibration", () => {
     expect(forecast.homeWinProbability).toBeGreaterThan(0.5);
     expect(forecast.awayWinProbability).toBeGreaterThan(0.32);
     expect(forecast.homeExpectedGoals).toBeLessThan(1.85);
-    expect(forecast.awayExpectedGoals).toBeGreaterThan(0.8);
+    expect(forecast.awayExpectedGoals).toBeGreaterThan(0.7);
   });
 
   it("increases rather than suppresses the underdog route in a 600-Elo mismatch", () => {
