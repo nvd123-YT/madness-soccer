@@ -1096,7 +1096,7 @@ describe("Liechtenstein senior-club field and UEFA representation", () => {
   it("uses the current Sumqayıt FK identity, 2026-12-04 ClubElo value and correct crest", () => {
     expect(CLUB_BY_ID["azerbaijan-sumqayit-fk"]).toMatchObject({
       name:"Sumqayıt FK",baseElo:1282,ratingConfidence:"individual",
-      logoUrl:"https://assets.football-logos.cc/logos/azerbaijan/3000x3000/sumqayit.33ac21d2.png"
+      logoUrl:"https://upload.wikimedia.org/wikipedia/commons/7/7b/Sumqayit_logo_purple.png"
     });
     expect(CLUB_BY_ID["azerbaijan-fk-standard-sumgayit"]).toBeUndefined();
   });
