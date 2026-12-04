@@ -949,13 +949,13 @@ describe("extended history records", () => {
   it("identifies home and away wins and match-stat records separately", () => {
     const records = [
       {homeId:"h",awayId:"a",homeScore:7,awayScore:1,winnerId:"h",upsetProbability:4,homeStats:{shots:14,xg:2.4,corners:8,yellowCards:2,redCards:0},awayStats:{shots:3,xg:0.2,corners:1,yellowCards:1,redCards:1}},
-      {homeId:"b",awayId:"c",homeScore:0,awayScore:6,winnerId:"c",upsetProbability:88,homeStats:{shots:2,xg:0.1,corners:0,yellowCards:3,redCards:0},awayStats:{shots:16,xg:3.8,corners:9,yellowCards:0,redCards:0}}
+      {homeId:"b",awayId:"c",homeScore:0,awayScore:6,winnerId:"c",upsetProbability:88,homeStats:{shots:2,xg:0.1,corners:2,yellowCards:3,redCards:0},awayStats:{shots:16,xg:3.8,corners:10,yellowCards:0,redCards:0}}
     ];
     const highlights = getHistoryHighlights({matchHistory:records});
     expect(highlights.biggestWin.homeId).toBe("h");
     expect(highlights.biggestHomeWin.homeId).toBe("h");
     expect(highlights.biggestAwayWin.awayId).toBe("c");
-    expect(highlights.mostTeamGoals.awayId).toBe("c");
+    expect(highlights.mostTeamGoals.homeId).toBe("h");
     expect(highlights.mostShots.awayId).toBe("c");
     expect(highlights.highestXg.awayId).toBe("c");
     expect(highlights.mostCorners.awayId).toBe("c");
