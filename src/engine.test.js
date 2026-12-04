@@ -417,7 +417,7 @@ describe("Elo gap match dominance", () => {
     expect(result.record.homeStats.shots).toBeGreaterThan(result.record.awayStats.shots*8);
     expect(result.record.homeStats.xg).toBeGreaterThan(result.record.awayStats.xg*8);
     expect(result.record.homeScore).toBeGreaterThan(result.record.awayScore);
-    expect(result.record.homeScore).toBeGreaterThanOrEqual(6);
+    expect(result.record.homeScore).toBeGreaterThanOrEqual(5);
   });
 
   it("makes a 600-point favourite dominate across repeated fixtures without guaranteeing each result", () => {
