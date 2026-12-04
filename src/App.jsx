@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CLUBS, CLUB_BY_ID, TOTAL_CLUBS, createWorld, startTournament, startMatch,
   nextScheduledFixture, stepMatch, simulateRest, simulateRound, simulateFixture, resetTournament,
-  rankTeams, getHistoryHighlights, createNewWorldFrom, serializeSave, hydrateSave
+  rankTeams, getHistoryHighlights, getUpsetLeaderboard, createNewWorldFrom, serializeSave, hydrateSave
 } from "./engine";
 import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
@@ -12,7 +12,8 @@ const NAV = [
   { id: "tournament", label: "Tournament", icon: "⚽" },
   { id: "rankings", label: "World rankings", icon: "↗" },
   { id: "clubs", label: "Club directory", icon: "♜" },
-  { id: "history", label: "History & records", icon: "◷" }
+  { id: "history", label: "History & records", icon: "◷" },
+  { id: "upsets", label: "Upsets", icon: "↯" }
 ];
 const fmt = (value) => Math.round(Number(value) || 0).toLocaleString("en-US");
 const dateFmt = (value) => value ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -140,6 +141,7 @@ export default function App() {
     const emptyWorld = { matchHistory: allRecords };
     return getHistoryHighlights(emptyWorld);
   }, [allRecords]);
+  const allUpsets = useMemo(() => getUpsetLeaderboard(allRecords), [allRecords]);
   const currentLeader = ranking[0];
   const selectedClub = selectedClubId ? CLUB_BY_ID[selectedClubId] : null;
   const selectedMatch = selectedMatchId ? allRecords.find(record=>record.id===selectedMatchId) : null;
@@ -315,6 +317,7 @@ export default function App() {
       {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
       {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} onClub={openClub} />}
       {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} allCompleted={allCompleted} highlights={highlights} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
+      {activeTab === "upsets" && <UpsetsPage upsets={allUpsets} onClub={openClub} onOpenMatch={openMatch} />}
     </main>
 
     <footer className="footer">
@@ -541,6 +544,47 @@ function ClubDirectory({ clubs, search, setSearch, onClub }) {
       </button>;
     })}</div>
     {!groups.length&&<EmptyState title="No clubs found" text="Try a different search."/>}
+  </div>;
+}
+
+function UpsetsPage({ upsets, onClub, onOpenMatch }) {
+  const leading = upsets[0];
+  const averageOdds = upsets.length
+    ? upsets.reduce((sum, record) => sum + winnerWinChance(record), 0) / upsets.length
+    : null;
+  return <div className="page-stack">
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow">THE UNLIKELIEST RESULTS</div>
+        <h1>The <em>upsets</em></h1>
+        <p>Every underdog victory from every saved world, ranked by how unlikely the winner was before kick-off.</p>
+      </div>
+      <div className="rank-total"><strong>{fmt(upsets.length)}</strong><span>UPSETS RECORDED</span></div>
+    </div>
+    <section className="upset-summary-grid">
+      <Metric label="Craziest winner" value={leading ? winnerWinChance(leading).toFixed(1) + "%" : "—"} detail={leading ? clubName(leading.winnerId) + " pre-match win chance" : "No upsets recorded yet"} accent="metric-leader" />
+      <Metric label="Average winner odds" value={averageOdds === null ? "—" : averageOdds.toFixed(1) + "%"} detail="Across all recorded upsets" />
+      <Metric label="Worlds represented" value={fmt(new Set(upsets.map(record => record.worldNo)).size)} detail="Archived and current worlds" />
+    </section>
+    <section className="panel upset-list-panel">
+      <SectionTitle eyebrow="RANKED BY SURPRISE" title="Every upset" aside={<span className="muted-counter">Lowest winner probability first</span>} />
+      {upsets.length ? <div className="upset-list">
+        {upsets.map((record, index) => {
+          const winnerOdds = winnerWinChance(record);
+          const winner = record.winnerId;
+          return <article className="upset-row" key={(record.worldId ?? record.worldNo ?? "world") + "-" + record.id}>
+            <div className={"upset-rank " + (index < 3 ? "top-three" : "")}>{String(index + 1).padStart(2, "0")}</div>
+            <div className="upset-severity"><strong>{winnerOdds.toFixed(1)}%</strong><span>WIN CHANCE</span><small>{(100 - winnerOdds).toFixed(1)}% upset</small></div>
+            <div className="upset-main">
+              <div className="upset-winner-line"><span className="eyebrow">UNDERDOG WINNER</span><button onClick={() => onClub(winner)}>{clubName(winner)} <span>↗</span></button></div>
+              <MatchScore record={record} compact onClub={onClub} />
+              <div className="upset-meta"><span>WORLD {record.worldNo ?? "—"} · CUP {record.tournamentNo ?? "—"}</span><span>{record.roundName}</span><span>{dateFmt(record.playedAt)}</span></div>
+            </div>
+            <button className="upset-details" onClick={() => onOpenMatch(record.id)}>Full stats ↗</button>
+          </article>;
+        })}
+      </div> : <EmptyState title="No upsets yet" text="The first underdog victory will appear here. Every later upset will be added automatically and ranked by its pre-match odds." />}
+    </section>
   </div>;
 }
 
