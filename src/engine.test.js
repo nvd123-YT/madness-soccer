@@ -11,6 +11,7 @@ import {
   getAssociationCoefficientRankings,
   getAllTimeClubRecords,
   startMatch,
+  stepMatch,
   getTournamentRoundHistory,
   predictMatchOutcome,
   startTournament,
