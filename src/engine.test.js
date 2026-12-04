@@ -56,7 +56,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["turkiye-istanbul-basaksehir-fk"].baseElo).toBe(1654);
     expect(CLUB_BY_ID["austria-wsg-tirol"].baseElo).toBe(1449);
     expect(CLUB_BY_ID["switzerland-grasshopper-club-zurich"].baseElo).toBe(1445);
-    expect(CLUB_BY_ID["switzerland-fc-zurich"].baseElo).toBe(1495);
+    expect(CLUB_BY_ID["switzerland-fc-zurich"].baseElo).toBe(1492);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(570);
   });
 
@@ -100,7 +100,7 @@ describe("club field and ranking", () => {
   it("verifies additional Balkan, Baltic and micro-league ClubElo country tables", () => {
     expect(CLUB_BY_ID["faroe-islands-ki-klaksvik"].baseElo).toBe(1410);
     expect(CLUB_BY_ID["georgia-fc-iberia-1999"].baseElo).toBe(1393);
-    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
+    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1386);
     expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
     expect(CLUB_BY_ID["slovenia-nk-celje"].baseElo).toBe(1532);
     expect(CLUB_BY_ID["lithuania-kauno-zalgiris"].baseElo).toBe(1384);
@@ -159,6 +159,20 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["france-grenoble-foot"].logoUrl).toContain("/france/Grenoble_Foot_38.svg");
   });
 
+
+  it("maps all ten Faroese club crests to the correctly identified badges", () => {
+    const faroeseIds = [
+      "faroe-islands-argja-boltfelag", "faroe-islands-b36-torshavn",
+      "faroe-islands-b68-toftir", "faroe-islands-07-vestur",
+      "faroe-islands-eb-streymur", "faroe-islands-hb-torshavn",
+      "faroe-islands-ki-klaksvik", "faroe-islands-nsi-runavik",
+      "faroe-islands-skala-if", "faroe-islands-vikingur-g-ta"
+    ];
+    expect(faroeseIds.every((id) => CLUB_BY_ID[id].logoUrl?.includes("/faroe-islands/700x700/"))).toBe(true);
+    expect(faroeseIds.every((id) => CLUB_BY_ID[id].logoSource === "football-logos.cc (attribution required)")).toBe(true);
+    expect(faroeseIds.every((id) => CLUB_BY_ID[id].logoAttributionUrl === "https://football-logos.cc/faroe-islands/")).toBe(true);
+  });
+
   it("assigns a unique, fully numbered world ranking", () => {
     const world = createWorld(1);
     const ranking = rankTeams(world);
@@ -175,7 +189,7 @@ describe("starting Elo calibration", () => {
     expect(CLUB_BY_ID["germany-bayern-munich"].baseElo).toBe(2027);
     expect(CLUB_BY_ID["denmark-br-ndby-if"].baseElo).toBe(1575);
     expect(CLUB_BY_ID["gibraltar-lincoln-red-imps-fc"].baseElo).toBe(1349);
-    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(965);
     expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
     expect(CLUB_BY_ID["san-marino-sp-tre-penne"].baseElo).toBe(1004);
     expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1133)).toBe(true);
@@ -192,7 +206,7 @@ describe("starting Elo calibration", () => {
   });
 
   it("keeps the expanded verified crest coverage", () => {
-    expect(CLUBS.filter((club) => club.logoUrl).length).toBeGreaterThanOrEqual(880);
+    expect(CLUBS.filter((club) => club.logoUrl).length).toBeGreaterThanOrEqual(893);
     expect(CLUB_BY_ID["russia-zenit-st-petersburg"].logoUrl).toContain("/logos/russia/Zenit.svg");
     expect(CLUB_BY_ID["germany-sc-paderborn-07"].logoUrl).toContain("/logos/germany/SC_Paderborn.svg");
   });

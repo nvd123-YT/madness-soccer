@@ -16,12 +16,12 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 
 - Each club has a fixed `baseElo` and a separate 0–100 `baseRating` display. A new world resets to these baselines; match results change current Elo only.
 - The single global ranking is numbered from **#1 to #976**. Current rank, starting rank, best rank and Elo are shown on club profiles. A complete ranking snapshot is stored for every club after each completed tournament round.
-- Starting seeds use the dated **4 December 2026 ClubElo** snapshot. Individual ratings are used where ClubElo lists the club; the remaining clubs use their division average plus a small deterministic club-specific spread.
+- Starting seeds use dated **ClubElo country tables**, with the snapshot date stored per club. As of this data refresh, **779 of 976 clubs have individually published ClubElo ratings**, 184 retain clearly labelled division-average estimates, and 13 retain domestic-table-position estimates. The remaining estimates are not presented as individually verified ClubElo values.
 - Division averages deliberately allow strong second-tier teams to compete with top-flight clubs. For example, the English Championship average is **1613**, compared with **1614** for Belgium's top flight and **1606** for Türkiye's top flight. The Belgian Challenger Pro League average is 1393 and Türkiye's TFF 1. Lig average is 1523.
 - Official current table positions are imported for Belgium's Challenger Pro League and Türkiye's TFF 1. Lig. Other divisions use ClubElo strength as the performance estimate; their profiles show an Elo-based power rank inside the division rather than inventing a table position.
 - Match Elo uses the standard 400-point expectation curve and a 40-point K-factor. Winning as a large underdog earns much more than beating a similarly weak opponent; losing as a heavy favourite costs much more than losing to a near-equal club.
-- San Marino ratings use the completed 2025/26 domestic table as an ordering input and are capped at 1,010 Elo. Tre Fiori are rated first after winning the 2025/26 championship; every other Sammarinese club is below the cap.
-- Example baseline values: Real Madrid 1998, Bayern Munich 2027, Brøndby IF 1575, Lincoln Red Imps 1349, Tre Fiori 1010 and SS Virtus 1007. These are estimates of team strength, not official FIFA ratings.
+- San Marino clubs use individual ClubElo ratings where listed; the other Sammarinese clubs retain estimates ordered from the completed 2025/26 domestic table. Ratings are no longer artificially capped at 1,010.
+- Example baseline values: Real Madrid 1998, Bayern Munich 2027, Brøndby IF 1575, Lincoln Red Imps 1349, Tre Fiori 965 and SS Virtus 1131. These are club-strength ratings, not official FIFA ratings.
 
 ## Features
 
@@ -61,7 +61,7 @@ The simulator saves automatically in the browser where it is used. Use **Export 
 
 ## Club crests and source quality
 
-The club schema includes verified `logoUrl` links for 837 clubs, matched by exact normalized club name against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), a 4,700+ SVG collection released under the MIT License. Additional country-specific aliases are used where club names differ from the SVG filename (including accents, abbreviations and reserve-team suffixes). Each mapped crest retains its `logoSource`; where there is no unambiguous match, the interface displays a club monogram instead of guessing. Rating data records whether the seed is an individual ClubElo value, a division-average estimate, or a domestic-table adjustment; roster sources and verification links remain with each club.
+The club schema now includes verified crest links for **893 of 976 clubs**. Most are matched against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), an SVG collection released under the MIT License. All ten Faroese clubs in this simulator now have individually matched badges from [football-logos.cc Faroe Islands](https://football-logos.cc/faroe-islands/); that source requests attribution, so the affected club records retain its credit URL. Additional country-specific aliases are used where club names differ from asset filenames. Where there is no unambiguous match, the interface displays a club monogram instead of guessing. Rating data separately records individual ClubElo values, division-average estimates, and domestic-table-position estimates.
 
 The San Marino 2025/26 final league table and championship are reflected in the starting ratings. The FSGC confirms Tre Fiori as champions on 26 April 2026, and the entire division is capped at 1,010 Elo.
 
@@ -76,7 +76,7 @@ The San Marino 2025/26 final league table and championship are reflected in the 
 
 - Club strength: [ClubElo snapshot, 4 December 2026](https://clubelo.com/2026-12-04).
 - San Marino championship: [FSGC confirms Tre Fiori as 2025/26 champions](https://www.fsgc.sm/en/single-news/league-tre-fiori-make-it-nine-scudetto-returns-yellow-and-blue-after-six-years/2162); [2025/26 final table](https://www.forebet.com/en/san-marino/campionato/standing/2025-2026).
-- Club crests: [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), MIT License.
+- Club crests: [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), MIT License; [football-logos.cc Faroe Islands crest catalogue](https://football-logos.cc/faroe-islands/), with attribution as requested.
 - Belgian second-tier table: [Challenger Pro League standings](https://footbleu.com/en/competition/challenger-pro-league-145/classement/), snapshot 29 November 2026.
 - Turkish second-tier table: [Turkish Football Federation league table](https://www.tff.org/?pageID=142), snapshot 4 December 2026.
 - The source URLs, confidence flag, division average, and table-position snapshot are retained on each club record in `src/data/clubs.json`.

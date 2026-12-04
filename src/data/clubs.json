@@ -23491,14 +23491,17 @@
       "baseRating": 27,
       "baseElo": 1178,
       "initialElo": 1178,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/ab.bad28477.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-vikingur-g-ta",
@@ -23515,7 +23518,7 @@
       "baseRating": 35,
       "baseElo": 1270,
       "initialElo": 1270,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/vikingur.4d67a6d1.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "individual",
@@ -23523,7 +23526,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-ki-klaksvik",
@@ -23540,7 +23546,7 @@
       "baseRating": 47,
       "baseElo": 1410,
       "initialElo": 1410,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/klaksvik.dbfa4393.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "individual",
@@ -23548,7 +23554,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-b36-torshavn",
@@ -23565,14 +23574,17 @@
       "baseRating": 27,
       "baseElo": 1175,
       "initialElo": 1175,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/b36-torshavn.30ccb33c.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-07-vestur",
@@ -23589,14 +23601,17 @@
       "baseRating": 27,
       "baseElo": 1170,
       "initialElo": 1170,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/07-vestur.d4acae24.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-eb-streymur",
@@ -23613,14 +23628,17 @@
       "baseRating": 27,
       "baseElo": 1168,
       "initialElo": 1168,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/eb-streymur.7b64d2c3.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-nsi-runavik",
@@ -23637,7 +23655,7 @@
       "baseRating": 41,
       "baseElo": 1338,
       "initialElo": 1338,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/nsi.65fb0566.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "individual",
@@ -23645,7 +23663,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "wales-holywell-town",
@@ -23791,14 +23812,17 @@
       "baseRating": 26,
       "baseElo": 1159,
       "initialElo": 1159,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/b68.3c5a8581.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-hb-torshavn",
@@ -23815,7 +23839,7 @@
       "baseRating": 39,
       "baseElo": 1322,
       "initialElo": 1322,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/hb.c7b6cde6.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "individual",
@@ -23823,7 +23847,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "faroe-islands-skala-if",
@@ -23840,14 +23867,17 @@
       "baseRating": 26,
       "baseElo": 1159,
       "initialElo": 1159,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/faroe-islands/700x700/skala.dc4451ae.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1170.8,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (attribution required)",
+      "logoMatch": "Manually verified club identity",
+      "logoAttributionUrl": "https://football-logos.cc/faroe-islands/"
     },
     {
       "id": "wales-flint-town-united",
