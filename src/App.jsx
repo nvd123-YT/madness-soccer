@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CLUBS, CLUB_BY_ID, TOTAL_CLUBS, createWorld, startTournament, startMatch,
   nextScheduledFixture, stepMatch, simulateRest, simulateRound, simulateFixture, resetTournament,
-  rankTeams, getHistoryHighlights, getUpsetLeaderboard, createNewWorldFrom, serializeSave, hydrateSave
+  rankTeams, getHistoryHighlights, getUpsetLeaderboard, getTournamentRoundHistory, createNewWorldFrom, serializeSave, hydrateSave
 } from "./engine";
 import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
@@ -145,15 +145,6 @@ export default function App() {
   const currentLeader = ranking[0];
   const selectedClub = selectedClubId ? CLUB_BY_ID[selectedClubId] : null;
   const selectedMatch = selectedMatchId ? allRecords.find(record=>record.id===selectedMatchId) : null;
-  const tournamentMatches = useMemo(() => {
-    const q = matchSearch.trim().toLowerCase();
-    if (!q) return fixtures;
-    return fixtures.filter((fixture) => {
-      const h = clubName(fixture.homeId).toLowerCase();
-      const a = clubName(fixture.awayId).toLowerCase();
-      return h.includes(q) || a.includes(q) || fixture.status.includes(q);
-    });
-  }, [fixtures, matchSearch]);
   const filteredRanking = useMemo(() => {
     const q = rankSearch.trim().toLowerCase();
     if (!q) return ranking;
@@ -207,7 +198,7 @@ export default function App() {
     setMatchLimit(48);
     setMatchSearch("");
     setActiveTab("tournament");
-    setToast("The draw is ready. Clubs from outside the top ten associations enter the preliminary round.");
+    setToast("The draw is ready. The 555 lowest-Elo clubs enter the preliminary round; the 421 highest-Elo clubs enter directly in Qualifying Round 2.");
   };
   const beginNewWorld = () => {
     if (!window.confirm("Start a new world? This archives the current world's results and resets every club to its original base Elo.")) return;
@@ -304,7 +295,7 @@ export default function App() {
         highlights={highlights} onTab={setActiveTab} onClub={openClub} onStart={beginTournament}
       />}
       {activeTab === "tournament" && <TournamentPage
-        world={world} fixtures={tournamentMatches} allFixtureCount={fixtures.length}
+        world={world} fixtures={fixtures} allFixtureCount={fixtures.length}
         playedFixtures={playedFixtures} scheduledFixture={scheduledFixture}
         matchSearch={matchSearch} setMatchSearch={setMatchSearch}
         matchLimit={matchLimit} setMatchLimit={setMatchLimit}
@@ -380,7 +371,7 @@ function Overview({ world, ranking, currentLeader, allCompleted, highlights, onT
           <small>{tournament.byes.length ? fmt(tournament.byes.length)+" seeded clubs received byes into the next round." : "Every club in this round has been drawn."}</small>
         </div>
         <button className="button-outline" onClick={() => onTab("tournament")}>View draw →</button>
-      </div> : <div className="empty-inline"><span className="empty-symbol">✳</span><div><strong>The bracket is waiting.</strong><p>Start the first tournament to draw the lowest seeds into the preliminary round.</p></div><button className="button-primary" onClick={onStart}>Create first draw →</button></div>}
+      </div> : <div className="empty-inline"><span className="empty-symbol">✳</span><div><strong>The bracket is waiting.</strong><p>Start the first tournament to send the 555 lowest-Elo clubs into the preliminary round.</p></div><button className="button-primary" onClick={onStart}>Create first draw →</button></div>}
     </section>
 
     <section className="two-column">
@@ -423,7 +414,37 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   const tournament = world.currentTournament;
   const live = world.liveMatch;
   const champion = tournament?.championId ? CLUB_BY_ID[tournament.championId] : null;
-  const remaining = fixtures.filter((fixture) => fixture.status === "scheduled").length;
+  const [selectedRoundNo, setSelectedRoundNo] = useState(null);
+  useEffect(() => {
+    setSelectedRoundNo(tournament?.roundNo ?? null);
+  }, [tournament?.id, tournament?.roundNo]);
+  const archivedRounds = useMemo(
+    () => tournament ? getTournamentRoundHistory(world, tournament.number) : [],
+    [world, tournament?.number]
+  ).map((round, index) => ({ ...round, roundNo: index + 1 }));
+  const currentRound = tournament ? {
+    roundNo: tournament.roundNo,
+    roundName: tournament.roundName,
+    fixtures: tournament.roundMatches ?? [],
+    byes: tournament.byes ?? [],
+    entrants: tournament.currentEntrants ?? []
+  } : null;
+  const roundViews = !tournament ? [] : champion
+    ? archivedRounds
+    : [...archivedRounds.filter((round) => round.roundName !== tournament.roundName), currentRound]
+      .sort((a, b) => a.roundNo - b.roundNo);
+  const activeRoundNo = roundViews.some((round) => round.roundNo === selectedRoundNo)
+    ? selectedRoundNo : (roundViews.at(-1)?.roundNo ?? tournament?.roundNo ?? null);
+  const viewedRound = roundViews.find((round) => round.roundNo === activeRoundNo) ?? currentRound;
+  const viewingCurrentRound = Boolean(tournament && viewedRound?.roundNo === tournament.roundNo);
+  const roundFixtures = viewedRound?.fixtures ?? fixtures;
+  const query = matchSearch.trim().toLowerCase();
+  const visibleFixtures = query ? roundFixtures.filter((fixture) =>
+    clubName(fixture.homeId).toLowerCase().includes(query) ||
+    clubName(fixture.awayId).toLowerCase().includes(query) ||
+    fixture.status.includes(query)
+  ) : roundFixtures;
+  const remaining = (tournament?.roundMatches ?? fixtures).filter((fixture) => fixture.status === "scheduled").length;
   return <div className="page-stack">
     <div className="page-heading">
       <div><div className="eyebrow">THE BRACKET IS UNFORGIVING</div><h1>Tournament <em>centre</em></h1><p>One match. One winner. Every club starts with a chance.</p></div>
@@ -432,18 +453,27 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
     {!tournament ? <EmptyState title="The first draw has not been made" text="976 clubs are waiting. Clubs from smaller associations enter the preliminary round, then join the top ten associations in qualification." /> :
       <>
         <div className="round-header panel"><div className="round-burst">R{tournament.roundNo}</div><div className="round-head-copy"><span className="eyebrow">TOURNAMENT #{tournament.number}</span><h2>{champion ? "The crown has been claimed" : tournament.roundName}</h2><p>{champion ? champion.name + " are the champions." : fmt(remaining)+" fixtures still to play in this round."}</p></div><div className="round-counter"><strong>{fmt(playedFixtures)}<i>/</i>{fmt(allFixtureCount)}</strong><span>MATCHES COMPLETE</span><div className="mini-progress"><span style={{width:(allFixtureCount?playedFixtures/allFixtureCount*100:0)+"%"}} /></div></div></div>
-        {tournament.roundName === "Preliminary Round" && !champion && <div className="prelim-note"><span>✳</span><div><strong>PRELIMINARY ROUND · SMALL-ASSOCIATION ENTRY</strong><p>Only clubs from outside the top ten UEFA associations enter: {fmt(tournament.preliminaryTeamCount)} clubs, {fmt(tournament.byes.length)} bye and {fmt(tournament.roundMatches.length)} open-draw ties. The {fmt(tournament.directEntryCount)} clubs from the top ten associations enter in the qualifying round.</p></div></div>}
-        {tournament.roundName === "Qualifying Round" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND · MAIN FIELD CUT</strong><p>The preliminary survivors join all {fmt(tournament.directEntryCount)} top-ten-association clubs. {fmt(tournament.byes.length)} clubs receive randomly assigned byes; the rest are randomly drawn to create the 512-club main draw.</p></div></div>}
+        {tournament.roundName === "Preliminary Round" && !champion && <div className="prelim-note"><span>✳</span><div><strong>PRELIMINARY ROUND · SMALL-ASSOCIATION ENTRY</strong><p>The 555 lowest clubs on the global Elo ladder enter: {fmt(tournament.preliminaryTeamCount)} clubs, {fmt(tournament.byes.length)} bye and {fmt(tournament.roundMatches.length)} open-draw ties. The {fmt(tournament.directEntryCount)} highest-Elo clubs skip this round and enter Qualifying Round 2.</p></div></div>}
+        {tournament.roundName === "Qualifying Round 2" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 2 · OPEN 699-TO-512 CUT</strong><p>The 278 preliminary survivors join the {fmt(tournament.directEntryCount)} highest-Elo direct entrants. Every club—including Manchester City and Chelsea—is in the same open draw: {fmt(tournament.byes.length)} randomly selected byes and {fmt(tournament.roundMatches.length)} random knockout ties create the 512-club main draw.</p></div></div>}
         {champion && <div className="winner-panel"><div className="winner-star">♛</div><div><span className="eyebrow">WINNERS · TOURNAMENT #{tournament.number}</span><h2>{champion.name}</h2><p>The next tournament will begin with every team restored to its original base Elo only in a new world. In this world, the champions' history and ratings remain.</p></div></div>}
         {live && <LiveMatchPanel world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} />}
-        {!champion && <section className="panel fixture-panel">
-          <SectionTitle eyebrow="OFFICIAL DRAW" title="Match list" aside={<span className="muted-counter">{fmt(allFixtureCount)} total ties · {fmt(remaining)} yet to play</span>} />
-          <div className="fixture-toolbar"><div className="search-box"><span>⌕</span><input value={matchSearch} onChange={(e)=>{setMatchSearch(e.target.value);setMatchLimit(48);}} placeholder="Find a club or filter by status…" /></div><div className="fixture-actions"><button className="button-outline" disabled={!scheduledFixture || !!live} onClick={()=>onPlay(scheduledFixture?.id)}>Play next fixture →</button><button className="button-primary" disabled={!scheduledFixture || !!live} onClick={onSimulateRound}>Simulate entire round ↗</button></div></div>
-          {tournament.byes.length>0 && <div className="bye-list"><span>SEEDED BYES</span><p>{tournament.byes.slice(0,12).map(id=>clubName(id)).join(" · ")}{tournament.byes.length>12 ? " · +" + (tournament.byes.length-12) + " more" : ""}</p></div>}
-          <div className="fixture-list">{tournament.roundMatches.filter((fixture)=>fixtures.includes(fixture)).slice(0,matchLimit).map((fixture,index)=><FixtureRow key={fixture.id} fixture={fixture} index={index} roundName={tournament.roundName} onPlay={()=>onPlay(fixture.id)} onSimulate={()=>onSimulateFixture(fixture.id)} onStats={()=>onOpenMatch(fixture.recordId)} onClub={onClub} busy={!!live} />)}</div>
-          {tournament.roundMatches.length>matchLimit && <button className="load-more" onClick={()=>setMatchLimit((n)=>Math.min(n+60,tournament.roundMatches.length))}>Show {Math.min(60,tournament.roundMatches.length-matchLimit)} more fixtures ({fmt(tournament.roundMatches.length-matchLimit)} remaining) ↓</button>}
-          {fixtures.length===0 && <EmptyState title="No fixtures found" text="Try another club name." />}
-        </section>}
+        <section className="panel fixture-panel">
+          <SectionTitle eyebrow="ROUND-BY-ROUND DRAW" title={viewedRound?.roundName ?? "Match list"} aside={<span className="muted-counter">{fmt(roundFixtures.length)} ties · {fmt(roundFixtures.filter((fixture) => fixture.status === "played").length)} played</span>} />
+          <div className="round-history-tabs" aria-label="Tournament rounds">
+            {roundViews.map((round) => <button key={round.roundNo} className={round.roundNo === activeRoundNo ? "active" : ""} onClick={() => { setSelectedRoundNo(round.roundNo); setMatchLimit(48); }}>
+              <span>ROUND {round.roundNo}</span><strong>{round.roundName}</strong><small>{fmt(round.fixtures.filter((fixture) => fixture.status === "played").length)} / {fmt(round.fixtures.length)} played</small>
+            </button>)}
+          </div>
+          <div className="fixture-toolbar">
+            <div className="search-box"><span>⌕</span><input value={matchSearch} onChange={(e)=>{setMatchSearch(e.target.value);setMatchLimit(48);}} placeholder="Find a club or filter by status…" /></div>
+            {viewingCurrentRound && !champion && <div className="fixture-actions"><button className="button-outline" disabled={!scheduledFixture || !!live} onClick={()=>onPlay(scheduledFixture?.id)}>Play next fixture →</button><button className="button-primary" disabled={!scheduledFixture || !!live} onClick={onSimulateRound}>Simulate entire round ↗</button></div>}
+            {!viewingCurrentRound && <span className="muted-counter">Completed round · results archived</span>}
+          </div>
+          {(viewedRound?.byes?.length ?? 0)>0 && <div className="bye-list"><span>ROUND BYES</span><p>{viewedRound.byes.slice(0,12).map(id=>clubName(id)).join(" · ")}{viewedRound.byes.length>12 ? " · +" + (viewedRound.byes.length-12) + " more" : ""}</p></div>}
+          <div className="fixture-list">{visibleFixtures.slice(0,matchLimit).map((fixture,index)=><FixtureRow key={fixture.id} fixture={fixture} index={index} roundName={viewedRound?.roundName ?? tournament.roundName} onPlay={()=>onPlay(fixture.id)} onSimulate={()=>onSimulateFixture(fixture.id)} onStats={()=>onOpenMatch(fixture.recordId ?? fixture.id)} onClub={onClub} busy={!!live || !viewingCurrentRound || !!champion} />)}</div>
+          {visibleFixtures.length>matchLimit && <button className="load-more" onClick={()=>setMatchLimit((n)=>Math.min(n+60,visibleFixtures.length))}>Show {Math.min(60,visibleFixtures.length-matchLimit)} more fixtures ({fmt(visibleFixtures.length-matchLimit)} remaining) ↓</button>}
+          {visibleFixtures.length===0 && <EmptyState title="No fixtures found" text="Try a different club name." />}
+        </section>
       </>}
   </div>;
 }
