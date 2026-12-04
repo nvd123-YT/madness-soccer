@@ -19538,7 +19538,7 @@
       "baseRating": 42,
       "baseElo": 1359,
       "initialElo": 1359,
-      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/greece/Panthrakikos.svg",
+      "logoUrl": "https://images.seeklogo.com/logo-png/56/1/panthrakikos-komotini-logo-png_seeklogo-565560.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1353,
       "ratingConfidence": "division-average",
@@ -19546,9 +19546,9 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoSourceUrl": "https://github.com/JoseArroyave/football-logos/blob/main/logos/greece/Panthrakikos.svg",
-      "logoMatch": "Exact Panthrakikos club name in Greek country logo collection"
+      "logoSource": "Seeklogo (Panthrakikos Komotini crest listing; club owns trademark)",
+      "logoSourceUrl": "https://seeklogo.com/vector-logo/565560/panthrakikos-komotini",
+      "logoMatch": "Verified green circular Panthrakikos crest with central flaming torch"
     },
     {
       "id": "latvia-fs-jelgava",

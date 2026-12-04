@@ -78,6 +78,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedClubId, setSelectedClubId] = useState(null);
   const [selectedAssociation, setSelectedAssociation] = useState(null);
+  const [clubPageTab, setClubPageTab] = useState("overview");
   const [leaguePageTab, setLeaguePageTab] = useState("teams");
   const [rankSearch, setRankSearch] = useState("");
   const [clubSearch, setClubSearch] = useState("");
@@ -168,6 +169,7 @@ export default function App() {
   const openClub = (id) => {
     setSelectedMatchId(null);
     setSelectedClubId(id);
+    setClubPageTab("overview");
   };
   const openLeague = (association) => {
     setSelectedClubId(null);
@@ -318,7 +320,7 @@ export default function App() {
 
     <main className="page-shell">
       {selectedClub
-        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
+        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} tab={clubPageTab} setTab={setClubPageTab} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
         : selectedAssociation
           ? <LeagueProfilePage
               association={selectedAssociation} clubs={CLUBS} world={world} ranking={ranking}
@@ -1048,7 +1050,10 @@ function MatchDetailsModal({ record, onClose, onClub }) {
   </div>;
 }
 
-function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, onLeague, onBack }) {
+function ClubProfile({ club, world, archives, ranking, allRecords, tab, setTab, onOpenMatch, onLeague, onBack }) {
+  const [historyLimit,setHistoryLimit] = useState(30);
+  const [matchLimit,setMatchLimit] = useState(30);
+  const [matchSearch,setMatchSearch] = useState("");
   const row=ranking.find(item=>item.club.id===club.id);
   const state=world.teams[club.id];
   const history=(world.teamTournamentHistory[club.id]??[]);
@@ -1060,38 +1065,105 @@ function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, 
     ...(state?.rankHistory??[]),
     ...archives.flatMap((item)=>item.teams?.[club.id]?.rankHistory??[])
   ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,12);
-  const matches=allRecords.filter(record=>record.homeId===club.id||record.awayId===club.id).sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt)).slice(0,12);
+  const matches=allRecords
+    .filter(record=>record.homeId===club.id||record.awayId===club.id)
+    .sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt));
+  const query=matchSearch.trim().toLowerCase();
+  const filteredMatches=matches.filter(record=>!query||[
+    clubName(record.homeId),clubName(record.awayId),record.roundName,
+    String(record.worldNo??""),String(record.tournamentNo??"")
+  ].join(" ").toLowerCase().includes(query));
   const winRate=state?.stats.matches?Math.round(state.stats.wins/state.stats.matches*100):0;
+  const goalDifference=(state?.stats.goalsFor??0)-(state?.stats.goalsAgainst??0);
+  const tabs=[
+    ["overview","Overview"],
+    ["rankings","Rankings"],
+    ["statistics","Statistics"],
+    ["tournament-history","Tournament history"],
+    ["match-history","Match history"],
+    ["about","About"]
+  ];
   return <div className="page-stack club-profile-page">
     <div className="page-heading">
-      <div><div className="eyebrow">FULL CLUB PROFILE · {club.association}</div><h1>{club.name}</h1><p>{club.competition} · {club.season} · {club.ratingConfidence==="individual"?"Individually rated club":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</p></div>
+      <div><div className="eyebrow">CLUB PROFILE · {club.association}</div><h1>{club.name}</h1><p>{club.competition} · {club.season} · {club.ratingConfidence==="individual"?"Individually rated club":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</p></div>
       <div className="heading-actions"><button className="button-outline" onClick={onBack}>← Back</button><button className="button-primary" onClick={onLeague}>View {club.association} league ↗</button></div>
     </div>
     <section className="club-profile panel">
-      <div className="profile-hero"><div className="profile-mark-wrap"><ClubMark club={club} size="xxl"/></div><div className="profile-intro"><span className="eyebrow">{club.association} · {club.competition}</span><h2>{club.name}</h2><p>{club.tier===1?"Top flight":"Tier "+club.tier} · {club.season} · {club.status.replaceAll("-"," ")}</p></div><div className="profile-rank"><span>WORLD RANK</span><strong>#{row?.rank??"—"}</strong><small>{fmt(state?.elo)} ELO</small></div></div>
+      <div className="profile-hero">
+        <div className="profile-mark-wrap"><ClubMark club={club} size="xxl"/></div>
+        <div className="profile-intro"><span className="eyebrow">{club.association} · {club.competition}</span><h2>{club.name}</h2><p>{club.tier===1?"Top flight":"Tier "+club.tier} · {club.season} · {club.status.replaceAll("-"," ")}</p></div>
+        <div className="profile-rank"><span>WORLD RANK</span><strong>#{row?.rank??"—"}</strong><small>{fmt(state?.elo)} ELO</small></div>
+      </div>
+    </section>
+    <nav className="league-page-tabs club-page-tabs" aria-label={club.name+" profile sections"}>
+      {tabs.map(([id,label])=><button key={id} className={tab===id?"active":""} aria-current={tab===id?"page":undefined} onClick={()=>setTab(id)}>{label}</button>)}
+    </nav>
+
+    {tab==="overview" && <section className="panel league-section-panel club-tab-panel">
+      <SectionTitle eyebrow="CLUB SNAPSHOT" title="Current standing"/>
+      <div className="club-overview-metrics">
+        <Metric label="World ranking" value={"#"+(row?.rank??"—")} detail={"World #"+world.number}/>
+        <Metric label="Current Elo" value={fmt(state?.elo)} detail={"Base "+fmt(state?.baseElo??club.baseElo)}/>
+        <Metric label="Tournament titles" value={fmt(state?.stats.titles??0)} detail="Current world"/>
+        <Metric label="Matches played" value={fmt(state?.stats.matches??0)} detail="Current world"/>
+      </div>
+      <div className="club-overview-note">
+        <div><span className="eyebrow">ASSOCIATION</span><strong>{club.association}</strong><small>{club.competition}</small></div>
+        <div><span className="eyebrow">RATING STATUS</span><strong>{club.ratingConfidence==="individual"?"Individual rating":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</strong><small>{club.ratingSource??"Seed estimate"}</small></div>
+        <button className="button-outline" onClick={onLeague}>Explore {club.association} league ↗</button>
+      </div>
+    </section>}
+
+    {tab==="rankings" && <section className="panel league-section-panel club-tab-panel">
+      <SectionTitle eyebrow="GLOBAL ELO LADDER" title="Club rankings" aside={<span className="muted-counter">Current and archived worlds</span>}/>
       <div className="profile-grid">
         <Metric label="Current world rank" value={"#"+(row?.rank??"—")} detail={"World #"+world.number}/>
         <Metric label="Starting rank" value={"#"+(state?.startRank??"—")} detail="At world creation"/>
         <Metric label="Best-ever rank" value={"#"+(allTimeBestRank===TOTAL_CLUBS?"—":allTimeBestRank)} detail="Across archived worlds too"/>
         <Metric label="Base Elo" value={fmt(state?.baseElo)} detail={"Base rating "+club.baseRating+"/100"}/>
       </div>
-      <div className="profile-section"><SectionTitle eyebrow="CURRENT WORLD RECORD" title="Tournament statistics"/>
-        <div className="profile-stats"><div><strong>{fmt(state?.stats.titles??0)}</strong><small>TITLES</small></div><div><strong>{fmt(state?.stats.finals??0)}</strong><small>FINALS</small></div><div><strong>{fmt(state?.stats.matches??0)}</strong><small>MATCHES</small></div><div><strong>{fmt(state?.stats.wins??0)}</strong><small>WINS</small></div><div><strong>{fmt(state?.stats.losses??0)}</strong><small>LOSSES</small></div><div><strong>{winRate}%</strong><small>WIN RATE</small></div></div>
-      </div>
       <div className="profile-section"><SectionTitle eyebrow="RANK HISTORY" title="Ranking timeline" aside={<span className="muted-counter">Latest 12 saved snapshots</span>}/>
         {rankingTimeline.length?<div className="rank-history-list">{rankingTimeline.map((snapshot,index)=><div key={index}><span>{snapshot.label||"Rating update"}</span><strong>#{snapshot.rank}</strong><small>{fmt(snapshot.elo)} Elo · {dateFmt(snapshot.date)}</small></div>)}</div>:<p className="profile-empty">Ranking snapshots will be recorded when this club plays.</p>}
       </div>
-      <div className="profile-section"><SectionTitle eyebrow="RATING CONTEXT" title="Where the rating comes from"/>
-        <div className="rating-context"><div><span>Initial ClubElo / seed</span><strong>{fmt(state?.baseElo)} ELO</strong></div><div><span>Peak current-world Elo</span><strong>{fmt(state?.peakElo)} ELO</strong></div><div><span>Power position within division</span><strong>#{club.powerRankInDivision??"—"} / {club.powerTeamsInDivision??"—"}</strong></div><div><span>Official table position</span><strong>{club.leaguePosition?"#"+club.leaguePosition:"Not imported"}</strong></div>
-        <div><span>Base rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div><div><span>Rating confidence</span><strong>{club.ratingConfidence==="individual"?"Individual club rating":club.ratingConfidence==="official-table-position"?"Domestic-table-position estimate":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</strong></div><div><span>Rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div></div>
+    </section>}
+
+    {tab==="statistics" && <section className="panel league-section-panel club-tab-panel">
+      <SectionTitle eyebrow="CURRENT WORLD RECORD" title="Tournament statistics"/>
+      <div className="profile-stats"><div><strong>{fmt(state?.stats.titles??0)}</strong><small>TITLES</small></div><div><strong>{fmt(state?.stats.finals??0)}</strong><small>FINALS</small></div><div><strong>{fmt(state?.stats.matches??0)}</strong><small>MATCHES</small></div><div><strong>{fmt(state?.stats.wins??0)}</strong><small>WINS</small></div><div><strong>{fmt(state?.stats.losses??0)}</strong><small>LOSSES</small></div><div><strong>{winRate}%</strong><small>WIN RATE</small></div></div>
+      <div className="club-stat-summary">
+        <Metric label="Goals scored" value={fmt(state?.stats.goalsFor??0)} detail="Current world"/>
+        <Metric label="Goals conceded" value={fmt(state?.stats.goalsAgainst??0)} detail="Current world"/>
+        <Metric label="Goal difference" value={(goalDifference>0?"+":"")+fmt(goalDifference)} detail="Current world"/>
+        <Metric label="Finals reached" value={fmt(state?.stats.finals??0)} detail="Current world"/>
       </div>
-      <div className="profile-section"><SectionTitle eyebrow="ALL WORLDS" title="Tournament history" aside={<span className="muted-counter">{combined.length} entries</span>}/>
-        {combined.length?<div className="profile-history">{combined.slice(0,20).map((item,i)=><div key={i}><span>W{item.worldNo} · CUP {item.tournamentNo}</span><strong>{item.result}</strong><small>{item.place===1?"Champion":item.place===2?"Finalist":item.roundName}</small></div>)}</div>:<p className="profile-empty">No completed tournaments for this club yet. Its record starts with the first draw.</p>}
+    </section>}
+
+    {tab==="tournament-history" && <section className="panel league-section-panel club-tab-panel">
+      <SectionTitle eyebrow="ALL WORLDS" title="Tournament history" aside={<span className="muted-counter">{combined.length} entries</span>}/>
+      {combined.length?<div className="profile-history">{combined.slice(0,historyLimit).map((item,i)=><div key={i}><span>W{item.worldNo} · CUP {item.tournamentNo}</span><strong>{item.result}</strong><small>{item.place===1?"Champion":item.place===2?"Finalist":item.roundName}</small></div>)}</div>:<p className="profile-empty">No completed tournaments for this club yet. Its record starts with the first draw.</p>}
+      {combined.length>historyLimit&&<button className="load-more" onClick={()=>setHistoryLimit(n=>Math.min(n+30,combined.length))}>Show {Math.min(30,combined.length-historyLimit)} more tournaments ↓</button>}
+    </section>}
+
+    {tab==="match-history" && <section className="panel league-section-panel club-tab-panel">
+      <div className="ranking-toolbar"><div><div className="eyebrow">ALL WORLDS · ALL COMPETITIONS</div><h2>Match history</h2></div>
+        <div className="search-box"><span>⌕</span><input value={matchSearch} onChange={event=>{setMatchSearch(event.target.value);setMatchLimit(30);}} placeholder="Search opponent, world or round…"/></div>
       </div>
-      <div className="profile-section"><SectionTitle eyebrow="LATEST RESULTS" title="Match history"/>
-        {matches.length?<div className="profile-matches">{matches.map(record=><div key={record.id}><span>{record.roundName}<small>W{record.worldNo} · CUP {record.tournamentNo}</small></span><MatchScore record={record} compact/><button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Stats ↗</button></div>)}</div>:<p className="profile-empty">No completed matches yet.</p>}
+      {filteredMatches.length?<div className="profile-matches">{filteredMatches.slice(0,matchLimit).map(record=><div key={(record.worldId??record.worldNo)+"-"+record.id}><span>{record.roundName}<small>W{record.worldNo??"—"} · CUP {record.tournamentNo??"—"} · {dateFmt(record.playedAt)}</small></span><MatchScore record={record} compact/><button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Stats ↗</button></div>)}</div>:<p className="profile-empty">{matches.length?"No matches match that search.":"No completed matches yet."}</p>}
+      {filteredMatches.length>matchLimit&&<button className="load-more" onClick={()=>setMatchLimit(n=>Math.min(n+30,filteredMatches.length))}>Show {Math.min(30,filteredMatches.length-matchLimit)} more matches ({fmt(filteredMatches.length-matchLimit)} remaining) ↓</button>}
+      <div className="table-footer"><span>{fmt(filteredMatches.length)} matching results</span><span>Current and archived worlds</span></div>
+    </section>}
+
+    {tab==="about" && <section className="panel league-section-panel club-tab-panel">
+      <SectionTitle eyebrow="RATING CONTEXT" title="About this club"/>
+      <div className="rating-context">
+        <div><span>Initial ClubElo / seed</span><strong>{fmt(state?.baseElo)} ELO</strong></div>
+        <div><span>Peak current-world Elo</span><strong>{fmt(state?.peakElo)} ELO</strong></div>
+        <div><span>Power position within division</span><strong>#{club.powerRankInDivision??"—"} / {club.powerTeamsInDivision??"—"}</strong></div>
+        <div><span>Official table position</span><strong>{club.leaguePosition?"#"+club.leaguePosition:"Not imported"}</strong></div>
+        <div><span>Base rating method</span><strong>{club.ratingMethod??"Seed estimate"}</strong></div>
+        <div><span>Rating confidence</span><strong>{club.ratingConfidence==="individual"?"Individual club rating":club.ratingConfidence==="official-table-position"?"Domestic-table-position estimate":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</strong></div>
       </div>
-      <div className="profile-source"><span>DATA SOURCE</span><a href={club.verificationSourceUrl||club.sourceUrl} target="_blank" rel="noreferrer">Club roster source ↗</a>{club.logoSourceUrl&&<a href={club.logoSourceUrl} target="_blank" rel="noreferrer">Crest source ↗</a>}<small>{club.logoSource ? "Crest attribution: "+club.logoSource+". " : ""}Verified crests use exact club matches; where no exact crest was found, a monogram is shown instead.</small></div>
-    </section>
+      <div className="profile-source"><span>DATA SOURCES</span><a href={club.verificationSourceUrl||club.sourceUrl} target="_blank" rel="noreferrer">Club roster / rating source ↗</a>{club.logoSourceUrl&&<a href={club.logoSourceUrl} target="_blank" rel="noreferrer">Crest source ↗</a>}<small>{club.logoSource ? "Crest attribution: "+club.logoSource+". " : ""}Verified crests use exact club matches; where no exact crest was found, a monogram is shown instead.</small></div>
+    </section>}
   </div>;
 }

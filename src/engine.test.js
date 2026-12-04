@@ -1029,6 +1029,16 @@ describe("Greek and Andorran verified crests", () => {
 });
 
 
+describe("Panthrakikos crest verification", () => {
+  it("uses the matching green circular torch crest and records its source", () => {
+    expect(CLUB_BY_ID["greece-panthrakikos-fc"]).toMatchObject({
+      logoUrl:"https://images.seeklogo.com/logo-png/56/1/panthrakikos-komotini-logo-png_seeklogo-565560.png",
+      logoSource:"Seeklogo (Panthrakikos Komotini crest listing; club owns trademark)",
+      logoSourceUrl:"https://seeklogo.com/vector-logo/565560/panthrakikos-komotini"
+    });
+  });
+});
+
 describe("expanded verified crest coverage", () => {
   it("maps eleven additional exact club badges to their identifying source pages", () => {
     const expected = {

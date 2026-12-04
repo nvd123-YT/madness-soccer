@@ -61,7 +61,7 @@ The official calculation method is in [UEFA's association-coefficient regulation
 - A dedicated biggest-wins table, ranked by margin with search and full match statistics.
 - A full-time match report that remains in the match centre after the final whistle until dismissed or another fixture starts.
 - A Settings tab can disable dynamic Elo while leaving scorelines, match statistics, knockout progression and tournament results intact. The setting is saved with each world and in backup files.
-- Full-page club profiles with current rank, starting rank, best-ever rank, base rating, match record, titles, finals, tournament placings, Elo history, recent results and a direct link back to the club's league hub.
+- Club profile hubs now use separate Overview, Rankings, Statistics, Tournament history, Match history and About sections, matching the navigation pattern of league hubs. Each section keeps the shared club crest, world rank, Elo and league shortcut in the profile header.
 - Full-page association/league hubs with separate Teams, Team rankings, League ranking and All results tabs. Each association's team list and match archive can be explored independently.
 - Permanent tournament winners, all-world match archive, biggest wins, home and away records, biggest upsets, highest-scoring matches, shots, xG, cards, corners and penalty-shoot-out records.
 - IndexedDB local persistence with a localStorage fallback.

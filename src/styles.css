@@ -832,3 +832,24 @@ a { color: var(--lime); }
   .leagues-directory-grid { grid-template-columns:1fr; }
   .leagues-directory-metrics { grid-template-columns:1fr 1fr; }
 }
+
+
+/* Club profile sections mirror the league hub navigation. */
+.club-page-tabs { margin-top: 0; }
+.club-tab-panel { min-height: 230px; }
+.club-overview-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.club-overview-note { display:grid; grid-template-columns:1fr 1fr auto; align-items:center; gap:16px; margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+.club-overview-note > div { min-width:0; display:flex; flex-direction:column; gap:6px; }
+.club-overview-note > div strong { color:var(--text); font:600 14px var(--display); }
+.club-overview-note > div small { color:var(--muted); font-size:9px; }
+.club-overview-note > button { white-space:nowrap; }
+.club-stat-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.club-tab-panel .profile-grid { padding-top:8px; }
+@media(max-width:900px) {
+  .club-overview-metrics,.club-stat-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+  .club-overview-note { grid-template-columns:1fr; align-items:stretch; }
+  .club-overview-note > button { justify-self:start; }
+  .club-overview-metrics,.club-stat-summary { grid-template-columns:1fr 1fr; }
+}
