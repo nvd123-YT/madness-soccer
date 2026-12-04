@@ -6,6 +6,11 @@ import {
   calculateEloChange,
   createRoundDraw,
   createWorld,
+  startTournament,
+  simulateRound,
+  simulateFixture,
+  resetTournament,
+  createOpenCutDraw,
   rankTeams,
   serializeSave,
   hydrateSave
@@ -33,8 +38,11 @@ describe("starting Elo calibration", () => {
     expect(CLUB_BY_ID["germany-bayern-munich"].baseElo).toBe(2027);
     expect(CLUB_BY_ID["denmark-br-ndby-if"].baseElo).toBe(1575);
     expect(CLUB_BY_ID["gibraltar-lincoln-red-imps-fc"].baseElo).toBe(1349);
-    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
-    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(1010);
+    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1007);
+    expect(CLUB_BY_ID["san-marino-sp-tre-penne"].baseElo).toBe(1004);
+    expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1010)).toBe(true);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].leaguePosition).toBe(1);
   });
 
   it("allows strong Championship clubs to sit in the same band as Belgium and Türkiye top-flight clubs", () => {
@@ -118,5 +126,64 @@ describe("persistent saves", () => {
     expect(restored).not.toBeNull();
     expect(restored.active.number).toBe(5);
     expect(Object.keys(restored.active.teams)).toHaveLength(TOTAL_CLUBS);
+  });
+});
+
+
+describe("small-association preliminary and open qualifying rounds", () => {
+  it("restricts the preliminary round to clubs outside the top ten associations", () => {
+    const world=startTournament(createWorld(42));
+    const tournament=world.currentTournament;
+    expect(tournament.roundName).toBe("Preliminary Round");
+    expect(tournament.preliminaryTeamCount).toBe(555);
+    expect(tournament.directEntryCount).toBe(421);
+    expect(tournament.roundMatches).toHaveLength(277);
+    expect(tournament.byes).toHaveLength(1);
+    const ids=tournament.roundMatches.flatMap(f=>[f.homeId,f.awayId]);
+    expect([...ids,...tournament.byes]).toHaveLength(555);
+    expect([...ids,...tournament.byes].every(id=>CLUB_BY_ID[id].associationRank>10)).toBe(true);
+    expect(tournament.directEntrants.every(id=>CLUB_BY_ID[id].associationRank<=10)).toBe(true);
+  });
+
+  it("uses a fully open random cut in qualification to create 512 main-round entrants", () => {
+    const started=startTournament(createWorld(43));
+    const result=simulateRound(started);
+    const tournament=result.world.currentTournament;
+    expect(result.simulated).toBe(277);
+    expect(tournament.roundName).toBe("Qualifying Round");
+    expect(tournament.phase).toBe("qualifying");
+    expect(tournament.currentEntrants).toHaveLength(699);
+    expect(tournament.byes).toHaveLength(325);
+    expect(tournament.roundMatches).toHaveLength(187);
+    const all=[...tournament.byes,...tournament.roundMatches.flatMap(f=>[f.homeId,f.awayId])];
+    expect(new Set(all).size).toBe(699);
+    const openDraw=createOpenCutDraw(tournament.currentEntrants,512,12345);
+    const shuffledAgain=createOpenCutDraw(tournament.currentEntrants,512,12346);
+    expect(openDraw.pairings).not.toEqual(shuffledAgain.pairings);
+    expect(openDraw.byes).not.toEqual(shuffledAgain.byes);
+  });
+
+  it("simulates only the selected individual fixture", () => {
+    const started=startTournament(createWorld(44));
+    const target=started.currentTournament.roundMatches[12];
+    const result=simulateFixture(started,target.id);
+    expect(result.record).not.toBeNull();
+    expect(result.record.fixtureId).toBe(target.id);
+    expect(result.world.currentTournament.roundMatches.filter(f=>f.status==="played")).toHaveLength(1);
+  });
+
+  it("resets an in-progress tournament to the exact pre-tournament state", () => {
+    const initial=createWorld(45);
+    const started=startTournament(initial);
+    const target=started.currentTournament.roundMatches[0];
+    const played=simulateFixture(started,target.id).world;
+    const reset=resetTournament(played);
+    expect(reset.currentTournament).toBeNull();
+    expect(reset.matchHistory).toHaveLength(0);
+    for (const club of CLUBS) {
+      expect(reset.teams[club.id].elo).toBe(initial.teams[club.id].elo);
+      expect(reset.teams[club.id].stats).toEqual(initial.teams[club.id].stats);
+      expect(reset.teams[club.id].rankHistory).toEqual(initial.teams[club.id].rankHistory);
+    }
   });
 });

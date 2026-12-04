@@ -3,7 +3,7 @@ import pack from "./data/clubs.json";
 export const CLUBS = pack.clubs;
 export const CLUB_BY_ID = Object.fromEntries(CLUBS.map((club) => [club.id, club]));
 export const TOTAL_CLUBS = CLUBS.length;
-export const SAVE_SCHEMA = 2;
+export const SAVE_SCHEMA = 3;
 
 const clone = (value) => structuredClone(value);
 const emptyMatchStats = () => ({
@@ -90,7 +90,8 @@ export function createWorld(number = 1) {
     completedTournaments: [],
     matchHistory: [],
     liveMatch: null,
-    teamTournamentHistory: {}
+    teamTournamentHistory: {},
+    tournamentAttempt: 0
   };
   for (const row of rankTeams(world)) {
     const team = world.teams[row.club.id];
@@ -160,12 +161,40 @@ export function createRoundDraw(entrants, eloById, seed) {
 
   return { byes, pairings, roundName, targetNextRound };
 }
-function scheduleRound(world, tournament, entrants) {
-  const seed = hashSeed(
-    world.id + ":" + tournament.number + ":" + (tournament.roundNo + 1) +
-    ":" + world.matchHistory.length + ":" + entrants.join("|")
+export function createSmallLeaguePreliminaryDraw(entrants, eloById, seed) {
+  const random = makeRandom(seed);
+  const ranked = [...entrants].sort((a, b) =>
+    (Number(eloById[b]) - Number(eloById[a])) ||
+    String(CLUB_BY_ID[a]?.name ?? a).localeCompare(String(CLUB_BY_ID[b]?.name ?? b))
   );
-  const draw = createRoundDraw(
+  // Only clubs outside the top ten UEFA associations enter this stage.
+  // The one odd-team bye goes to the strongest club in this pool; pairings
+  // among all other clubs are completely random.
+  const byeCount = ranked.length % 2;
+  const byes = ranked.slice(0, byeCount);
+  const draw = shuffled(ranked.slice(byeCount), random);
+  const pairings = [];
+  for (let i = 0; i < draw.length; i += 2) pairings.push([draw[i], draw[i + 1]]);
+  return {byes, pairings, roundName:"Preliminary Round", targetNextRound:byes.length+pairings.length};
+}
+
+export function createOpenCutDraw(entrants, targetCount, seed, roundName = "Qualifying Round") {
+  const random = makeRandom(seed);
+  const shuffledEntrants = shuffled(entrants, random);
+  const byeCount = Math.max(0, 2 * targetCount - entrants.length);
+  const byes = shuffledEntrants.slice(0, byeCount);
+  const pairingPool = shuffledEntrants.slice(byeCount);
+  const pairings = [];
+  for (let i = 0; i < pairingPool.length; i += 2) pairings.push([pairingPool[i], pairingPool[i + 1]]);
+  return {byes, pairings, roundName, targetNextRound:targetCount};
+}
+
+function scheduleRound(world, tournament, entrants, roundNameOverride = null, drawOverride = null) {
+  const seed = hashSeed(
+    world.id + ":" + tournament.number + ":" + (tournament.attempt ?? 0) + ":" +
+    (tournament.roundNo + 1) + ":" + world.matchHistory.length + ":" + entrants.join("|")
+  );
+  const draw = drawOverride ?? createRoundDraw(
     entrants,
     Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, team.elo])),
     seed
@@ -174,7 +203,7 @@ function scheduleRound(world, tournament, entrants) {
   tournament.roundNo += 1;
   tournament.currentEntrants = [...entrants];
   tournament.byes = draw.byes;
-  tournament.roundName = draw.roundName;
+  tournament.roundName = roundNameOverride ?? draw.roundName;
   tournament.targetNextRound = draw.targetNextRound;
   tournament.roundMatches = draw.pairings.map(([homeId, awayId], index) => ({
     id: tournament.id + "-R" + tournament.roundNo + "-M" + (index + 1),
@@ -183,25 +212,35 @@ function scheduleRound(world, tournament, entrants) {
     status: "scheduled"
   }));
 }
+function captureTournamentBaseline(world) {
+  return Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, {
+    elo:team.elo, peakElo:team.peakElo, stats:clone(team.stats),
+    bestRank:team.bestRank, rankHistoryLength:team.rankHistory.length
+  }]));
+}
+
 export function startTournament(inputWorld) {
   const world = clone(inputWorld);
   if (world.liveMatch || (world.currentTournament && !world.currentTournament.championId)) return world;
   const number = world.completedTournaments.length + 1;
+  const allEntrants = CLUBS.map((club) => club.id);
+  const preliminaryEntrants = CLUBS.filter((club) => Number(club.associationRank ?? 99) > 10).map((club) => club.id);
+  const directEntrants = allEntrants.filter((id) => !preliminaryEntrants.includes(id));
+  const eloById = Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, team.elo]));
+  const attempt = Number(world.tournamentAttempt ?? 0);
   const tournament = {
-    id: world.id + "-cup-" + number,
-    number,
-    entrants: CLUBS.map((club) => club.id),
-    currentEntrants: CLUBS.map((club) => club.id),
-    roundNo: 0,
-    roundName: "Preparing draw",
-    roundMatches: [],
-    byes: [],
-    championId: null,
-    startedAt: new Date().toISOString(),
-    eliminated: {}
+    id:world.id + "-cup-" + number + "-attempt-" + attempt,
+    number, attempt, phase:"preliminary",
+    entrants:allEntrants, currentEntrants:preliminaryEntrants,
+    preliminaryTeamCount:preliminaryEntrants.length, directEntryCount:directEntrants.length,
+    directEntrants, roundNo:0, roundName:"Preparing draw", roundMatches:[], byes:[],
+    championId:null, startedAt:new Date().toISOString(), eliminated:{},
+    beforeTournament:captureTournamentBaseline(world)
   };
   world.currentTournament = tournament;
-  scheduleRound(world, tournament, tournament.entrants);
+  const seed = hashSeed(world.id + ":cup:" + number + ":attempt:" + attempt + ":preliminary:" + world.matchHistory.length);
+  const draw = createSmallLeaguePreliminaryDraw(preliminaryEntrants, eloById, seed);
+  scheduleRound(world, tournament, preliminaryEntrants, "Preliminary Round", draw);
   return world;
 }
 
@@ -350,6 +389,7 @@ function finishMatch(world, match) {
     eloDeltaHome: deltaHome,
     eloDeltaAway: deltaAway,
     upsetProbability: Math.round((1 - winnerExpected) * 1000) / 10,
+    winnerWinProbability: Math.round(winnerExpected * 1000) / 10,
     homeStats: clone(match.homeStats),
     awayStats: clone(match.awayStats),
     events: clone(match.events),
@@ -385,7 +425,7 @@ function completeRound(world) {
     losers.push(fixture.homeId === fixture.winnerId ? fixture.awayId : fixture.homeId);
   }
 
-  const remaining = winners.length;
+  const remaining = winners.length + (tournament.phase === "preliminary" ? (tournament.directEntrants?.length ?? 0) : 0);
   for (const id of losers) {
     tournament.eliminated[id] = {
       roundName: tournament.roundName,
@@ -447,6 +487,17 @@ function completeRound(world) {
     return;
   }
 
+  if (tournament.phase === "preliminary") {
+    const qualifyingEntrants = [...winners, ...(tournament.directEntrants ?? [])];
+    tournament.directEntrants = [];
+    tournament.phase = "qualifying";
+    const seed = hashSeed(world.id + ":cup:" + tournament.number + ":attempt:" + (tournament.attempt ?? 0) + ":qualifying");
+    const openDraw = createOpenCutDraw(qualifyingEntrants, 512, seed, "Qualifying Round");
+    scheduleRound(world, tournament, qualifyingEntrants, "Qualifying Round", openDraw);
+    return;
+  }
+
+  tournament.phase = "main";
   scheduleRound(world, tournament, winners);
 }
 function stepMatchMutable(world) {
@@ -562,6 +613,22 @@ export function stepMatch(inputWorld) {
   return stepMatchMutable(clone(inputWorld));
 }
 
+export function simulateFixture(inputWorld, fixtureId) {
+  let world = clone(inputWorld);
+  if (!world.currentTournament || world.liveMatch) return {world, record:null};
+  startMatchMutable(world, fixtureId);
+  if (!world.liveMatch) return {world, record:null};
+  let record = null;
+  let guard = 0;
+  while (world.liveMatch && guard < 130) {
+    const result = stepMatchMutable(world);
+    world = result.world;
+    if (result.record) record = result.record;
+    guard += 1;
+  }
+  return {world, record};
+}
+
 export function simulateRest(inputWorld) {
   let world = clone(inputWorld);
   const records = [];
@@ -631,6 +698,75 @@ export function getHistoryHighlights(world) {
   return { biggestWin, biggestUpset, mostGoals };
 }
 
+function reconstructTournamentBaseline(world, tournament) {
+  const records = (world.matchHistory ?? []).filter((record) => record.tournamentNo === tournament.number);
+  const baseline = {};
+  for (const [id, team] of Object.entries(world.teams)) {
+    const teamRecords = records.filter((record) => record.homeId === id || record.awayId === id)
+      .sort((a,b)=>new Date(a.playedAt)-new Date(b.playedAt));
+    const first = teamRecords[0];
+    const originalElo = first ? (first.homeId===id ? first.eloBefore?.home : first.eloBefore?.away) : team.elo;
+    const stats = clone(team.stats);
+    for (const record of teamRecords) {
+      stats.matches=Math.max(0,stats.matches-1);
+      const won=record.winnerId===id;
+      stats.wins=Math.max(0,stats.wins-(won?1:0));
+      stats.losses=Math.max(0,stats.losses-(won?0:1));
+      stats.goalsFor=Math.max(0,stats.goalsFor-(record.homeId===id?record.homeScore:record.awayScore));
+      stats.goalsAgainst=Math.max(0,stats.goalsAgainst-(record.homeId===id?record.awayScore:record.homeScore));
+    }
+    const previousPeak=(world.matchHistory??[])
+      .filter(record=>record.tournamentNo!==tournament.number)
+      .flatMap(record=>record.homeId===id?[record.eloAfter?.home]:record.awayId===id?[record.eloAfter?.away]:[])
+      .filter(Number.isFinite);
+    const rankHistory=(team.rankHistory??[]).filter(snapshot=>
+      !(snapshot.tournamentNo===tournament.number && String(snapshot.label).startsWith("After "))
+    );
+    if (tournament.championId) {
+      stats.tournaments=Math.max(0,stats.tournaments-1);
+      if (tournament.championId===id) stats.titles=Math.max(0,stats.titles-1);
+      const completed=(world.completedTournaments??[]).find(item=>item.id===tournament.id);
+      if (completed && (completed.championId===id || completed.runnerUpId===id)) stats.finals=Math.max(0,stats.finals-1);
+    }
+    baseline[id]={
+      elo:Number.isFinite(originalElo)?originalElo:team.baseElo,
+      peakElo:Math.max(team.baseElo,Number.isFinite(originalElo)?originalElo:team.baseElo,...previousPeak),
+      stats,
+      bestRank:Math.min(team.startRank||TOTAL_CLUBS,...rankHistory.map(snapshot=>snapshot.rank)),
+      rankHistory
+    };
+  }
+  return baseline;
+}
+
+export function resetTournament(inputWorld) {
+  const world=clone(inputWorld);
+  const tournament=world.currentTournament;
+  if (!tournament) return world;
+  const baseline=tournament.beforeTournament ?? reconstructTournamentBaseline(world,tournament);
+  for (const [id,saved] of Object.entries(baseline)) {
+    const team=world.teams[id];
+    if (!team) continue;
+    team.elo=saved.elo;
+    team.peakElo=saved.peakElo;
+    team.stats=clone(saved.stats);
+    team.bestRank=saved.bestRank;
+    if (Array.isArray(saved.rankHistory)) team.rankHistory=clone(saved.rankHistory);
+    else team.rankHistory=team.rankHistory.slice(0,saved.rankHistoryLength ?? team.rankHistory.length);
+  }
+  world.matchHistory=(world.matchHistory??[]).filter(record=>record.tournamentNo!==tournament.number);
+  world.completedTournaments=(world.completedTournaments??[]).filter(item=>item.id!==tournament.id);
+  for (const [id,entries] of Object.entries(world.teamTournamentHistory??{})) {
+    world.teamTournamentHistory[id]=entries.filter(entry=>
+      !(entry.worldNo===world.number && entry.tournamentNo===tournament.number)
+    );
+  }
+  world.liveMatch=null;
+  world.currentTournament=null;
+  world.tournamentAttempt=Math.max(world.tournamentAttempt??0,tournament.attempt??0)+1;
+  return world;
+}
+
 export function createNewWorldFrom(currentWorld) {
   const archives = [...(currentWorld.archives ?? []), currentWorld];
   return { active: createWorld(currentWorld.number + 1), archives };
@@ -639,8 +775,9 @@ export function serializeSave(world, archives = []) {
   return { schemaVersion: SAVE_SCHEMA, active: world, archives };
 }
 export function hydrateSave(value) {
-  if (!value || ![1, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
+  if (!value || ![1, 2, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
   const active = value.active;
+  if (!Number.isFinite(active.tournamentAttempt)) active.tournamentAttempt = 0;
   if (!active.completedTournaments) active.completedTournaments = [];
   if (!active.matchHistory) active.matchHistory = [];
   if (!active.teamTournamentHistory) active.teamTournamentHistory = {};
