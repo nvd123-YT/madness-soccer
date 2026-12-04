@@ -39,7 +39,7 @@ function getLastRoundMovement(state) {
 function ClubMark({ club, size = "md" }) {
   if (club?.logoUrl) return <img className={"club-mark " + size} src={club.logoUrl} alt={club.name + " crest"} loading="lazy" />;
   const initials = (club?.name ?? "FC").replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "FC";
-  const colors = ["#203b33", "#26364b", "#43324d", "#55412c", "#26424a", "#473b2e"];
+  const colors = ["#263d5f", "#26364b", "#43324d", "#55412c", "#26425a", "#473b4e"];
   const seed = (club?.id ?? "club").split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
   return <span className={"club-mark fallback " + size} style={{ "--mark-bg": colors[seed % colors.length] }}>{initials}</span>;
 }
