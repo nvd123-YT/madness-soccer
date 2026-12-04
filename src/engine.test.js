@@ -23,6 +23,21 @@ describe("club field and ranking", () => {
     expect(new Set(CLUBS.map((club) => club.id)).size).toBe(TOTAL_CLUBS);
   });
 
+
+  it("uses individually published ClubElo ratings for Scotland and Czechia rather than division averages", () => {
+    expect(CLUB_BY_ID["scotland-rangers"].baseElo).toBe(1638);
+    expect(CLUB_BY_ID["scotland-hibernian"].baseElo).toBe(1473);
+    expect(CLUB_BY_ID["scotland-rangers"].baseElo).toBeGreaterThan(CLUB_BY_ID["scotland-hibernian"].baseElo);
+    expect(CLUB_BY_ID["czechia-ac-sparta-praha"].baseElo).toBe(1635);
+    expect(CLUB_BY_ID["czechia-ac-sparta-praha"].ratingConfidence).toBe("individual");
+  });
+
+  it("adds only logos matched to verified club identities", () => {
+    expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
+    expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
+    expect(CLUB_BY_ID["france-grenoble-foot"].logoUrl).toContain("/france/Grenoble_Foot_38.svg");
+  });
+
   it("assigns a unique, fully numbered world ranking", () => {
     const world = createWorld(1);
     const ranking = rankTeams(world);
