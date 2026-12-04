@@ -6,9 +6,9 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 
 - The initial field contains **976 clubs**: 737 top-flight clubs from the UEFA association rosters, all 72 EFL clubs (Championship, League One and League Two), and tier-two clubs for the other top-ten UEFA associations.
 - The top-ten association list is based on the rolling five-year coefficient snapshot recorded in the seed data.
-- The opening **preliminary round is reserved for clubs from outside the top ten UEFA associations**. In the current 976-club field, that is 555 clubs: one club receives the odd-team bye and the other 554 are drawn at random into 277 ties.
-- The 421 clubs from the top ten associations skip that opening cut. The 278 preliminary survivors join them in a **qualifying round** (699 clubs total); 325 clubs receive randomly assigned byes and the other 374 are shuffled into 187 ties. That produces the 512-club main draw.
-- The qualifying round's byes and pairings are assigned by a full random draw, not by Elo. From the Round of 512 onward, every draw is completely open and randomized: no Elo seeding, country protection, or pots.
+- The opening **preliminary round takes the 555 lowest-ranked clubs on the current global Elo ladder**. The strongest club in that bottom group receives the one mathematical bye; the other 554 are shuffled into 277 random ties.
+- The 421 highest-ranked clubs enter at the **qualifying round**. The 278 preliminary survivors join them (699 clubs total); 325 randomly selected clubs receive byes and the other 374 are shuffled into 187 ties. That produces the 512-club main draw.
+- From the qualifying round onward, byes and pairings are assigned by a full random draw, not by Elo. From the Round of 512 onward, every draw is completely open and randomized: no Elo seeding, country protection, or pots.
 - Draws use seeded Fisher–Yates shuffles so a world's results can be replayed from its seed and tournament attempt.
 - The draw uses a seeded Fisher–Yates shuffle so a world's results can be replayed from its seed. Starting a different world creates a different draw stream.
 
