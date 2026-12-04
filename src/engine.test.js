@@ -30,6 +30,9 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["scotland-rangers"].baseElo).toBeGreaterThan(CLUB_BY_ID["scotland-hibernian"].baseElo);
     expect(CLUB_BY_ID["czechia-ac-sparta-praha"].baseElo).toBe(1635);
     expect(CLUB_BY_ID["czechia-ac-sparta-praha"].ratingConfidence).toBe("individual");
+    expect(CLUB_BY_ID["italy-torino-fc"].baseElo).toBe(1680);
+    expect(CLUB_BY_ID["greece-ae-kifisia"].baseElo).toBe(1401);
+    expect(CLUB_BY_ID["portugal-fc-arouca"].baseElo).toBe(1577);
   });
 
   it("adds only logos matched to verified club identities", () => {
