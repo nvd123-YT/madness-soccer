@@ -7,6 +7,7 @@ import {
   createRoundDraw,
   createWorld,
   getUpsetLeaderboard,
+  getTournamentRoundHistory,
   predictMatchOutcome,
   startTournament,
   simulateRound,
@@ -322,9 +323,13 @@ describe("upset leaderboard ranking", () => {
       { id:"legacy", winnerWinProbability:8.1, homeScore:0, awayScore:1, playedAt:"2026-12-05" }
     ];
     expect(getUpsetLeaderboard(results).map((record) => record.id)).toEqual([
-      "wild", "huge", "legacy", "small"
+      "wild", "legacy", "huge", "small"
     ]);
     expect(getUpsetLeaderboard(results)).toHaveLength(4);
+    expect(getUpsetLeaderboard([
+      {id:"even",upsetProbability:50,homeScore:0,awayScore:0,playedAt:"2026-12-06"},
+      {id:"edge",upsetProbability:50.1,homeScore:1,awayScore:0,playedAt:"2026-12-07"}
+    ]).map((record) => record.id)).toEqual(["edge"]);
   });
 });
 
@@ -387,6 +392,11 @@ describe("small-association preliminary and open qualifying rounds", () => {
     expect(tournament.currentEntrants).toHaveLength(699);
     expect(tournament.byes).toHaveLength(325);
     expect(tournament.roundMatches).toHaveLength(187);
+    const previousRounds = getTournamentRoundHistory(result.world, tournament.number);
+    expect(previousRounds.map((round) => round.roundName)).toEqual(["Preliminary Round"]);
+    expect(previousRounds[0].fixtures).toHaveLength(277);
+    expect(previousRounds[0].fixtures.every((fixture) => fixture.status === "played" && fixture.recordId)).toBe(true);
+    expect(previousRounds[0].fixtures.every((fixture) => fixture.roundName === "Preliminary Round")).toBe(true);
     const all=[...tournament.byes,...tournament.roundMatches.flatMap(f=>[f.homeId,f.awayId])];
     expect(new Set(all).size).toBe(699);
     const openDraw=createOpenCutDraw(tournament.currentEntrants,512,12345);
