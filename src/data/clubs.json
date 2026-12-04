@@ -22954,14 +22954,15 @@
       "baseRating": 25,
       "baseElo": 1155,
       "initialElo": 1155,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Vitebsk.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "belarus-dinamo-brest",
@@ -22978,14 +22979,15 @@
       "baseRating": 25,
       "baseElo": 1154,
       "initialElo": 1154,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Dinamo_Brest.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "belarus-minsk",
@@ -23002,14 +23004,15 @@
       "baseRating": 25,
       "baseElo": 1154,
       "initialElo": 1154,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Minsk.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "belarus-slavia-mozyr",
@@ -23026,14 +23029,15 @@
       "baseRating": 25,
       "baseElo": 1154,
       "initialElo": 1154,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Slavia-Mozyr.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "wales-colwyn-bay",
@@ -23075,14 +23079,15 @@
       "baseRating": 25,
       "baseElo": 1153,
       "initialElo": 1153,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Gomel.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "belarus-neman-grodno",
@@ -23148,14 +23153,15 @@
       "baseRating": 25,
       "baseElo": 1150,
       "initialElo": 1150,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/BATE_Borisov.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "belarus-dnepr-mogilev",
@@ -23172,14 +23178,15 @@
       "baseRating": 25,
       "baseElo": 1148,
       "initialElo": 1148,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Dnepr_Mogilev.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "belarus-dinamo-minsk",
@@ -23196,14 +23203,15 @@
       "baseRating": 25,
       "baseElo": 1146,
       "initialElo": 1146,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Dinamo-Minsk.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "wales-penybont",
@@ -23269,14 +23277,15 @@
       "baseRating": 24,
       "baseElo": 1142,
       "initialElo": 1142,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Arsenal_Dzerzhinsk.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "wales-briton-ferry-llansawel",
@@ -23342,14 +23351,15 @@
       "baseRating": 24,
       "baseElo": 1141,
       "initialElo": 1141,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belarus/Baranovichi.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1149.6,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "belarus-belshina",
@@ -23464,14 +23474,15 @@
       "baseRating": 23,
       "baseElo": 1131,
       "initialElo": 1131,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Virtus.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-sp-la-fiorita",
@@ -23488,14 +23499,15 @@
       "baseRating": 21,
       "baseElo": 1099,
       "initialElo": 1099,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/La_Fiorita.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "georgia-fc-gagra",
@@ -23512,14 +23524,15 @@
       "baseRating": 21,
       "baseElo": 1096,
       "initialElo": 1096,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/georgia/Gagra.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1086,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "georgia-fc-rustavi",
@@ -23536,14 +23549,15 @@
       "baseRating": 20,
       "baseElo": 1095,
       "initialElo": 1095,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/georgia/FC_Rustavi.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1086,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "georgia-fc-iberia-1999",
@@ -23657,14 +23671,15 @@
       "baseRating": 19,
       "baseElo": 1080,
       "initialElo": 1080,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/georgia/Torpedo_Kutaisi.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1086,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "georgia-dinamo-batumi",
@@ -23681,14 +23696,15 @@
       "baseRating": 19,
       "baseElo": 1079,
       "initialElo": 1079,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/georgia/Dinamo_Batumi.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1086,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-ac-juvenes-dogana",
@@ -23729,14 +23745,15 @@
       "baseRating": 19,
       "baseElo": 1076,
       "initialElo": 1076,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Tre_Penne.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "georgia-fc-meshakhte-tkibuli",
@@ -23753,14 +23770,15 @@
       "baseRating": 19,
       "baseElo": 1075,
       "initialElo": 1075,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/georgia/FC_Meshakhte_Tkibuli.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1086,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "georgia-fc-spaeri",
@@ -23777,14 +23795,15 @@
       "baseRating": 19,
       "baseElo": 1075,
       "initialElo": 1075,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/georgia/FC_Spaeri.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1086,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-ac-libertas",
@@ -23801,14 +23820,15 @@
       "baseRating": 19,
       "baseElo": 1074,
       "initialElo": 1074,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Libertas.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "georgia-dinamo-tbilisi",
@@ -23825,14 +23845,15 @@
       "baseRating": 19,
       "baseElo": 1074,
       "initialElo": 1074,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/georgia/Dinamo_Tbilisi.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1086,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-fc-fiorentino",
@@ -23849,14 +23870,15 @@
       "baseRating": 18,
       "baseElo": 1070,
       "initialElo": 1070,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Fiorentino.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-fc-domagnano",
@@ -23873,14 +23895,15 @@
       "baseRating": 18,
       "baseElo": 1068,
       "initialElo": 1068,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Domagnano.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1065,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-ss-pennarossa",
@@ -23897,14 +23920,15 @@
       "baseRating": 18,
       "baseElo": 1067,
       "initialElo": 1067,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Pennarossa.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1065,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-sp-cailungo",
@@ -23921,14 +23945,15 @@
       "baseRating": 18,
       "baseElo": 1065,
       "initialElo": 1065,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Cailungo.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1065,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-ss-san-giovanni",
@@ -23945,14 +23970,15 @@
       "baseRating": 18,
       "baseElo": 1064,
       "initialElo": 1064,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/San_Giovanni.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1065,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-san-marino-academy-u22",
@@ -23969,14 +23995,15 @@
       "baseRating": 17,
       "baseElo": 1059,
       "initialElo": 1059,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/San_Marino_Academy_U22.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-sc-faetano",
@@ -23993,14 +24020,15 @@
       "baseRating": 17,
       "baseElo": 1058,
       "initialElo": 1058,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Faetano.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1065,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-ss-cosmos",
@@ -24017,14 +24045,15 @@
       "baseRating": 17,
       "baseElo": 1054,
       "initialElo": 1054,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Cosmos.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 13,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-ss-folgore",
@@ -24041,14 +24070,15 @@
       "baseRating": 17,
       "baseElo": 1054,
       "initialElo": 1054,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Folgore.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "san-marino-ss-murata",
@@ -24065,14 +24095,15 @@
       "baseRating": 17,
       "baseElo": 1054,
       "initialElo": 1054,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Murata.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     },
     {
       "id": "gibraltar-fc-magpies",
@@ -24138,14 +24169,15 @@
       "baseRating": 10,
       "baseElo": 964,
       "initialElo": 964,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/san-marino/Tre_Fiori.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1065,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 16,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)"
     }
   ]
 }
