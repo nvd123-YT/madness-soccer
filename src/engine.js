@@ -517,7 +517,9 @@ const truncateCoefficient = (value) => Math.floor((value + 1e-9) * 1000) / 1000;
  * This is deliberately shown as a simulator overlay, not an official UEFA result.
  */
 export function getAssociationCoefficientRankings(records = [], clubs = CLUBS) {
-  const associationSizes = new Map();
+  const associationSizes = new Map(
+    Object.keys(UEFA_ASSOCIATION_BASE_COEFFICIENTS).map(association => [association, 0])
+  );
   const clubById = new Map(clubs.map(club => [club.id, club]));
   for (const club of clubs) {
     associationSizes.set(club.association, (associationSizes.get(club.association) ?? 0) + 1);
@@ -534,19 +536,23 @@ export function getAssociationCoefficientRankings(records = [], clubs = CLUBS) {
         worldNo: Number(record.worldNo) || 0,
         tournamentNo: Number(record.tournamentNo) || 0,
         latestDate: record.playedAt ?? "",
+        completed: false,
         records: []
       });
     }
     const season = seasons.get(key);
     if (String(record.playedAt ?? "") > String(season.latestDate ?? "")) season.latestDate = record.playedAt;
+    if (String(record.roundName ?? "").toLowerCase() === "final") season.completed = true;
     season.records.push(record);
   }
-  const orderedSeasons = [...seasons.values()].sort((a,b) =>
+  // A Madness season only counts once its cup final has been played.
+  const orderedSeasons = [...seasons.values()].filter(season => season.completed).sort((a,b) =>
     (a.worldNo - b.worldNo) ||
     (a.tournamentNo - b.tournamentNo) ||
     String(a.latestDate).localeCompare(String(b.latestDate))
   );
   const selectedSeasons = orderedSeasons.slice(-5);
+  const madnessOnly = orderedSeasons.length >= 5;
   const byAssociation = new Map([...associationSizes.keys()].map(association => [association, []]));
 
   const seasonRows = selectedSeasons.map((season) => {
@@ -591,16 +597,20 @@ export function getAssociationCoefficientRankings(records = [], clubs = CLUBS) {
   });
 
   const rows = [...associationSizes.entries()].map(([association, clubCount]) => {
-    const baseCoefficient = UEFA_ASSOCIATION_BASE_COEFFICIENTS[association] ?? 0;
+    const uefaStartingBaseline = UEFA_ASSOCIATION_BASE_COEFFICIENTS[association] ?? 0;
+    const baseCoefficient = madnessOnly ? 0 : uefaStartingBaseline;
     const seasonCoefficients = byAssociation.get(association) ?? [];
     const madnessCoefficient = truncateCoefficient(seasonCoefficients.reduce((sum,value) => sum + value, 0));
     return {
       association,
       clubCount,
       baseCoefficient,
+      uefaStartingBaseline,
       madnessCoefficient,
       currentSeasonCoefficient: seasonCoefficients.at(-1) ?? 0,
       seasonCount: selectedSeasons.length,
+      completedCupCount: orderedSeasons.length,
+      coefficientMode: madnessOnly ? "madness-only" : "uefa-transition",
       latestSeasonLabel: selectedSeasons.length
         ? "World " + selectedSeasons.at(-1).worldNo + " · Cup " + selectedSeasons.at(-1).tournamentNo
         : "No completed simulator cup",
