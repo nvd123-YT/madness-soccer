@@ -587,3 +587,36 @@ a { color: var(--lime); }
 .footer-logo-credit a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
 .footer-logo-credit a:hover{color:var(--accent)}
 .profile-source a+a{margin-left:12px}
+
+
+/* All-world upset leaderboard */
+.upset-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.upset-list-panel { overflow:hidden; }
+.upset-list { display:flex; flex-direction:column; }
+.upset-row { display:grid; grid-template-columns:48px 92px minmax(0,1fr) auto; align-items:center; gap:16px; padding:17px 4px; border-top:1px solid var(--line); }
+.upset-rank { font:700 21px var(--display); color:var(--muted); text-align:center; }
+.upset-rank.top-three { color:var(--lime); }
+.upset-severity { display:flex; flex-direction:column; gap:2px; }
+.upset-severity strong { font:700 19px var(--display); color:var(--lime); }
+.upset-severity span,.upset-severity small { font:8px var(--mono); letter-spacing:.08em; color:var(--muted); }
+.upset-severity small { color:var(--text-soft); }
+.upset-main { min-width:0; display:flex; flex-direction:column; gap:7px; }
+.upset-winner-line { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.upset-winner-line button { border:0; background:transparent; color:var(--text); padding:0; font:600 14px var(--display); }
+.upset-winner-line button:hover { color:var(--lime); }
+.upset-winner-line button span { color:var(--lime); }
+.upset-main .match-score { max-width:520px; }
+.upset-meta { display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); font:8px var(--mono); letter-spacing:.04em; }
+.upset-details { border:1px solid var(--line); background:transparent; color:var(--text-soft); border-radius:7px; padding:8px 10px; font:9px var(--mono); white-space:nowrap; cursor:pointer; }
+.upset-details:hover { color:var(--lime); border-color:var(--lime); }
+@media(max-width:800px) {
+  .upset-row { grid-template-columns:34px 72px minmax(0,1fr); gap:9px; }
+  .upset-details { grid-column:3; justify-self:start; }
+  .upset-summary-grid { grid-template-columns:1fr; }
+}
+@media(max-width:520px) {
+  .upset-row { grid-template-columns:28px minmax(0,1fr); align-items:start; }
+  .upset-severity { grid-column:2; grid-row:1; flex-direction:row; align-items:baseline; gap:7px; }
+  .upset-main { grid-column:2; }
+  .upset-details { grid-column:2; }
+}
