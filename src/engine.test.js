@@ -1013,3 +1013,17 @@ describe("match completion report and Elo setting", () => {
     expect(result.world.teams[fixture.homeId].stats.matches).toBe(1);
   });
 });
+
+
+describe("round simulation report handling", () => {
+  it("does not leave an arbitrary last-fixture report after simulating a whole round", () => {
+    const started = startTournament(createWorld(73));
+    const result = simulateRound(started);
+    expect(result.simulated).toBeGreaterThan(0);
+    expect(result.records).toHaveLength(result.simulated);
+    expect(result.world.completedLiveMatch).toBeNull();
+    for (const record of result.records) {
+      expect(result.world.matchHistory.some(item => item.id === record.id)).toBe(true);
+    }
+  });
+});
