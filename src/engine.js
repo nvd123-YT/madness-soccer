@@ -514,7 +514,7 @@ function stepMatchMutable(world) {
   // The old model capped every advantage at 0.45 and possession at 70%,
   // making PSG/Real Madrid play like only modest favourites against minnows.
   const homePossessionShare = clamp(
-    1 / (1 + 10 ** (-(eloDifference + 25) / 500)),
+    1 / (1 + 10 ** (-(eloDifference + 25) / 700)),
     0.08,
     0.92
   );
