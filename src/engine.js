@@ -291,18 +291,23 @@ function simulatePenalties(match) {
   match.penaltyScore = { home, away };
   emit(match, "penalty", "Shoot-out " + home + "–" + away + ". " + (home > away ? "Home" : "Away") + " progress.");
 }
+export function calculateEloChange(homeElo, awayElo, homeOutcome, kFactor = 40) {
+  const expectedHome = 1 / (1 + (10 ** ((awayElo - homeElo) / 400)));
+  const deltaHome = Math.round(kFactor * (homeOutcome - expectedHome));
+  return { expectedHome, deltaHome, deltaAway: -deltaHome };
+}
+
 function finishMatch(world, match) {
   const homeTeam = world.teams[match.homeId];
   const awayTeam = world.teams[match.awayId];
   const homeBefore = homeTeam.elo;
   const awayBefore = awayTeam.elo;
-  const expectedHome = 1 / (1 + (10 ** ((awayBefore - homeBefore) / 400)));
   const homeWon = match.homeScore > match.awayScore
     || (match.homeScore === match.awayScore && match.penaltyScore.home > match.penaltyScore.away);
-  const actualHome = homeWon ? 1 : 0;
-  const kFactor = 40;
-  const deltaHome = Math.round(kFactor * (actualHome - expectedHome));
-  const deltaAway = -deltaHome;
+  const ratingChange = calculateEloChange(homeBefore, awayBefore, homeWon ? 1 : 0, 40);
+  const expectedHome = ratingChange.expectedHome;
+  const deltaHome = ratingChange.deltaHome;
+  const deltaAway = ratingChange.deltaAway;
   homeTeam.elo = Math.max(700, homeBefore + deltaHome);
   awayTeam.elo = Math.max(700, awayBefore + deltaAway);
   homeTeam.peakElo = Math.max(homeTeam.peakElo, homeTeam.elo);
@@ -579,11 +584,37 @@ export function serializeSave(world, archives = []) {
   return { schemaVersion: SAVE_SCHEMA, active: world, archives };
 }
 export function hydrateSave(value) {
-  if (!value || value.schemaVersion !== SAVE_SCHEMA || !value.active?.teams) return null;
+  if (!value || ![1, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
   const active = value.active;
   if (!active.completedTournaments) active.completedTournaments = [];
   if (!active.matchHistory) active.matchHistory = [];
   if (!active.teamTournamentHistory) active.teamTournamentHistory = {};
   if (!active.archives) active.archives = [];
+  for (const [id, team] of Object.entries(active.teams)) {
+    if (!team.stats) team.stats = emptyTeamStats();
+    if (!Array.isArray(team.rankHistory)) team.rankHistory = [];
+    if (!team.baseElo) team.baseElo = CLUB_BY_ID[id]?.baseElo ?? team.elo ?? 1000;
+    if (!team.baseRating) team.baseRating = CLUB_BY_ID[id]?.baseRating ?? 50;
+    if (!team.peakElo) team.peakElo = team.elo ?? team.baseElo;
+    if (!team.bestRank) team.bestRank = team.startRank || 0;
+  }
+  const ids = Object.keys(active.teams);
+  if (active.currentTournament) {
+    // Older builds accidentally replaced the full field with the current round's
+    // entrants. Restore the immutable competition field for complete club records.
+    if (!Array.isArray(active.currentTournament.entrants) || active.currentTournament.entrants.length !== ids.length) {
+      active.currentTournament.entrants = ids;
+    }
+    if (!Array.isArray(active.currentTournament.currentEntrants)) {
+      active.currentTournament.currentEntrants = [
+        ...(active.currentTournament.byes ?? []),
+        ...(active.currentTournament.roundMatches ?? []).flatMap((fixture) => [fixture.homeId, fixture.awayId])
+      ];
+    }
+    if (!active.currentTournament.eliminated) active.currentTournament.eliminated = {};
+  }
+  for (const archived of value.archives ?? []) {
+    if (!archived.teamTournamentHistory) archived.teamTournamentHistory = {};
+  }
   return { active, archives: value.archives ?? [] };
 }
