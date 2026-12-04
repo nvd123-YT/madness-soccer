@@ -35,6 +35,22 @@ export function makeRandom(seed) {
 }
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+// The raw form rolls remain independent for both clubs, but their combined
+// influence must not turn a moderate Elo gap into an extreme mismatch.
+// Keep the relative form swing within 200 Elo for gaps up to 250, then widen
+// smoothly to 300 Elo by a 600-point base gap.
+export function getMatchFormSwingLimit(homeElo, awayElo) {
+  const magnitude = Math.abs(Number(homeElo) - Number(awayElo));
+  const transition = clamp((magnitude - 250) / 350, 0, 1);
+  const eased = transition * transition * (3 - 2 * transition);
+  return Math.round(200 + 100 * eased);
+}
+
+export function getMatchFormDifference(homeElo, awayElo, homeFormElo, awayFormElo) {
+  const limit = getMatchFormSwingLimit(homeElo, awayElo);
+  return clamp(Number(homeFormElo) - Number(awayFormElo), -limit, limit);
+}
+
 // Compress ordinary club-strength gaps so a 150–400 Elo favourite is still
 // favoured but not virtually guaranteed to win. The curve converges towards
 // the real Elo gap for extreme mismatches, preserving huge blowouts.
@@ -462,8 +478,10 @@ export function predictMatchOutcome(homeElo, awayElo) {
     { offset: 0, weight: 0.00045 },
     { offset: 600, weight: 0.000225 }
   ];
+  const formDifference = (offset) =>
+    getMatchFormDifference(homeElo, awayElo, offset, 0);
   const predictions = samples.map((sample) => ({
-    ...predictOutcomeAtDifference(baseDifference + sample.offset),
+    ...predictOutcomeAtDifference(baseDifference + formDifference(sample.offset)),
     weight: sample.weight
   }));
   const weighted = (key) => predictions.reduce((sum, result) => sum + result[key] * result.weight, 0);
@@ -919,8 +937,11 @@ function stepMatchMutable(world) {
     home.elo, away.elo, match.homeScore, match.awayScore, match.minute
   );
   const comebackDirection = match.homeScore < match.awayScore ? 1 : -1;
+  const boundedFormDifference = getMatchFormDifference(
+    home.elo, away.elo, match.homeFormElo, match.awayFormElo
+  );
   const eloDifference = effectiveMatchDifference(rawBaseDifference) +
-    match.homeFormElo - match.awayFormElo + HOME_ADVANTAGE_ELO +
+    boundedFormDifference + HOME_ADVANTAGE_ELO +
     comebackDirection * comebackPressure;
   // A 600–1,000 Elo gap must create a very visible on-pitch mismatch.
   // The old model capped every advantage at 0.45 and possession at 70%,
