@@ -504,6 +504,12 @@ function ClubProfile({ club, world, archives, ranking, allRecords, onClose }) {
   const history=(world.teamTournamentHistory[club.id]??[]);
   const archivedHistory=archives.flatMap((item)=>item.teamTournamentHistory?.[club.id]??[]);
   const combined=[...history,...archivedHistory].sort((a,b)=>(b.worldNo-a.worldNo)||(b.tournamentNo-a.tournamentNo));
+  const archivedRankings=archives.map((item)=>item.teams?.[club.id]).filter(Boolean);
+  const allTimeBestRank=Math.min(state?.bestRank||TOTAL_CLUBS,...archivedRankings.map((team)=>team.bestRank||TOTAL_CLUBS));
+  const rankingTimeline=[
+    ...(state?.rankHistory??[]),
+    ...archives.flatMap((item)=>item.teams?.[club.id]?.rankHistory??[])
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,12);
   const matches=allRecords.filter(record=>record.homeId===club.id||record.awayId===club.id).sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt)).slice(0,12);
   const winRate=state?.stats.matches?Math.round(state.stats.wins/state.stats.matches*100):0;
   return <div className="modal-backdrop" onClick={onClose}>
@@ -513,14 +519,18 @@ function ClubProfile({ club, world, archives, ranking, allRecords, onClose }) {
       <div className="profile-grid">
         <Metric label="Current world rank" value={"#"+(row?.rank??"—")} detail={"World #"+world.number}/>
         <Metric label="Starting rank" value={"#"+(state?.startRank??"—")} detail="At world creation"/>
-        <Metric label="Best-ever rank" value={"#"+(state?.bestRank??"—")} detail="This world"/>
+        <Metric label="Best-ever rank" value={"#"+(allTimeBestRank===TOTAL_CLUBS?"—":allTimeBestRank)} detail="Across archived worlds too"/>
         <Metric label="Base Elo" value={fmt(state?.baseElo)} detail={"Base rating "+club.baseRating+"/100"}/>
       </div>
       <div className="profile-section"><SectionTitle eyebrow="CURRENT WORLD RECORD" title="Tournament statistics"/>
         <div className="profile-stats"><div><strong>{fmt(state?.stats.titles??0)}</strong><small>TITLES</small></div><div><strong>{fmt(state?.stats.finals??0)}</strong><small>FINALS</small></div><div><strong>{fmt(state?.stats.matches??0)}</strong><small>MATCHES</small></div><div><strong>{fmt(state?.stats.wins??0)}</strong><small>WINS</small></div><div><strong>{fmt(state?.stats.losses??0)}</strong><small>LOSSES</small></div><div><strong>{winRate}%</strong><small>WIN RATE</small></div></div>
       </div>
+      <div className="profile-section"><SectionTitle eyebrow="RANK HISTORY" title="Ranking timeline" aside={<span className="muted-counter">Latest 12 saved snapshots</span>}/>
+        {rankingTimeline.length?<div className="rank-history-list">{rankingTimeline.map((snapshot,index)=><div key={index}><span>{snapshot.label||"Rating update"}</span><strong>#{snapshot.rank}</strong><small>{fmt(snapshot.elo)} Elo · {dateFmt(snapshot.date)}</small></div>)}</div>:<p className="profile-empty">Ranking snapshots will be recorded when this club plays.</p>}
+      </div>
       <div className="profile-section"><SectionTitle eyebrow="RATING CONTEXT" title="Where the rating comes from"/>
-        <div className="rating-context"><div><span>Initial ClubElo / seed</span><strong>{fmt(state?.baseElo)} ELO</strong></div><div><span>Peak current-world Elo</span><strong>{fmt(state?.peakElo)} ELO</strong></div><div><span>Power position within division</span><strong>#{club.powerRankInDivision??"—"} / {club.powerTeamsInDivision??"—"}</strong></div><div><span>Official table position</span><strong>{club.leaguePosition?"#"+club.leaguePosition:"Not imported"}</strong></div><div><span>Rating confidence</span><strong>{club.ratingConfidence==="individual"?"Individual club rating":"Division-average estimate"}</strong></div><div><span>Rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div></div>
+        <div className="rating-context"><div><span>Initial ClubElo / seed</span><strong>{fmt(state?.baseElo)} ELO</strong></div><div><span>Peak current-world Elo</span><strong>{fmt(state?.peakElo)} ELO</strong></div><div><span>Power position within division</span><strong>#{club.powerRankInDivision??"—"} / {club.powerTeamsInDivision??"—"}</strong></div><div><span>Official table position</span><strong>{club.leaguePosition?"#"+club.leaguePosition:"Not imported"}</strong></div>
+        <div><span>Base rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div><div><span>Rating confidence</span><strong>{club.ratingConfidence==="individual"?"Individual club rating":"Division-average estimate"}</strong></div><div><span>Rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div></div>
       </div>
       <div className="profile-section"><SectionTitle eyebrow="ALL WORLDS" title="Tournament history" aside={<span className="muted-counter">{combined.length} entries</span>}/>
         {combined.length?<div className="profile-history">{combined.slice(0,20).map((item,i)=><div key={i}><span>W{item.worldNo} · CUP {item.tournamentNo}</span><strong>{item.result}</strong><small>{item.place===1?"Champion":item.place===2?"Finalist":item.roundName}</small></div>)}</div>:<p className="profile-empty">No completed tournaments for this club yet. Its record starts with the first draw.</p>}
