@@ -37,7 +37,7 @@ describe("club field and ranking", () => {
 
 
   it("uses published individual ClubElo ratings for Red Star and previously estimated clubs", () => {
-    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1663);
+    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1672);
     expect(CLUB_BY_ID["serbia-red-star-belgrade"].ratingConfidence).toBe("individual");
     expect(CLUB_BY_ID["spain-girona-fc"].baseElo).toBe(1718);
     expect(CLUB_BY_ID["france-stade-rennais-fc"].baseElo).toBe(1751);
@@ -65,7 +65,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["cyprus-ac-omonia"].baseElo).toBe(1624);
     expect(CLUB_BY_ID["bulgaria-pfc-ludogorets-razgrad"].baseElo).toBe(1562);
     expect(CLUB_BY_ID["bulgaria-pfc-levski-sofia"].baseElo).toBe(1579);
-    expect(CLUB_BY_ID["romania-cfr-1907-cluj-napoca"].baseElo).toBe(1524);
+    expect(CLUB_BY_ID["romania-cfr-1907-cluj-napoca"].baseElo).toBe(1523);
     expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
     expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1099);
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
@@ -76,8 +76,8 @@ describe("club field and ranking", () => {
   it("uses the latest published country-table ratings for Israel, Ireland, Finland and Iceland", () => {
     expect(CLUB_BY_ID["israel-hapoel-beer-sheva"].baseElo).toBe(1585);
     expect(CLUB_BY_ID["israel-maccabi-haifa"].baseElo).toBe(1512);
-    expect(CLUB_BY_ID["republic-of-ireland-shamrock-rovers-fc"].baseElo).toBe(1416);
-    expect(CLUB_BY_ID["finland-hjk"].baseElo).toBe(1428);
+    expect(CLUB_BY_ID["republic-of-ireland-shamrock-rovers-fc"].baseElo).toBe(1424);
+    expect(CLUB_BY_ID["finland-hjk"].baseElo).toBe(1423);
     expect(CLUB_BY_ID["iceland-vikingur-reykjavik"].baseElo).toBe(1522);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(590);
   });
@@ -104,10 +104,10 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
     expect(CLUB_BY_ID["slovenia-nk-celje"].baseElo).toBe(1532);
     expect(CLUB_BY_ID["lithuania-kauno-zalgiris"].baseElo).toBe(1393);
-    expect(CLUB_BY_ID["north-macedonia-fk-skendija-79"].baseElo).toBe(1442);
-    expect(CLUB_BY_ID["kosovo-kf-drita"].baseElo).toBe(1410);
-    expect(CLUB_BY_ID["albania-fk-egnatia"].baseElo).toBe(1432);
-    expect(CLUB_BY_ID["bosnia-herzegovina-hsk-zrinjski-mostar"].baseElo).toBe(1498);
+    expect(CLUB_BY_ID["north-macedonia-fk-skendija-79"].baseElo).toBe(1429);
+    expect(CLUB_BY_ID["kosovo-kf-drita"].baseElo).toBe(1412);
+    expect(CLUB_BY_ID["albania-fk-egnatia"].baseElo).toBe(1438);
+    expect(CLUB_BY_ID["bosnia-herzegovina-hsk-zrinjski-mostar"].baseElo).toBe(1486);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(700);
   });
 
@@ -130,10 +130,10 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["spain-ad-ceuta-fc"].baseElo).toBe(1524);
     expect(CLUB_BY_ID["portugal-benfica"].baseElo).toBe(1866);
     expect(CLUB_BY_ID["portugal-amarante-fc"].baseElo).toBe(1307);
-    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1663);
-    expect(CLUB_BY_ID["serbia-fk-vojvodina"].baseElo).toBe(1474);
-    expect(CLUB_BY_ID["austria-fc-red-bull-salzburg"].baseElo).toBe(1660);
-    expect(CLUB_BY_ID["switzerland-ac-lugano"].baseElo).toBe(1675);
+    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1672);
+    expect(CLUB_BY_ID["serbia-fk-vojvodina"].baseElo).toBe(1481);
+    expect(CLUB_BY_ID["austria-fc-red-bull-salzburg"].baseElo).toBe(1652);
+    expect(CLUB_BY_ID["switzerland-ac-lugano"].baseElo).toBe(1661);
     expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
     expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(740);
@@ -143,8 +143,8 @@ describe("club field and ranking", () => {
   it("verifies the latest Slovak, Latvian, Czech, Italian, German and Croatian country tables", () => {
     expect(CLUB_BY_ID["slovakia-sk-slovan-bratislava"].baseElo).toBe(1543);
     expect(CLUB_BY_ID["slovakia-msk-zilina"].baseElo).toBe(1467);
-    expect(CLUB_BY_ID["latvia-riga-fc"].baseElo).toBe(1499);
-    expect(CLUB_BY_ID["latvia-fc-rfs"].baseElo).toBe(1453);
+    expect(CLUB_BY_ID["latvia-riga-fc"].baseElo).toBe(1484);
+    expect(CLUB_BY_ID["latvia-fc-rfs"].baseElo).toBe(1451);
     expect(CLUB_BY_ID["czechia-fc-brno"].baseElo).toBe(1542);
     expect(CLUB_BY_ID["italy-benevento"].baseElo).toBe(1558);
     expect(CLUB_BY_ID["germany-karlsruher-sc"].baseElo).toBe(1551);
