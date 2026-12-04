@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CLUBS, CLUB_BY_ID, TOTAL_CLUBS, createWorld, startTournament, startMatch,
   nextScheduledFixture, stepMatch, simulateRest, simulateRound, simulateFixture, resetTournament,
-  rankTeams, getHistoryHighlights, getUpsetLeaderboard, getTournamentRoundHistory, createNewWorldFrom, serializeSave, hydrateSave
+  rankTeams, getHistoryHighlights, getUpsetLeaderboard, getTournamentRoundHistory, getAssociationCoefficientRankings,
+  getAllTimeClubRecords, createNewWorldFrom, serializeSave, hydrateSave
 } from "./engine";
 import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
@@ -11,9 +12,12 @@ const NAV = [
   { id: "overview", label: "Overview", icon: "◫" },
   { id: "tournament", label: "Tournament", icon: "⚽" },
   { id: "rankings", label: "World rankings", icon: "↗" },
+  { id: "league-rankings", label: "League rankings", icon: "★" },
   { id: "clubs", label: "Club directory", icon: "♜" },
   { id: "history", label: "History & records", icon: "◷" },
-  { id: "upsets", label: "Upsets", icon: "↯" }
+  { id: "biggest-wins", label: "Biggest wins", icon: "↗" },
+  { id: "upsets", label: "Upsets", icon: "↯" },
+  { id: "settings", label: "Settings", icon: "⚙" }
 ];
 const fmt = (value) => Math.round(Number(value) || 0).toLocaleString("en-US");
 const dateFmt = (value) => value ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -142,6 +146,8 @@ export default function App() {
     return getHistoryHighlights(emptyWorld);
   }, [allRecords]);
   const allUpsets = useMemo(() => getUpsetLeaderboard(allRecords), [allRecords]);
+  const leagueRanking = useMemo(() => getAssociationCoefficientRankings(allRecords), [allRecords]);
+  const clubRecords = useMemo(() => getAllTimeClubRecords(allRecords, allCompleted), [allRecords, allCompleted]);
   const currentLeader = ranking[0];
   const selectedClub = selectedClubId ? CLUB_BY_ID[selectedClubId] : null;
   const selectedMatch = selectedMatchId ? allRecords.find(record=>record.id===selectedMatchId) : null;
@@ -162,6 +168,11 @@ export default function App() {
     setWorld((current) => startMatch(current, fixtureId));
     setAutoPlay(false);
     setActiveTab("tournament");
+  };
+  const dismissMatchReport = () => setWorld(current => ({ ...current, completedLiveMatch: null }));
+  const setDynamicElo = (enabled) => {
+    setWorld(current => ({ ...current, settings: { ...(current.settings ?? {}), dynamicElo: enabled } }));
+    setToast(enabled ? "Dynamic Elo ratings enabled." : "Dynamic Elo ratings disabled; match results and statistics will continue normally.");
   };
   const advanceMinute = () => setWorld((current) => stepMatch(current).world);
   const simulateMatchRest = () => {
@@ -303,12 +314,15 @@ export default function App() {
         onStart={beginTournament} onPlay={playFixture}
         onStep={advanceMinute} onSimulate={simulateMatchRest}
         onSimulateFixture={simulateOneFixture} onSimulateRound={simulateCurrentRound}
-        onReset={resetCurrentTournament} onClub={openClub} onOpenMatch={openMatch}
+        onReset={resetCurrentTournament} onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
       />}
       {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
+      {activeTab === "league-rankings" && <LeagueRankingsPage ranking={leagueRanking} />}
       {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} onClub={openClub} />}
-      {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} allCompleted={allCompleted} highlights={highlights} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
+      {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} allCompleted={allCompleted} highlights={highlights} clubRecords={clubRecords} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
+      {activeTab === "biggest-wins" && <BiggestWinsPage records={allRecords} onClub={openClub} onOpenMatch={openMatch} />}
       {activeTab === "upsets" && <UpsetsPage upsets={allUpsets} onClub={openClub} onOpenMatch={openMatch} />}
+      {activeTab === "settings" && <SettingsPage world={world} onDynamicElo={setDynamicElo} />}
     </main>
 
     <footer className="footer">
@@ -410,9 +424,11 @@ function RecordFeature({ label, record, mode, onClub }) {
   return <div className="record-feature"><span>{label}</span><button onClick={()=>onClub(winner)}><strong>{clubName(winner)}</strong></button><small>{clubName(record.homeId)} {record.homeScore}–{record.awayScore} {clubName(record.awayId)} · {detail}</small></div>;
 }
 
-function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, scheduledFixture, matchSearch, setMatchSearch, matchLimit, setMatchLimit, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStart, onPlay, onStep, onSimulate, onSimulateFixture, onSimulateRound, onReset, onClub, onOpenMatch }) {
+function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, scheduledFixture, matchSearch, setMatchSearch, matchLimit, setMatchLimit, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStart, onPlay, onStep, onSimulate, onSimulateFixture, onSimulateRound, onReset, onClub, onOpenMatch, onDismissReport }) {
   const tournament = world.currentTournament;
   const live = world.liveMatch;
+  const completedMatch = world.completedLiveMatch;
+  const matchToDisplay = live ?? completedMatch;
   const champion = tournament?.championId ? CLUB_BY_ID[tournament.championId] : null;
   const [selectedRoundNo, setSelectedRoundNo] = useState(null);
   useEffect(() => {
@@ -456,7 +472,7 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
         {tournament.roundName === "Preliminary Round" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 1 · BOTTOM-555 ELO ENTRY</strong><p>The 555 lowest clubs on the global Elo ladder enter: {fmt(tournament.preliminaryTeamCount)} clubs, {fmt(tournament.byes.length)} bye and {fmt(tournament.roundMatches.length)} open-draw ties. The {fmt(tournament.directEntryCount)} highest-Elo clubs skip this round and enter Qualifying Round 2.</p></div></div>}
         {tournament.roundName === "Qualifying Round 2" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 2 · OPEN 699-TO-512 CUT</strong><p>The preliminary survivors join the {fmt(tournament.directEntryCount)} highest-Elo direct entrants. Every club—including Manchester City and Chelsea—is in the same open draw: {fmt(tournament.byes.length)} randomly selected byes and {fmt(tournament.roundMatches.length)} random knockout ties create the 512-club main draw.</p></div></div>}
         {champion && <div className="winner-panel"><div className="winner-star">♛</div><div><span className="eyebrow">WINNERS · TOURNAMENT #{tournament.number}</span><h2>{champion.name}</h2><p>The next tournament will begin with every team restored to its original base Elo only in a new world. In this world, the champions' history and ratings remain.</p></div></div>}
-        {live && <LiveMatchPanel world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} />}
+        {matchToDisplay && <LiveMatchPanel world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} completed={!live} onDismiss={onDismissReport} />}
         <section className="panel fixture-panel">
           <SectionTitle eyebrow="ROUND-BY-ROUND DRAW" title={viewedRound?.roundName ?? "Match list"} aside={<span className="muted-counter">{fmt(roundFixtures.length)} ties · {fmt(roundFixtures.filter((fixture) => fixture.status === "played").length)} played</span>} />
           <div className="round-history-tabs" aria-label="Tournament rounds">
@@ -489,13 +505,14 @@ function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, on
       <div className="fixture-row-actions"><button className="fixture-play" onClick={onPlay} disabled={busy||live}>Watch ↗</button><button className="fixture-simulate" onClick={onSimulate} disabled={busy||live}>Simulate</button></div>}
   </div>;
 }
-function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStep, onSimulate }) {
-  const match = world.liveMatch;
+function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStep, onSimulate, completed = false, onDismiss }) {
+  const match = world.liveMatch ?? world.completedLiveMatch;
+  if (!match) return null;
   const home = CLUB_BY_ID[match.homeId], away = CLUB_BY_ID[match.awayId];
   const possessionTotal = match.homeStats.possessionTicks + match.awayStats.possessionTicks || 1;
   const hp = Math.round(match.homeStats.possessionTicks / possessionTotal * 100);
   const ap = 100 - hp;
-  const currentMinute = match.minute > 90 ? (match.minute <= 105 ? "ET " + match.minute : "ET " + match.minute) : match.minute;
+  const currentMinute = completed ? "FULL TIME" : match.minute > 90 ? "ET " + match.minute : match.minute;
   const statRows = [
     ["Possession", hp+"%", ap+"%", hp, ap],
     ["Shots", match.homeStats.shots, match.awayStats.shots],
@@ -509,30 +526,34 @@ function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpee
     ["Yellow cards", match.homeStats.yellowCards, match.awayStats.yellowCards],
     ["Red cards", match.homeStats.redCards, match.awayStats.redCards]
   ];
-  return <section className="live-centre">
+  return <section className={"live-centre " + (completed ? "completed" : "")}>
     <div className="live-scoreboard">
-      <div className="live-head"><span className="live-label"><i /> LIVE MATCH CENTRE</span><span>{match.roundName.toUpperCase()} · WORLD #{world.number}</span></div>
+      <div className="live-head"><span className="live-label"><i /> {completed ? "FULL-TIME MATCH REPORT" : "LIVE MATCH CENTRE"}</span><span>{match.roundName.toUpperCase()} · WORLD #{world.number}</span></div>
       <div className="scoreboard-teams">
-        <button onClick={()=>{}} className="scoreboard-team"><ClubMark club={home} size="xl" /><strong>{home.name}</strong><small>{fmt(world.teams[home.id].elo)} ELO</small></button>
-        <div className="big-score"><div className="minute-tag">{match.minute>=90?currentMinute+"'":match.minute+"'"}</div><strong>{match.homeScore}<i>:</i>{match.awayScore}</strong><span>{match.phase.replaceAll("-"," ").toUpperCase()}</span></div>
-        <button onClick={()=>{}} className="scoreboard-team"><ClubMark club={away} size="xl" /><strong>{away.name}</strong><small>{fmt(world.teams[away.id].elo)} ELO</small></button>
+        <div className="scoreboard-team"><ClubMark club={home} size="xl" /><strong>{home.name}</strong><small>{fmt(world.teams[home.id].elo)} ELO</small></div>
+        <div className="big-score"><div className="minute-tag">{currentMinute}</div><strong>{match.homeScore}<i>:</i>{match.awayScore}</strong><span>{completed ? (match.penaltyScore ? "DECIDED ON PENALTIES" : "FULL TIME") : match.phase.replaceAll("-"," ").toUpperCase()}</span></div>
+        <div className="scoreboard-team"><ClubMark club={away} size="xl" /><strong>{away.name}</strong><small>{fmt(world.teams[away.id].elo)} ELO</small></div>
       </div>
       <div className="live-controls">
-        <button className={autoPlay?"button-live active":"button-live"} onClick={()=>setAutoPlay(!autoPlay)}>{autoPlay?"Ⅱ Pause live feed":"▶ Auto-play live"}</button>
-        <button className="button-outline" onClick={onStep} disabled={autoPlay}>Advance 1 minute</button>
-        <button className="button-outline" onClick={onSimulate}>Simulate rest ↗</button>
-        <div className="live-speed" role="group" aria-label="Live match speed"><span>SPEED</span>{[0.5,1,2,4].map(speed=><button key={speed} className={matchSpeed===speed?"selected":""} onClick={()=>setMatchSpeed(speed)}>{speed}x</button>)}</div>
+        {completed
+          ? <><span className="fulltime-note">Result saved · Elo {match.recordId && (world.matchHistory.find(record=>record.id===match.recordId)?.dynamicEloEnabled === false ? "unchanged" : "updated")}</span><button className="button-outline" onClick={onDismiss}>Dismiss match report ×</button></>
+          : <>
+              <button className={autoPlay?"button-live active":"button-live"} onClick={()=>setAutoPlay(!autoPlay)}>{autoPlay?"Ⅱ Pause live feed":"▶ Auto-play live"}</button>
+              <button className="button-outline" onClick={onStep} disabled={autoPlay}>Advance 1 minute</button>
+              <button className="button-outline" onClick={onSimulate}>Simulate rest ↗</button>
+              <div className="live-speed" role="group" aria-label="Live match speed"><span>SPEED</span>{[0.5,1,2,4].map(speed=><button key={speed} className={matchSpeed===speed?"selected":""} onClick={()=>setMatchSpeed(speed)}>{speed}x</button>)}</div>
+            </>}
       </div>
     </div>
     <div className="live-lower">
-      <div className="panel match-stats"><SectionTitle eyebrow="MATCH NUMBERS" title="Live statistics" />
+      <div className="panel match-stats"><SectionTitle eyebrow={completed ? "FINAL NUMBERS" : "MATCH NUMBERS"} title={completed ? "Full-time statistics" : "Live statistics"} />
         <div className="stat-team-head"><span>{home.name}</span><span>{away.name}</span></div>
         <div className="stat-list">{statRows.map(([label,h,a,hv,av])=><div className="stat-row" key={label}>
           <span>{h}</span><div className="stat-centre"><label>{label}</label>{label==="Possession"&&<div className="possession-bar"><i style={{width:hp+"%"}}/><i style={{width:ap+"%"}}/></div>}</div><span>{a}</span>
         </div>)}</div>
       </div>
-      <div className="panel commentary-panel"><SectionTitle eyebrow="THE LIVE FEED" title="Play-by-play" aside={<span className="live-small-dot">LIVE</span>} />
-        <div className="commentary-feed">{[...match.events].reverse().slice(0,45).map((event)=><div className={"event-row event-"+event.kind} key={event.id}>
+      <div className="panel commentary-panel"><SectionTitle eyebrow={completed ? "THE COMPLETE REPORT" : "THE LIVE FEED"} title="Play-by-play" aside={<span className={completed ? "fulltime-label" : "live-small-dot"}>{completed ? "FULL TIME" : "LIVE"}</span>} />
+        <div className="commentary-feed">{[...match.events].reverse().slice(0,80).map((event,index)=><div className={"event-row event-"+event.kind} key={event.id ?? index}>
           <span className="event-minute">{event.minute}'</span><span className="event-marker">{event.kind==="goal"?"⚽":event.kind==="card"?"▰":event.kind==="penalty"?"●":event.kind==="kickoff"?"◉":"·"}</span><p>{event.text}</p>
         </div>)}</div>
       </div>
@@ -555,6 +576,101 @@ function RankingsPage({ ranking, search, setSearch, onClub }) {
       <div className="table-footer"><span>Showing {fmt(ranking.length)} of {fmt(TOTAL_CLUBS)} clubs · ranks are numerical and global</span><span>Sorted by current Elo ↓</span></div>
     </section>
     <p className="quiet-note">Base Elo is the starting point for a new world. Current Elo changes after every tournament match and is never recalculated from a club's division or reputation.</p>
+  </div>;
+}
+
+function LeagueRankingsPage({ ranking }) {
+  const [search,setSearch] = useState("");
+  const filtered = ranking.filter(row => row.association.toLowerCase().includes(search.trim().toLowerCase()));
+  const top = ranking.slice(0,5);
+  return <div className="page-stack">
+    <div className="page-heading"><div><div className="eyebrow">ASSOCIATION COEFFICIENTS</div><h1>League <em>rankings</em></h1><p>UEFA's five-year association baseline, with a separate Madness performance coefficient layered on top.</p></div><div className="rank-total"><strong>{ranking.length}</strong><span>ASSOCIATIONS</span></div></div>
+    <div className="coefficient-summary-grid">
+      <Metric label="Current official leader" value={top[0]?.association??"—"} detail={(top[0]?.baseCoefficient??0).toFixed(3)+" UEFA points"} accent="metric-leader"/>
+      <Metric label="UEFA baseline snapshot" value="26 Nov 2026" detail="2026/27 five-year table"/>
+      <Metric label="Madness form window" value="5 cups" detail="Most recent completed simulator tournaments"/>
+    </div>
+    <div className="ranking-explainer coefficient-explainer">
+      <div><span className="ranking-symbol">★</span><div><strong>Stars follow coefficient rank</strong><p>Five stars for the top five associations, four for 6–10, three for 11–20, two for 21–35, and one for the rest. Stars are an in-app tier, not a UEFA award.</p></div></div>
+      <div className="ranking-formula"><span>COMBINED TABLE</span><strong>UEFA baseline + Madness</strong><small>Simulator overlay is not an official UEFA ranking.</small></div>
+    </div>
+    <section className="panel ranking-panel coefficient-panel">
+      <div className="ranking-toolbar"><div><div className="eyebrow">ASSOCIATION ORDER</div><h2>All leagues</h2></div><div className="search-box"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search association…"/></div></div>
+      <div className="ranking-table-wrap"><table className="ranking-table coefficient-table"><thead><tr><th>RANK</th><th>ASSOCIATION</th><th>STAR TIER</th><th>CLUBS</th><th>UEFA 5-YEAR BASE</th><th>MADNESS · 5 CUPS</th><th>COMBINED</th></tr></thead><tbody>
+        {filtered.map(row=><tr key={row.association}>
+          <td className="rank-cell"><strong>#{row.rank}</strong></td>
+          <td><strong>{row.association}</strong></td>
+          <td><span className="coefficient-stars" title={row.starRating+" star tier"}>{row.stars}</span></td>
+          <td className="base-cell">{fmt(row.clubCount)}</td>
+          <td className="elo-cell">{row.baseCoefficient.toFixed(3)}</td>
+          <td className="base-cell">{row.madnessCoefficient.toFixed(3)}</td>
+          <td className="elo-cell coefficient-total">{row.projectedCoefficient.toFixed(3)}</td>
+        </tr>)}
+        {!filtered.length&&<tr><td colSpan="7" className="table-empty">No associations matched that search.</td></tr>}
+      </tbody></table></div>
+      <div className="table-footer"><span>Showing {filtered.length} of {ranking.length} associations</span><span>Sorted by combined coefficient ↓</span></div>
+    </section>
+    <section className="panel coefficient-method">
+      <SectionTitle eyebrow="CALCULATION METHOD" title="How association coefficients work"/>
+      <p><strong>Official baseline:</strong> the published UEFA men's association five-year coefficient snapshot, last updated 26 November 2026. The official base is kept fixed so the in-game results do not rewrite UEFA's real-world table.</p>
+      <p><strong>Madness overlay:</strong> simulator match points are aggregated by association and divided by that association's number of clubs in the 976-club field. Every listed club enters the Madness cup. Wins earn 2 points and draws 1; preliminary and qualifying-round wins earn 1 and draws 0.5. Penalty shoot-outs do not change a drawn match's coefficient points.</p>
+      <p><strong>Progression:</strong> clubs that reach the Round of 16, quarter-finals, semi-finals and final receive a 1.5-point bonus at each stage (the UEFA Champions League bonus scale). Each tournament counts as one simulator season; the overlay adds the five most recent cups. Season coefficients are truncated, not rounded, to three decimal places.</p>
+      <p className="quiet-note">The combined column is an illustrative game ranking: fixed UEFA baseline + Madness results. It is not used by UEFA for competition access or seeding.</p>
+    </section>
+  </div>;
+}
+
+function BiggestWinsPage({ records, onClub, onOpenMatch }) {
+  const [query,setQuery] = useState("");
+  const [limit,setLimit] = useState(50);
+  const sorted = useMemo(() => [...records].sort((a,b) =>
+    (Math.abs(b.homeScore-b.awayScore)-Math.abs(a.homeScore-a.awayScore)) ||
+    ((b.homeScore+b.awayScore)-(a.homeScore+a.awayScore)) ||
+    (new Date(b.playedAt)-new Date(a.playedAt))
+  ),[records]);
+  const filtered = sorted.filter(record => {
+    const q=query.trim().toLowerCase();
+    return !q || [clubName(record.homeId),clubName(record.awayId),record.roundName,String(record.worldNo??""),String(record.tournamentNo??"")].join(" ").toLowerCase().includes(q);
+  });
+  const largest=filtered[0];
+  const largestAway=filtered.find(record=>record.awayScore>record.homeScore);
+  const largestHome=filtered.find(record=>record.homeScore>record.awayScore);
+  return <div className="page-stack">
+    <div className="page-heading"><div><div className="eyebrow">HISTORIC SCORELINES</div><h1>Biggest <em>wins</em></h1><p>Every completed match ranked by winning margin, including heavy away victories.</p></div><div className="rank-total"><strong>{fmt(filtered.length)}</strong><span>RESULTS MATCHED</span></div></div>
+    <div className="biggest-wins-summary">
+      <Metric label="Largest margin" value={largest?Math.abs(largest.homeScore-largest.awayScore)+" goals":"—"} detail={largest?clubName(largest.winnerId)+" · "+largest.homeScore+"–"+largest.awayScore:"No matches yet"} accent="metric-leader"/>
+      <Metric label="Largest home win" value={largestHome?Math.abs(largestHome.homeScore-largestHome.awayScore)+" goals":"—"} detail={largestHome?clubName(largestHome.homeId)+" at home":"No home wins yet"}/>
+      <Metric label="Largest away win" value={largestAway?Math.abs(largestAway.homeScore-largestAway.awayScore)+" goals":"—"} detail={largestAway?clubName(largestAway.awayId)+" away":"No away wins yet"}/>
+    </div>
+    <section className="panel biggest-wins-panel">
+      <div className="ranking-toolbar"><div><div className="eyebrow">ALL-WORLD MATCH ARCHIVE</div><h2>Largest winning margins</h2></div><div className="search-box"><span>⌕</span><input value={query} onChange={e=>{setQuery(e.target.value);setLimit(50);}} placeholder="Search clubs, round, world or cup…"/></div></div>
+      {filtered.length?<div className="biggest-wins-list">{filtered.slice(0,limit).map((record,index)=>{
+        const margin=Math.abs(record.homeScore-record.awayScore);
+        const total=record.homeScore+record.awayScore;
+        return <article className="biggest-win-row" key={(record.worldId??record.worldNo)+"-"+record.id}>
+          <span className={"biggest-win-rank "+(index<3?"top-three":"")}>{String(index+1).padStart(2,"0")}</span>
+          <div className="biggest-win-main"><span className="eyebrow">WORLD {record.worldNo??"—"} · CUP {record.tournamentNo??"—"} · {record.roundName}</span><MatchScore record={record} compact onClub={onClub}/><small>{dateFmt(record.playedAt)} · {total} total goals</small></div>
+          <div className="biggest-win-margin"><strong>+{margin}</strong><span>GOAL MARGIN</span></div>
+          <button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Full stats ↗</button>
+        </article>;
+      })}</div>:<EmptyState title="No matches found" text="Complete matches in a tournament to build the biggest-wins table."/>}
+      {filtered.length>limit&&<button className="load-more" onClick={()=>setLimit(n=>Math.min(n+50,filtered.length))}>Show {Math.min(50,filtered.length-limit)} more wins ↓</button>}
+    </section>
+  </div>;
+}
+
+function SettingsPage({ world, onDynamicElo }) {
+  const enabled = world.settings?.dynamicElo !== false;
+  return <div className="page-stack">
+    <div className="page-heading"><div><div className="eyebrow">SIMULATOR PREFERENCES</div><h1>Game <em>settings</em></h1><p>Choose how club strength evolves as the world develops.</p></div></div>
+    <section className="panel settings-panel">
+      <SectionTitle eyebrow="RATING SYSTEM" title="Dynamic Elo"/>
+      <div className="settings-row">
+        <div className="settings-copy"><strong>Update club Elo after every match</strong><p>When enabled, tournament results move each club's rating and change future global rankings. When disabled, match scores, statistics, knockout progression and winners still work normally, but club Elo stays at its current value.</p><small>This choice is saved with this world and included in backups.</small></div>
+        <label className="settings-toggle"><input type="checkbox" checked={enabled} onChange={event=>onDynamicElo(event.target.checked)}/><span>{enabled?"ON":"OFF"}</span></label>
+      </div>
+      <div className="settings-status"><span className={enabled?"settings-status-dot on":"settings-status-dot"}></span>{enabled?"Dynamic Elo is active for new completed matches.":"Dynamic Elo is disabled. Existing ratings are preserved."}</div>
+    </section>
   </div>;
 }
 
@@ -618,36 +734,73 @@ function UpsetsPage({ upsets, onClub, onOpenMatch }) {
   </div>;
 }
 
-function HistoryPage({ world, allRecords, allCompleted, highlights, onClub, onOpenMatch, showAll, setShowAll }) {
+function HistoryPage({ world, allRecords, allCompleted, highlights, clubRecords, onClub, onOpenMatch, showAll, setShowAll }) {
   const winners = allCompleted.slice(0,showAll?allCompleted.length:18);
   const recent = [...allRecords].sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt)).slice(0,showAll?allRecords.length:30);
   const currentWorldCount = world.matchHistory.length;
   return <div className="page-stack">
-    <div className="page-heading"><div><div className="eyebrow">NOTHING EVER DISAPPEARS</div><h1>History & <em>records</em></h1><p>Every cup winner, scoreline and upset preserved across worlds.</p></div><div className="rank-total"><strong>{fmt(allRecords.length)}</strong><span>HISTORICAL MATCHES</span></div></div>
-    <section className="record-grid">
+    <div className="page-heading"><div><div className="eyebrow">NOTHING EVER DISAPPEARS</div><h1>History & <em>records</em></h1><p>Match records, club milestones and every cup winner preserved across worlds.</p></div><div className="rank-total"><strong>{fmt(allRecords.length)}</strong><span>HISTORICAL MATCHES</span></div></div>
+    <section className="record-grid expanded-record-grid">
       <RecordCard title="BIGGEST UPSET" subtitle="Most unlikely winner" record={highlights.biggestUpset} type="upset" onClub={onClub}/>
       <RecordCard title="BIGGEST WIN" subtitle="Largest goal difference" record={highlights.biggestWin} type="win" onClub={onClub}/>
-      <RecordCard title="GOAL FEST" subtitle="Most combined goals" record={highlights.mostGoals} type="goals" onClub={onClub}/>
+      <RecordCard title="BIGGEST HOME WIN" subtitle="Largest home winning margin" record={highlights.biggestHomeWin} type="homeWin" onClub={onClub}/>
+      <RecordCard title="BIGGEST AWAY WIN" subtitle="Largest away winning margin" record={highlights.biggestAwayWin} type="awayWin" onClub={onClub}/>
+      <RecordCard title="MOST GOALS" subtitle="Highest-scoring match" record={highlights.mostGoals} type="goals" onClub={onClub}/>
+      <RecordCard title="MOST GOALS BY ONE CLUB" subtitle="Most goals by a single side" record={highlights.mostTeamGoals} type="teamGoals" onClub={onClub}/>
+      <RecordCard title="MOST SHOTS" subtitle="Combined attempts" record={highlights.mostShots} type="shots" onClub={onClub}/>
+      <RecordCard title="HIGHEST COMBINED xG" subtitle="Expected goals in one match" record={highlights.highestXg} type="xg" onClub={onClub}/>
+      <RecordCard title="MOST CARDS" subtitle="Yellow and red cards" record={highlights.mostCards} type="cards" onClub={onClub}/>
+      <RecordCard title="MOST CORNERS" subtitle="Combined corners" record={highlights.mostCorners} type="corners" onClub={onClub}/>
+      <RecordCard title="SHOOT-OUT RECORD" subtitle="Highest combined penalty score" record={highlights.mostPenalties} type="penalties" onClub={onClub}/>
+    </section>
+    <section className="panel all-time-club-records">
+      <SectionTitle eyebrow="CLUB MILESTONES · ALL WORLDS" title="All-time club leaderboards" aside={<span className="muted-counter">Across current and archived worlds</span>}/>
+      <div className="club-record-grid">
+        <AllTimeClubLeaderboard title="Most tournament titles" rows={clubRecords.mostTitles} value={item=>fmt(item.titles)+" titles"} onClub={onClub}/>
+        <AllTimeClubLeaderboard title="Most match wins" rows={clubRecords.mostWins} value={item=>fmt(item.wins)+" wins"} onClub={onClub}/>
+        <AllTimeClubLeaderboard title="Most goals scored" rows={clubRecords.mostGoals} value={item=>fmt(item.goalsFor)+" goals"} onClub={onClub}/>
+        <AllTimeClubLeaderboard title="Best win rate (10+ matches)" rows={clubRecords.bestWinRate} value={item=>item.winRate.toFixed(1)+"%"} onClub={onClub}/>
+        <AllTimeClubLeaderboard title="Most appearances" rows={clubRecords.mostMatches} value={item=>fmt(item.matches)+" matches"} onClub={onClub}/>
+        <AllTimeClubLeaderboard title="Most clean sheets" rows={clubRecords.mostCleanSheets} value={item=>fmt(item.cleanSheets)+" clean sheets"} onClub={onClub}/>
+      </div>
     </section>
     <section className="panel winners-panel"><SectionTitle eyebrow="THE HONOUR ROLL" title="Tournament winners" aside={<span className="muted-counter">{fmt(allCompleted.length)} editions completed</span>}/>
       {winners.length?<div className="winners-list">{winners.map((item)=><div className="winner-row" key={item.id}><span className="winner-trophy">♛</span><span className="winner-edition"><strong>World {item.worldNo} · Cup {item.number}</strong><small>{dateFmt(item.completedAt)}</small></span><button className="winner-club" onClick={()=>onClub(item.championId)}><ClubMark club={CLUB_BY_ID[item.championId]} size="sm"/><strong>{clubName(item.championId)}</strong></button><span className="runner-up"><small>RUNNER-UP</small>{clubName(item.runnerUpId)}</span><span className="winner-teams">{fmt(item.teamCount)} teams</span></div>)}</div>
         :<EmptyState title="The trophy cabinet is empty" text="Complete the first tournament to crown a champion."/>}
     </section>
     <section className="panel archive-panel"><SectionTitle eyebrow="THE COMPLETE RECORD" title="Match archive" aside={<span className="muted-counter">{fmt(allRecords.length)} matches · {fmt(currentWorldCount)} in current world</span>}/>
-      {recent.length?<div className="archive-list">{recent.map((record)=><div className="archive-row" key={record.id}><span className="archive-world">W{record.worldNo}<small>CUP {record.tournamentNo}</small></span><MatchScore record={record} compact onClub={onClub}/><span className="archive-round">{record.roundName}</span><span className="archive-upset">{record.upsetProbability>=50?<b>{winnerWinChance(record)}% WIN ODDS</b>:""}</span><span className="archive-date">{dateFmt(record.playedAt)}</span><button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Stats ↗</button></div>)}</div>
+      {recent.length?<div className="archive-list">{recent.map((record)=><div className="archive-row" key={(record.worldId??record.worldNo)+"-"+record.id}><span className="archive-world">W{record.worldNo}<small>CUP {record.tournamentNo}</small></span><MatchScore record={record} compact onClub={onClub}/><span className="archive-round">{record.roundName}</span><span className="archive-upset">{record.upsetProbability>=50?<b>{winnerWinChance(record)}% WIN ODDS</b>:""}</span><span className="archive-date">{dateFmt(record.playedAt)}</span><button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Stats ↗</button></div>)}</div>
       :<EmptyState title="No historical matches yet" text="Every completed match will appear here."/>}
       {(allRecords.length>30||allCompleted.length>18)&&<button className="load-more" onClick={()=>setShowAll(!showAll)}>{showAll?"Show less ↑":"Load full archive ↓"}</button>}
     </section>
   </div>;
 }
+function AllTimeClubLeaderboard({ title, rows, value, onClub }) {
+  return <div className="club-record-board">
+    <h3>{title}</h3>
+    {rows.length ? <ol>{rows.slice(0,8).map((row,index)=><li key={row.clubId}>
+      <span>{index+1}.</span><button onClick={()=>onClub(row.clubId)}>{clubName(row.clubId)}</button><strong>{value(row)}</strong>
+    </li>)}</ol> : <p className="profile-empty">No results recorded yet.</p>}
+  </div>;
+}
 function RecordCard({title,subtitle,record,type,onClub}) {
   if(!record) return <div className="record-card"><span className="eyebrow">{title}</span><h3>—</h3><p>{subtitle}. Waiting for the first match.</p></div>;
+  const total=(key)=>Number(record.homeStats?.[key]??0)+Number(record.awayStats?.[key]??0);
+  const winnerId=type==="teamGoals"
+    ? (record.homeScore>=record.awayScore?record.homeId:record.awayId)
+    : record.winnerId;
   const detail=type==="upset"?winnerWinChance(record)+"% pre-match winner odds"
-    :type==="win"?Math.abs(record.homeScore-record.awayScore)+"-goal margin"
-    :(record.homeScore+record.awayScore)+" goals in one match";
-  return <div className="record-card"><span className="eyebrow">{title}</span><button className="record-team" onClick={()=>onClub(record.winnerId)}>{clubName(record.winnerId)}</button><MatchScore record={record} compact onClub={onClub}/><p>{detail} · Tournament {record.tournamentNo}</p></div>;
+    :type==="win"||type==="homeWin"||type==="awayWin"?Math.abs(record.homeScore-record.awayScore)+"-goal margin"
+    :type==="goals"?(record.homeScore+record.awayScore)+" goals in one match"
+    :type==="teamGoals"?Math.max(record.homeScore,record.awayScore)+" goals by "+clubName(winnerId)
+    :type==="shots"?total("shots")+" total shots"
+    :type==="xg"?total("xg").toFixed(2)+" combined xG"
+    :type==="cards"?(total("yellowCards")+total("redCards"))+" total cards"
+    :type==="corners"?total("corners")+" combined corners"
+    :type==="penalties"?(Number(record.penaltyScore?.home??0)+Number(record.penaltyScore?.away??0))+" shoot-out goals"
+    :subtitle;
+  return <div className="record-card"><span className="eyebrow">{title}</span><button className="record-team" onClick={()=>onClub(winnerId)}>{clubName(winnerId)}</button><MatchScore record={record} compact onClub={onClub}/><p>{detail} · World {record.worldNo??"—"} · Cup {record.tournamentNo??"—"}</p></div>;
 }
-
 function MatchDetailsModal({ record, onClose, onClub }) {
   const home=CLUB_BY_ID[record.homeId], away=CLUB_BY_ID[record.awayId];
   const h=record.homeStats??{}, a=record.awayStats??{};
