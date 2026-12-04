@@ -20,8 +20,8 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 - Division averages deliberately allow strong second-tier teams to compete with top-flight clubs. For example, the English Championship average is **1613**, compared with **1614** for Belgium's top flight and **1606** for Türkiye's top flight. The Belgian Challenger Pro League average is 1393 and Türkiye's TFF 1. Lig average is 1523.
 - Official current table positions are imported for Belgium's Challenger Pro League and Türkiye's TFF 1. Lig. Other divisions use ClubElo strength as the performance estimate; their profiles show an Elo-based power rank inside the division rather than inventing a table position.
 - Match Elo uses the standard 400-point expectation curve and a 40-point K-factor. Winning as a large underdog earns much more than beating a similarly weak opponent; losing as a heavy favourite costs much more than losing to a near-equal club.
-- San Marino clubs use individual ClubElo ratings where listed; the other Sammarinese clubs retain estimates ordered from the completed 2025/26 domestic table. Ratings are no longer artificially capped at 1,010.
-- Example baseline values: Real Madrid 1998, Bayern Munich 2027, Brøndby IF 1575, Lincoln Red Imps 1349, Tre Fiori 965 and SS Virtus 1131. These are club-strength ratings, not official FIFA ratings.
+- San Marino clubs use individual ClubElo ratings where listed; the other Sammarinese clubs retain estimates ordered from the completed 2025/26 domestic table, with those table-derived estimates capped at 1,010 Elo. Individually listed clubs can sit above that estimate ceiling.
+- Example baseline values: Real Madrid 1998, Bayern Munich 2027, Brøndby IF 1575, Lincoln Red Imps 1349, Tre Fiori 964 and SS Virtus 1131. These are club-strength ratings, not official FIFA ratings.
 
 ## Features
 

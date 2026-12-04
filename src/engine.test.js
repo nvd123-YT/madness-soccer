@@ -66,9 +66,9 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["bulgaria-pfc-ludogorets-razgrad"].baseElo).toBe(1562);
     expect(CLUB_BY_ID["bulgaria-pfc-levski-sofia"].baseElo).toBe(1579);
     expect(CLUB_BY_ID["romania-cfr-1907-cluj-napoca"].baseElo).toBe(1524);
-    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1133);
+    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
     expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1100);
-    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(965);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(575);
   });
 
@@ -100,7 +100,7 @@ describe("club field and ranking", () => {
   it("verifies additional Balkan, Baltic and micro-league ClubElo country tables", () => {
     expect(CLUB_BY_ID["faroe-islands-ki-klaksvik"].baseElo).toBe(1410);
     expect(CLUB_BY_ID["georgia-fc-iberia-1999"].baseElo).toBe(1393);
-    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1386);
+    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
     expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
     expect(CLUB_BY_ID["slovenia-nk-celje"].baseElo).toBe(1532);
     expect(CLUB_BY_ID["lithuania-kauno-zalgiris"].baseElo).toBe(1384);
@@ -134,8 +134,8 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["serbia-fk-vojvodina"].baseElo).toBe(1474);
     expect(CLUB_BY_ID["austria-fc-red-bull-salzburg"].baseElo).toBe(1660);
     expect(CLUB_BY_ID["switzerland-ac-lugano"].baseElo).toBe(1675);
-    expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1381);
-    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1386);
+    expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
+    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(740);
   });
 
@@ -151,6 +151,28 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["germany-spvgg-greuther-furth"].baseElo).toBe(1519);
     expect(CLUB_BY_ID["croatia-nk-slaven-koprivnica"].baseElo).toBe(1415);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(775);
+  });
+
+
+  it("matches the latest Estonia, Lithuania, Moldova, Malta and San Marino ClubElo listings", () => {
+    expect(CLUB_BY_ID["estonia-tallinna-fc-flora"].baseElo).toBe(1245);
+    expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
+    expect(CLUB_BY_ID["estonia-paide-linnameeskond"].baseElo).toBe(1262);
+    expect(CLUB_BY_ID["estonia-nomme-kalju-fc"].baseElo).toBe(1284);
+    expect(CLUB_BY_ID["lithuania-kauno-zalgiris"].baseElo).toBe(1393);
+    expect(CLUB_BY_ID["lithuania-vilniaus-zalgiris"].baseElo).toBe(1354);
+    expect(CLUB_BY_ID["lithuania-fk-panevezys"].baseElo).toBe(1297);
+    expect(CLUB_BY_ID["lithuania-kauno-raj-hegelmann"].baseElo).toBe(1251);
+    expect(CLUB_BY_ID["lithuania-gargzdu-banga"].baseElo).toBe(1245);
+    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
+    expect(CLUB_BY_ID["moldova-fc-petrocub"].baseElo).toBe(1357);
+    expect(CLUB_BY_ID["moldova-fc-milsami"].baseElo).toBe(1237);
+    expect(CLUB_BY_ID["malta-hamrun-spartans"].baseElo).toBe(1364);
+    expect(CLUB_BY_ID["malta-marsaxlokk-fc"].baseElo).toBe(1251);
+    expect(CLUB_BY_ID["malta-hibernians-fc"].baseElo).toBe(1213);
+    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
+    expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1099);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
   });
 
   it("adds only logos matched to verified club identities", () => {
@@ -189,7 +211,7 @@ describe("starting Elo calibration", () => {
     expect(CLUB_BY_ID["germany-bayern-munich"].baseElo).toBe(2027);
     expect(CLUB_BY_ID["denmark-br-ndby-if"].baseElo).toBe(1575);
     expect(CLUB_BY_ID["gibraltar-lincoln-red-imps-fc"].baseElo).toBe(1349);
-    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(965);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
     expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
     expect(CLUB_BY_ID["san-marino-sp-tre-penne"].baseElo).toBe(1004);
     expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1133)).toBe(true);
