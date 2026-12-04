@@ -577,3 +577,16 @@ describe("football-logos.cc crest attribution", () => {
     expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(931);
   });
 });
+
+
+describe("football-logos.cc Gibraltar, Kosovo and Andorra crests", () => {
+  it("maps 19 exact club badges and preserves source-page attribution", () => {
+    const ids = ["gibraltar-college-1975-fc","gibraltar-europa-fc","gibraltar-europa-point-fc","gibraltar-glacis-united-fc","gibraltar-fc-hound-dogs","gibraltar-lions-gibraltar-fc","gibraltar-lynx-fc","gibraltar-fc-magpies","gibraltar-mons-calpe-fc","gibraltar-st-josephs-fc","kosovo-kf-ballkani","kosovo-kf-drenica","kosovo-kf-dukagjini","kosovo-kf-feronikeli","kosovo-kf-gjilani","kosovo-kf-llapi","kosovo-kf-prishtina","kosovo-fc-vushtrria","andorra-penya-encarnada"];
+    for (const id of ids) {
+      expect(CLUB_BY_ID[id].logoUrl).toMatch(/^https:\/\/assets\.football-logos\.cc\/logos\//);
+      expect(CLUB_BY_ID[id].logoSource).toBe("football-logos.cc (credit required; club owns trademark)");
+      expect(CLUB_BY_ID[id].logoSourceUrl).toMatch(/^https:\/\/football-logos\.cc\//);
+    }
+    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(950);
+  });
+});
