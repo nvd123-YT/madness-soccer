@@ -64,6 +64,21 @@ describe("starting Elo calibration", () => {
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].leaguePosition).toBe(1);
   });
 
+  it("uses individual ClubElo ratings for clubs previously flattened to league averages", () => {
+    expect(CLUB_BY_ID["scotland-rangers"].baseElo).toBe(1638);
+    expect(CLUB_BY_ID["scotland-hibernian"].baseElo).toBe(1473);
+    expect(CLUB_BY_ID["czechia-ac-sparta-praha"].baseElo).toBe(1635);
+    expect(CLUB_BY_ID["poland-lech-poznan"].ratingConfidence).toBe("individual");
+    expect(CLUB_BY_ID["sweden-hammarby-if"].baseElo).toBe(1638);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(490);
+  });
+
+  it("keeps the expanded verified crest coverage", () => {
+    expect(CLUBS.filter((club) => club.logoUrl).length).toBeGreaterThanOrEqual(880);
+    expect(CLUB_BY_ID["russia-zenit-st-petersburg"].logoUrl).toContain("/logos/russia/Zenit.svg");
+    expect(CLUB_BY_ID["germany-sc-paderborn-07"].logoUrl).toContain("/logos/germany/SC_Paderborn.svg");
+  });
+
   it("allows strong Championship clubs to sit in the same band as Belgium and Türkiye top-flight clubs", () => {
     const championship = CLUBS.find((club) => club.associationId === "england" && club.competition === "Championship");
     const belgianTopFlight = CLUBS.find((club) => club.associationId === "belgium" && club.tier === 1);
