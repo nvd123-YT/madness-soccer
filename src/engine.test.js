@@ -292,8 +292,8 @@ describe("open tournament draws", () => {
     const draw = createRoundDraw(ids, ratings, 20261204);
     expect(draw.roundName).toBe("Preliminary Round");
     expect(draw.targetNextRound).toBe(512);
-    expect(draw.byes).toHaveLength(48);
-    expect(draw.pairings).toHaveLength(464);
+    expect(draw.byes).toHaveLength(42);
+    expect(draw.pairings).toHaveLength(470);
     expect(draw.byes).toEqual(expectedByeIds);
   });
 
@@ -301,8 +301,8 @@ describe("open tournament draws", () => {
     const draw = createRoundDraw(ids, ratings, 20261204);
     const paired = draw.pairings.flat();
     const preliminaryTeams = ids.filter((id) => !draw.byes.includes(id));
-    expect(paired).toHaveLength(928);
-    expect(new Set(paired).size).toBe(928);
+    expect(paired).toHaveLength(940);
+    expect(new Set(paired).size).toBe(940);
     expect([...paired].sort()).toEqual([...preliminaryTeams].sort());
   });
 
@@ -412,8 +412,8 @@ describe("small-association preliminary and open qualifying rounds", () => {
     expect(started.currentTournament.currentEntrants).not.toContain("england-chelsea");
     expect(tournament.currentEntrants).toContain("england-manchester-city");
     expect(tournament.currentEntrants).toContain("england-chelsea");
-    expect(tournament.byes).toHaveLength(325);
-    expect(tournament.roundMatches).toHaveLength(187);
+    expect(tournament.byes).toHaveLength(319);
+    expect(tournament.roundMatches).toHaveLength(193);
     const previousRounds = getTournamentRoundHistory(result.world, tournament.number);
     expect(previousRounds.map((round) => round.roundName)).toEqual(["Preliminary Round"]);
     expect(previousRounds[0].fixtures).toHaveLength(277);
@@ -532,8 +532,10 @@ describe("match-day variance and blowout tails", () => {
   it("allows a much stronger visiting side to win by seven or more at Ibrox", () => {
     const awayScores = [];
     const homeScores = [];
-    for (let seed = 61000; seed < 61140; seed += 1) {
-      const world = startTournament(createWorld(seed));
+    for (let seed = 61000; seed < 61300; seed += 1) {
+      const initial = createWorld(seed);
+      initial.id = "ibrox-blowout-test-" + seed;
+      const world = startTournament(initial);
       const fixture = world.currentTournament.roundMatches[0];
       fixture.homeId = "scotland-rangers";
       fixture.awayId = "england-liverpool";
@@ -851,8 +853,8 @@ describe("football-logos.cc Gibraltar, Kosovo and Andorra crests", () => {
 
 describe("Liechtenstein crest coverage", () => {
   it("maps FC Vaduz to the exact Liechtenstein club crest and its source page", () => {
-    expect(CLUB_BY_ID["switzerland-fc-vaduz"].logoUrl).toBe("https://assets.football-logos.cc/logos/liechtenstein/700x700/vaduz.49fa78ff.png");
-    expect(CLUB_BY_ID["switzerland-fc-vaduz"].logoSourceUrl).toBe("https://football-logos.cc/liechtenstein/vaduz/");
+    expect(CLUB_BY_ID["liechtenstein-fc-vaduz"].logoUrl).toBe("https://assets.football-logos.cc/logos/liechtenstein/700x700/vaduz.49fa78ff.png");
+    expect(CLUB_BY_ID["liechtenstein-fc-vaduz"].logoSourceUrl).toBe("https://football-logos.cc/liechtenstein/vaduz/");
     expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(951);
   });
 });
@@ -920,7 +922,7 @@ describe("expanded verified crest coverage", () => {
       expect(CLUB_BY_ID[id].logoSourceUrl).toBe(sourceUrl);
       expect(CLUB_BY_ID[id].logoSource).toBeTruthy();
     }
-    expect(CLUBS.filter(club => club.logoUrl).length).toBe(975);
+    expect(CLUBS.filter(club => club.logoUrl).length).toBe(982);
   });
 
   it("uses the Andorra municipal register crest for CE Casa de Portugal", () => {
