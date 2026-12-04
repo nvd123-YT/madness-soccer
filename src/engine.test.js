@@ -40,7 +40,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1671);
     expect(CLUB_BY_ID["serbia-red-star-belgrade"].ratingConfidence).toBe("individual");
     expect(CLUB_BY_ID["spain-girona-fc"].baseElo).toBe(1718);
-    expect(CLUB_BY_ID["france-stade-rennais-fc"].baseElo).toBe(1729);
+    expect(CLUB_BY_ID["france-stade-rennais-fc"].baseElo).toBe(1751);
     expect(CLUB_BY_ID["germany-sc-freiburg"].baseElo).toBe(1803);
     expect(CLUB_BY_ID["russia-zenit-st-petersburg"].baseElo).toBe(1818);
     expect(CLUB_BY_ID["norway-fk-bod-glimt"].baseElo).toBe(1786);
