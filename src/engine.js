@@ -187,7 +187,7 @@ export function createSmallLeaguePreliminaryDraw(entrants, eloById, seed) {
   return {byes, pairings, roundName:"Preliminary Round", targetNextRound:byes.length+pairings.length};
 }
 
-export function createOpenCutDraw(entrants, targetCount, seed, roundName = "Qualifying Round") {
+export function createOpenCutDraw(entrants, targetCount, seed, roundName = "Qualifying Round 2") {
   const random = makeRandom(seed);
   const shuffledEntrants = shuffled(entrants, random);
   const byeCount = Math.max(0, 2 * targetCount - entrants.length);
@@ -659,8 +659,8 @@ function completeRound(world) {
     tournament.directEntrants = [];
     tournament.phase = "qualifying";
     const seed = hashSeed(world.id + ":cup:" + tournament.number + ":attempt:" + (tournament.attempt ?? 0) + ":qualifying");
-    const openDraw = createOpenCutDraw(qualifyingEntrants, 512, seed, "Qualifying Round");
-    scheduleRound(world, tournament, qualifyingEntrants, "Qualifying Round", openDraw);
+    const openDraw = createOpenCutDraw(qualifyingEntrants, 512, seed, "Qualifying Round 2");
+    scheduleRound(world, tournament, qualifyingEntrants, "Qualifying Round 2", openDraw);
     return;
   }
 
