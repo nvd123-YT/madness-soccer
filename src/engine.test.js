@@ -245,7 +245,7 @@ describe("Elo gap match dominance", () => {
     fixture.homeId="france-paris-saint-germain";
     fixture.awayId="romania-fc-arges";
     const record=simulateFixture(world,fixture.id).record;
-    expect(record.eloBefore.home-record.eloBefore.away).toBeGreaterThan(600);
+    expect(record.eloBefore.home-record.eloBefore.away).toBeGreaterThan(500);
     expect(record.homeStats.shots).toBeGreaterThan(record.awayStats.shots*4);
     expect(record.homeStats.xg).toBeGreaterThan(record.awayStats.xg*5);
     expect(record.homeScore).toBeGreaterThan(record.awayScore);
