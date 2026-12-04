@@ -320,6 +320,7 @@ export default function App() {
     <footer className="footer">
       <div><span className="footer-emblem">M</span><span>THE MADNESS SOCCER SIMULATOR</span></div>
       <span>{TOTAL_CLUBS.toLocaleString()} CLUBS · ONE TROPHY · INFINITE POSSIBILITIES</span>
+      <span className="footer-logo-credit">LOGOS: <a href="https://github.com/JoseArroyave/football-logos" target="_blank" rel="noreferrer">JoseArroyave (MIT)</a> · <a href="https://football-logos.cc/license/" target="_blank" rel="noreferrer">football-logos.cc (attribution required)</a></span>
       <div className="footer-actions">
         <button onClick={beginNewWorld}>Start a new world ↗</button>
         <button className="reset-all-button" onClick={resetAllData}>Reset all data ⟲</button>
@@ -661,7 +662,7 @@ function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, 
       <div className="profile-section"><SectionTitle eyebrow="LATEST RESULTS" title="Match history"/>
         {matches.length?<div className="profile-matches">{matches.map(record=><div key={record.id}><span>{record.roundName}<small>W{record.worldNo} · CUP {record.tournamentNo}</small></span><MatchScore record={record} compact/><button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Stats ↗</button></div>)}</div>:<p className="profile-empty">No completed matches yet.</p>}
       </div>
-      <div className="profile-source"><span>DATA SOURCE</span><a href={club.verificationSourceUrl||club.sourceUrl} target="_blank" rel="noreferrer">Club roster source ↗</a><small>Verified crests are loaded where a country-folder name match is available; unmatched clubs retain a monogram.</small></div>
+      <div className="profile-source"><span>DATA SOURCE</span><a href={club.verificationSourceUrl||club.sourceUrl} target="_blank" rel="noreferrer">Club roster source ↗</a>{club.logoSourceUrl&&<a href={club.logoSourceUrl} target="_blank" rel="noreferrer">Crest source ↗</a>}<small>Verified crests use exact club matches; any logo from football-logos.cc is credited under its attribution terms.</small></div>
     </section>
   </div>;
 }
