@@ -30,7 +30,7 @@ The League rankings tab starts from the official UEFA men's association club-coe
 
 The simulator follows the UEFA coefficient mechanics where they can be applied to its single knockout competition:
 
-- 2 points per win and 1 per draw; preliminary and qualifying-round wins are worth 1 point and draws 0.5 points.
+- For single-leg ties, 3 points per win, 2 per draw and 1 per defeat; preliminary and qualifying-round points are halved (1.5 / 1 / 0.5). This follows UEFA Annex D.7's single-leg adjustment.
 - A tied score after extra time remains a draw for coefficient points. Penalty shoot-outs do not award a win for this calculation.
 - The Champions League progression bonus scale is used: 1.5 points for reaching each of the Round of 16, quarter-finals, semi-finals and final.
 - Each tournament contributes one simulator season coefficient. Association points are divided by the number of that association's clubs included in this 976-club simulator field, because all of those clubs enter each Madness cup.
