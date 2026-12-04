@@ -355,7 +355,7 @@ function poissonDistribution(mean, maxGoals = 60) {
 // as the minute-by-minute engine, so displayed winner odds describe the actual
 // scoring model rather than a generic Elo-only win estimate.
 export function predictMatchOutcome(homeElo, awayElo) {
-  const eloDifference = homeElo - awayElo;
+  const eloDifference = homeElo + HOME_ADVANTAGE_ELO - awayElo;
   const homePossession = clamp(
     1 / (1 + 10 ** (-(eloDifference + 25) / 700)),
     0.08,
@@ -401,7 +401,7 @@ function finishMatch(world, match) {
   const awayBefore = awayTeam.elo;
   const homeWon = match.homeScore > match.awayScore
     || (match.homeScore === match.awayScore && match.penaltyScore.home > match.penaltyScore.away);
-  const ratingChange = calculateEloChange(homeBefore, awayBefore, homeWon ? 1 : 0, 40);
+  const ratingChange = calculateEloChange(homeBefore + HOME_ADVANTAGE_ELO, awayBefore, homeWon ? 1 : 0, 40);
   const expectedHome = ratingChange.expectedHome;
   const deltaHome = ratingChange.deltaHome;
   const deltaAway = ratingChange.deltaAway;
@@ -556,6 +556,8 @@ function completeRound(world) {
   tournament.phase = "main";
   scheduleRound(world, tournament, winners);
 }
+const HOME_ADVANTAGE_ELO = 25;
+
 function stepMatchMutable(world) {
   const match = world.liveMatch;
   if (!match) return { world, finished: false, record: null };
@@ -565,7 +567,9 @@ function stepMatchMutable(world) {
   if (match.minute === 0) emit(match, "commentary", "Both sides settle into their shape.");
   match.minute += 1;
 
-  const eloDifference = home.elo - away.elo;
+  // A small 25-Elo home edge models crowd, familiarity and travel effects.
+  // Apply it consistently to possession, creation, defending, forecasts and Elo expectation.
+  const eloDifference = home.elo + HOME_ADVANTAGE_ELO - away.elo;
   // A 600–1,000 Elo gap must create a very visible on-pitch mismatch.
   // The old model capped every advantage at 0.45 and possession at 70%,
   // making PSG/Real Madrid play like only modest favourites against minnows.
@@ -582,7 +586,9 @@ function stepMatchMutable(world) {
   const attackingClub = CLUB_BY_ID[attackingId];
   const attackStats = homeHasBall ? match.homeStats : match.awayStats;
   const defenceStats = homeHasBall ? match.awayStats : match.homeStats;
-  const attackEdge = attackingTeam.elo - defendingTeam.elo;
+  const attackEdge = homeHasBall
+    ? attackingTeam.elo + HOME_ADVANTAGE_ELO - defendingTeam.elo
+    : attackingTeam.elo - (defendingTeam.elo + HOME_ADVANTAGE_ELO);
   const qualityEdge = Math.tanh(attackEdge / 600);
   const shotVolumeMultiplier = 2 ** clamp(attackEdge / 700, -2, 2);
   const shotQualityMultiplier = 2 ** clamp(attackEdge / 850, -1.5, 1.5);
