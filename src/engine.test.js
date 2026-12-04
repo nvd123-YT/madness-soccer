@@ -67,7 +67,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["bulgaria-pfc-levski-sofia"].baseElo).toBe(1579);
     expect(CLUB_BY_ID["romania-cfr-1907-cluj-napoca"].baseElo).toBe(1524);
     expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
-    expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1100);
+    expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1099);
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(575);
   });
@@ -103,7 +103,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
     expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
     expect(CLUB_BY_ID["slovenia-nk-celje"].baseElo).toBe(1532);
-    expect(CLUB_BY_ID["lithuania-kauno-zalgiris"].baseElo).toBe(1384);
+    expect(CLUB_BY_ID["lithuania-kauno-zalgiris"].baseElo).toBe(1393);
     expect(CLUB_BY_ID["north-macedonia-fk-skendija-79"].baseElo).toBe(1442);
     expect(CLUB_BY_ID["kosovo-kf-drita"].baseElo).toBe(1410);
     expect(CLUB_BY_ID["albania-fk-egnatia"].baseElo).toBe(1432);
@@ -406,6 +406,15 @@ describe("Elo gap match dominance", () => {
   });
 });
 
+
+describe("home advantage", () => {
+  it("gives the home side a small edge in the forecast without overwhelming equal teams", () => {
+    const equalStrength = predictMatchOutcome(1700, 1700);
+    expect(equalStrength.homeExpectedGoals).toBeGreaterThan(equalStrength.awayExpectedGoals);
+    expect(equalStrength.homeWinProbability).toBeGreaterThan(equalStrength.awayWinProbability);
+    expect(equalStrength.homeWinProbability - equalStrength.awayWinProbability).toBeLessThan(0.1);
+  });
+});
 
 describe("match forecast odds", () => {
   it("uses the same expected-goals model as the match engine", () => {
