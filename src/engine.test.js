@@ -24,8 +24,8 @@ import {
 } from "./engine.js";
 
 describe("club field and ranking", () => {
-  it("loads the complete 976-club field", () => {
-    expect(TOTAL_CLUBS).toBe(976);
+  it("loads the complete 982-club field", () => {
+    expect(TOTAL_CLUBS).toBe(982);
     expect(new Set(CLUBS.map((club) => club.id)).size).toBe(TOTAL_CLUBS);
   });
 
@@ -381,15 +381,15 @@ describe("small-association preliminary and open qualifying rounds", () => {
     const tournament=world.currentTournament;
     expect(tournament.roundName).toBe("Preliminary Round");
     expect(tournament.preliminaryTeamCount).toBe(555);
-    expect(tournament.directEntryCount).toBe(421);
+    expect(tournament.directEntryCount).toBe(427);
     expect(tournament.roundMatches).toHaveLength(277);
     expect(tournament.byes).toHaveLength(1);
     const ranked=Object.keys(world.teams).sort((a,b)=>
       (world.teams[b].elo-world.teams[a].elo) ||
       CLUB_BY_ID[a].name.localeCompare(CLUB_BY_ID[b].name)
     );
-    const expectedDirect=ranked.slice(0,421);
-    const expectedPreliminary=ranked.slice(421);
+    const expectedDirect=ranked.slice(0,427);
+    const expectedPreliminary=ranked.slice(427);
     expect(new Set(tournament.currentEntrants)).toEqual(new Set(expectedPreliminary));
     expect(new Set(tournament.directEntrants)).toEqual(new Set(expectedDirect));
     expect(tournament.byes).toEqual([expectedPreliminary[0]]);
@@ -405,7 +405,7 @@ describe("small-association preliminary and open qualifying rounds", () => {
     expect(result.simulated).toBe(277);
     expect(tournament.roundName).toBe("Qualifying Round 2");
     expect(tournament.phase).toBe("qualifying");
-    expect(tournament.currentEntrants).toHaveLength(699);
+    expect(tournament.currentEntrants).toHaveLength(705);
     expect(started.currentTournament.directEntrants).toContain("england-manchester-city");
     expect(started.currentTournament.directEntrants).toContain("england-chelsea");
     expect(started.currentTournament.currentEntrants).not.toContain("england-manchester-city");
@@ -420,7 +420,7 @@ describe("small-association preliminary and open qualifying rounds", () => {
     expect(previousRounds[0].fixtures.every((fixture) => fixture.status === "played" && fixture.recordId)).toBe(true);
     expect(previousRounds[0].fixtures.every((fixture) => fixture.roundName === "Preliminary Round")).toBe(true);
     const all=[...tournament.byes,...tournament.roundMatches.flatMap(f=>[f.homeId,f.awayId])];
-    expect(new Set(all).size).toBe(699);
+    expect(new Set(all).size).toBe(705);
     const openDraw=createOpenCutDraw(tournament.currentEntrants,512,12345);
     const shuffledAgain=createOpenCutDraw(tournament.currentEntrants,512,12346);
     expect(openDraw.pairings).not.toEqual(shuffledAgain.pairings);
@@ -1045,5 +1045,74 @@ describe("round simulation report handling", () => {
     for (const record of result.records) {
       expect(result.world.matchHistory.some(item => item.id === record.id)).toBe(true);
     }
+  });
+});
+
+
+describe("Liechtenstein senior-club field and UEFA representation", () => {
+  it("includes exactly the seven senior LFV clubs, with Vaduz representing Liechtenstein", () => {
+    const liechtenstein = CLUBS.filter(club => club.association === "Liechtenstein");
+    expect(TOTAL_CLUBS).toBe(982);
+    expect(liechtenstein).toHaveLength(7);
+    expect(liechtenstein.map(club => club.name).sort()).toEqual([
+      "FC Balzers","FC Ruggell","FC Schaan","FC Triesen","FC Triesenberg","FC Vaduz","USV Eschen/Mauren"
+    ]);
+    expect(CLUB_BY_ID["liechtenstein-fc-vaduz"]).toMatchObject({
+      name:"FC Vaduz",association:"Liechtenstein",competition:"Swiss Super League",
+      baseElo:1422,ratingConfidence:"individual"
+    });
+    expect(CLUB_BY_ID["liechtenstein-usv-eschen-mauren"].competition).toBe("Swiss 1. Liga");
+    expect(CLUB_BY_ID["liechtenstein-fc-balzers"].competition).toBe("Swiss 2. Liga interregional");
+    expect(CLUB_BY_ID["liechtenstein-fc-ruggell"].competition).toBe("Swiss 2. Liga interregional");
+    expect(CLUB_BY_ID["liechtenstein-fc-schaan"].competition).toBe("Swiss 2. Liga");
+    expect(CLUB_BY_ID["liechtenstein-fc-triesenberg"].competition).toBe("Swiss 3. Liga");
+    expect(CLUB_BY_ID["liechtenstein-fc-triesen"].competition).toBe("Swiss 4. Liga");
+    expect(liechtenstein.every(club => club.logoUrl && club.verificationSourceUrl)).toBe(true);
+  });
+
+  it("includes Liechtenstein as the 55th UEFA association with its official five-year baseline", () => {
+    const table = getAssociationCoefficientRankings([]);
+    expect(table).toHaveLength(55);
+    const liechtenstein = table.find(row => row.association === "Liechtenstein");
+    expect(liechtenstein).toMatchObject({
+      clubCount:7,baseCoefficient:11,projectedCoefficient:11,rank:39
+    });
+  });
+
+  it("uses the current Sumqayıt FK identity, 2026-12-04 ClubElo value and correct crest", () => {
+    expect(CLUB_BY_ID["azerbaijan-sumqayit-fk"]).toMatchObject({
+      name:"Sumqayıt FK",baseElo:1282,ratingConfidence:"individual",
+      logoUrl:"https://assets.football-logos.cc/logos/azerbaijan/3000x3000/sumqayit.33ac21d2.png"
+    });
+    expect(CLUB_BY_ID["azerbaijan-fk-standard-sumgayit"]).toBeUndefined();
+  });
+
+  it("migrates old Vaduz and obsolete Standard Sumgayit IDs without dropping world history", () => {
+    const world = createWorld(88);
+    const vaduz = world.teams["liechtenstein-fc-vaduz"];
+    const sumqayit = world.teams["azerbaijan-sumqayit-fk"];
+    delete world.teams["liechtenstein-fc-vaduz"];
+    delete world.teams["azerbaijan-sumqayit-fk"];
+    world.teams["switzerland-fc-vaduz"] = vaduz;
+    world.teams["azerbaijan-fk-standard-sumgayit"] = sumqayit;
+    for (const id of [
+      "liechtenstein-usv-eschen-mauren","liechtenstein-fc-balzers","liechtenstein-fc-ruggell",
+      "liechtenstein-fc-schaan","liechtenstein-fc-triesenberg","liechtenstein-fc-triesen"
+    ]) delete world.teams[id];
+    world.matchHistory.push({
+      id:"legacy-identity-test",homeId:"switzerland-fc-vaduz",
+      awayId:"azerbaijan-fk-standard-sumgayit",winnerId:"switzerland-fc-vaduz",
+      homeScore:2,awayScore:1
+    });
+    const oldSave = {schemaVersion:4,active:world,archives:[]};
+    const restored = hydrateSave(oldSave);
+    expect(restored.active.teams["liechtenstein-fc-vaduz"].elo).toBe(vaduz.elo);
+    expect(restored.active.teams["azerbaijan-sumqayit-fk"].elo).toBe(sumqayit.elo);
+    expect(restored.active.matchHistory[0]).toMatchObject({
+      homeId:"liechtenstein-fc-vaduz",
+      awayId:"azerbaijan-sumqayit-fk",
+      winnerId:"liechtenstein-fc-vaduz"
+    });
+    expect(Object.keys(restored.active.teams)).toHaveLength(982);
   });
 });
