@@ -7,7 +7,7 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 - The initial field contains **982 clubs**: 737 top-flight clubs from the UEFA association rosters, all 72 EFL clubs (Championship, League One and League Two), and tier-two clubs for the other top-ten UEFA associations.
 - The top-ten association list is based on the rolling five-year coefficient snapshot recorded in the seed data.
 - The opening **preliminary round takes the 555 lowest-ranked clubs on the current global Elo ladder**. The strongest club in that bottom group receives the one mathematical bye; the other 554 are shuffled into 277 random ties.
-- The 421 highest-ranked clubs enter at the **qualifying round**. The 278 preliminary survivors join them (699 clubs total); 325 randomly selected clubs receive byes and the other 374 are shuffled into 187 ties. That produces the 512-club main draw.
+- The 427 highest-ranked clubs enter at the **qualifying round**. The 278 preliminary survivors join them (705 clubs total); 319 randomly selected clubs receive byes and the other 386 are shuffled into 193 ties. That produces the 512-club main draw.
 - From the qualifying round onward, byes and pairings are assigned by a full random draw, not by Elo. From the Round of 512 onward, every draw is completely open and randomized: no Elo seeding, country protection, or pots.
 - Draws use seeded Fisher–Yates shuffles so a world's results can be replayed from its seed and tournament attempt.
 - The draw uses a seeded Fisher–Yates shuffle so a world's results can be replayed from its seed. Starting a different world creates a different draw stream.
@@ -31,7 +31,7 @@ The association coefficient table includes all **55 UEFA associations**, includi
 
 ## Association coefficients
 
-The League rankings tab starts from the official UEFA men's association club-coefficient five-year table for 2026/27, snapshot **26 November 2026**, then displays a separately labelled Madness overlay from the five most recent completed simulator cups. The fixed baseline is not recalculated from game results.
+The League rankings tab starts from the official UEFA men's association club-coefficient five-year table for 2026/27, snapshot **26 November 2026**, then transitions to a Madness-only coefficient. The official baseline contributes during the first four completed simulator cups. Once Cup 5 finishes, its contribution becomes zero and rankings are based exclusively on the five most recent completed Madness cups.
 
 The simulator follows the UEFA coefficient mechanics where they can be applied to its single knockout competition:
 
@@ -39,9 +39,9 @@ The simulator follows the UEFA coefficient mechanics where they can be applied t
 - A tied score after extra time remains a draw for coefficient points. Penalty shoot-outs do not award a win for this calculation.
 - The Champions League progression bonus scale is used: 1.5 points for reaching each of the Round of 16, quarter-finals, semi-finals and final.
 - Each tournament contributes one simulator season coefficient. Association points are divided by the number of that association's clubs included in this 982-club simulator field, because all of those clubs enter each Madness cup.
-- Season coefficients are truncated (not rounded) to three decimal places. The five most recent cup coefficients are summed for the Madness overlay.
+- Season coefficients are truncated (not rounded) to three decimal places. The five most recent completed cup coefficients are summed. The UEFA starting baseline is removed entirely after Cup 5.
 
-The combined in-app ranking is **official UEFA baseline + Madness overlay**. It is an illustrative game table, not an official UEFA coefficient, and it does not affect UEFA competition access. Star tiers are 5 stars for ranks 1–5, 4 for 6–10, 3 for 11–20, 2 for 21–35 and 1 for all remaining associations.
+Before five completed cups, the active in-app ranking is **official UEFA starting baseline + Madness season coefficients**. After Cup 5, the official baseline is retired and the active ranking is **Madness-only**, using the five most recent completed cups. This is an illustrative game table, not an official UEFA coefficient, and it does not affect UEFA competition access. Star tiers are 5 stars for ranks 1–5, 4 for 6–10, 3 for 11–20, 2 for 21–35 and 1 for all remaining associations.
 
 The official calculation method is in [UEFA's association-coefficient regulations summary](https://www.uefa.com/nationalassociations/uefarankings/country/); the baseline values are from the UEFA table's 26 November 2026 snapshot.
 
@@ -55,7 +55,7 @@ The official calculation method is in [UEFA's association-coefficient regulation
 - View full statistics, Elo changes and the event log for any completed match.
 - Reset the current tournament without wiping earlier completed cups or the rest of the world.
 - One global current Elo ranking, numbered #1 through #982, with current Elo, base Elo and movement since the start of the world.
-- League coefficients: a fixed UEFA 2026/27 five-year association-coefficient baseline plus a separate rolling five-cup Madness coefficient, using UEFA-style match points, qualifying-round weighting, progression bonuses and three-decimal truncation. League star tiers are based on coefficient rank.
+- League coefficients: the official UEFA 2026/27 five-year association table is used as a temporary baseline, then fully retired after five completed Madness cups. From Cup 5 onward, the five most recent simulator seasons alone determine the coefficient. League star tiers are based on coefficient rank.
 - A dedicated biggest-wins table, ranked by margin with search and full match statistics.
 - A full-time match report that remains in the match centre after the final whistle until dismissed or another fixture starts.
 - A Settings tab can disable dynamic Elo while leaving scorelines, match statistics, knockout progression and tournament results intact. The setting is saved with each world and in backup files.
