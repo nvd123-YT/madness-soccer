@@ -264,6 +264,18 @@ export function startTournament(inputWorld) {
 export function nextScheduledFixture(world) {
   return world.currentTournament?.roundMatches.find((fixture) => fixture.status === "scheduled") ?? null;
 }
+function sampleMatchForm(seed) {
+  const random = makeRandom(hashSeed(String(seed) + ":match-form"));
+  const sample = () => {
+    let total = 0;
+    for (let i = 0; i < 6; i += 1) total += random();
+    // Each side gets an independent match-day performance swing. The
+    // difference between both sides has an SD of about 120 Elo points.
+    return Math.round((total - 3) * 120);
+  };
+  return { home: sample(), away: sample() };
+}
+
 function startMatchMutable(world, fixtureId) {
   if (world.liveMatch || !world.currentTournament) return world;
   const fixture = world.currentTournament.roundMatches.find((item) => item.id === fixtureId)
@@ -272,10 +284,13 @@ function startMatchMutable(world, fixtureId) {
   fixture.status = "live";
   const tournament = world.currentTournament;
   const seed = hashSeed(fixture.id + ":" + world.seed + ":" + world.matchHistory.length);
+  const matchForm = sampleMatchForm(seed);
   world.liveMatch = {
     fixtureId: fixture.id,
     homeId: fixture.homeId,
     awayId: fixture.awayId,
+    homeFormElo: matchForm.home,
+    awayFormElo: matchForm.away,
     tournamentNo: tournament.number,
     roundName: tournament.roundName,
     minute: 0,
@@ -371,8 +386,7 @@ function poissonDistribution(mean, maxGoals = 60) {
 // The forecast uses the same non-linear possession, shot-volume and xG curves
 // as the minute-by-minute engine, so displayed winner odds describe the actual
 // scoring model rather than a generic Elo-only win estimate.
-export function predictMatchOutcome(homeElo, awayElo) {
-  const eloDifference = effectiveMatchDifference(homeElo - awayElo) + HOME_ADVANTAGE_ELO;
+function predictOutcomeAtDifference(eloDifference) {
   const homePossession = clamp(
     1 / (1 + 10 ** (-eloDifference / 700)),
     0.08,
@@ -402,12 +416,33 @@ export function predictMatchOutcome(homeElo, awayElo) {
     homeBelow += homeScores[goals];
     awayBelow += awayScores[goals];
   }
+  return { homeExpectedGoals, awayExpectedGoals, homeWinProbability: homeWin + draw / 2,
+    awayWinProbability: awayWin + draw / 2, drawProbability: draw };
+}
+
+// Forecasts average over match-day performance variation. It allows favourites
+// to remain favourites over the long run while admitting that either team can
+// have an unusually good or bad day, including occasional high-margin defeats.
+export function predictMatchOutcome(homeElo, awayElo) {
+  const baseDifference = effectiveMatchDifference(homeElo - awayElo) + HOME_ADVANTAGE_ELO;
+  const samples = [
+    { offset: -240, weight: 0.0625 },
+    { offset: -120, weight: 0.25 },
+    { offset: 0, weight: 0.375 },
+    { offset: 120, weight: 0.25 },
+    { offset: 240, weight: 0.0625 }
+  ];
+  const predictions = samples.map((sample) => ({
+    ...predictOutcomeAtDifference(baseDifference + sample.offset),
+    weight: sample.weight
+  }));
+  const weighted = (key) => predictions.reduce((sum, result) => sum + result[key] * result.weight, 0);
   return {
-    homeExpectedGoals: Math.round(homeExpectedGoals * 100) / 100,
-    awayExpectedGoals: Math.round(awayExpectedGoals * 100) / 100,
-    drawProbability: draw,
-    homeWinProbability: homeWin + draw / 2,
-    awayWinProbability: awayWin + draw / 2
+    homeExpectedGoals: Math.round(weighted("homeExpectedGoals") * 100) / 100,
+    awayExpectedGoals: Math.round(weighted("awayExpectedGoals") * 100) / 100,
+    drawProbability: weighted("drawProbability"),
+    homeWinProbability: weighted("homeWinProbability"),
+    awayWinProbability: weighted("awayWinProbability")
   };
 }
 
@@ -586,7 +621,8 @@ function stepMatchMutable(world) {
 
   // A small 15-Elo home edge models crowd, familiarity and travel effects.
   // Ordinary Elo gaps are softened for cup variance; huge gaps remain dominant.
-  const eloDifference = effectiveMatchDifference(home.elo - away.elo) + HOME_ADVANTAGE_ELO;
+  const eloDifference = effectiveMatchDifference(home.elo - away.elo) +
+    match.homeFormElo - match.awayFormElo + HOME_ADVANTAGE_ELO;
   // A 600–1,000 Elo gap must create a very visible on-pitch mismatch.
   // The old model capped every advantage at 0.45 and possession at 70%,
   // making PSG/Real Madrid play like only modest favourites against minnows.
