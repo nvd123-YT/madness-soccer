@@ -320,7 +320,7 @@ export default function App() {
     <footer className="footer">
       <div><span className="footer-emblem">M</span><span>THE MADNESS SOCCER SIMULATOR</span></div>
       <span>{TOTAL_CLUBS.toLocaleString()} CLUBS · ONE TROPHY · INFINITE POSSIBILITIES</span>
-      <span className="footer-logo-credit">LOGOS: <a href="https://github.com/JoseArroyave/football-logos" target="_blank" rel="noreferrer">JoseArroyave (MIT)</a> · <a href="https://football-logos.cc/license/" target="_blank" rel="noreferrer">football-logos.cc (attribution required)</a> · <a href="https://commons.wikimedia.org/wiki/File:Fk_vora_2.png" target="_blank" rel="noreferrer">Wikimedia Commons (CC0)</a></span>
+      <span className="footer-logo-credit">LOGOS: <a href="https://github.com/JoseArroyave/football-logos" target="_blank" rel="noreferrer">JoseArroyave (MIT)</a> · <a href="https://football-logos.cc/license/" target="_blank" rel="noreferrer">football-logos.cc (attribution required)</a> · <a href="https://commons.wikimedia.org/wiki/File:Fk_vora_2.png" target="_blank" rel="noreferrer">Wikimedia Commons (CC0)</a> · <a href="https://www.footylogos.com/logo-usage-right" target="_blank" rel="noreferrer">FootyLogos.com (source credit)</a></span>
       <div className="footer-actions">
         <button onClick={beginNewWorld}>Start a new world ↗</button>
         <button className="reset-all-button" onClick={resetAllData}>Reset all data ⟲</button>
