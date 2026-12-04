@@ -22471,7 +22471,7 @@
       "baseRating": 35,
       "baseElo": 1265,
       "initialElo": 1265,
-      "logoUrl": "https://www.dsg-images.com/sport_entity/200x200/7054.png",
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/4/41/Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1256,
       "ratingConfidence": "division-average",
@@ -22479,8 +22479,9 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 12,
-      "logoSource": "Global Sports Archive (current club badge)",
-      "logoSourceUrl": "https://globalsportsarchive.com/en/soccer/team/birzebbuga-st-peters-fc/15674/"
+      "logoSource": "Wikimedia Commons (CC0 1.0; 2026 club crest)",
+      "logoSourceUrl": "https://commons.wikimedia.org/wiki/File:Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png",
+      "logoMatch": "Current club crest introduced in June 2026; exact club identity verified"
     },
     {
       "id": "montenegro-fk-sutjeska-niksic",
