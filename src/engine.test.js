@@ -636,6 +636,23 @@ describe("tournament variety", () => {
   });
 });
 
+describe("shot and goal statistics consistency", () => {
+  it("never records a goal without also recording an on-target shot", () => {
+    for (let seed = 20261240; seed < 20261340; seed += 1) {
+      const world = startTournament(createWorld(seed));
+      const fixture = world.currentTournament.roundMatches[0];
+      fixture.homeId = "malta-hamrun-spartans";
+      fixture.awayId = "gibraltar-st-josephs-fc";
+      const record = simulateFixture(world, fixture.id).record;
+      expect(record).not.toBeNull();
+      expect(record.homeStats.shotsOnTarget).toBeGreaterThanOrEqual(record.homeScore);
+      expect(record.awayStats.shotsOnTarget).toBeGreaterThanOrEqual(record.awayScore);
+      expect(record.homeStats.shots).toBeGreaterThanOrEqual(record.homeStats.shotsOnTarget);
+      expect(record.awayStats.shots).toBeGreaterThanOrEqual(record.awayStats.shotsOnTarget);
+    }
+  });
+});
+
 describe("match-day variance and blowout tails", () => {
   it("allows a much stronger visiting side to win by seven or more at Ibrox", () => {
     const awayScores = [];
