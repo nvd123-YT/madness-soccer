@@ -3,7 +3,7 @@ import pack from "./data/clubs.json";
 export const CLUBS = pack.clubs;
 export const CLUB_BY_ID = Object.fromEntries(CLUBS.map((club) => [club.id, club]));
 export const TOTAL_CLUBS = CLUBS.length;
-export const SAVE_SCHEMA = 4;
+export const SAVE_SCHEMA = 5;
 
 const clone = (value) => structuredClone(value);
 const emptyMatchStats = () => ({
@@ -503,7 +503,7 @@ const UEFA_ASSOCIATION_BASE_COEFFICIENTS = {
   "Moldova":10.250,"Albania":10.000,"Faroe Islands":9.875,"North Macedonia":8.967,
   "Belarus":8.708,"Lithuania":8.625,"Andorra":8.498,"Gibraltar":7.874,"Malta":7.625,
   "Georgia":7.250,"Estonia":7.041,"Northern Ireland":6.625,"Luxembourg":6.250,
-  "Montenegro":5.833,"Wales":4.499,"San Marino":2.998
+  "Montenegro":5.833,"Wales":4.499,"Liechtenstein":11.000,"San Marino":2.998
 };
 const UEFA_CLUB_STAGE_BONUS = new Map([
   ["round of 16",1.5],["quarter-finals",1.5],["semi-finals",1.5],["final",1.5]
@@ -1161,9 +1161,65 @@ export function createNewWorldFrom(currentWorld) {
 export function serializeSave(world, archives = []) {
   return { schemaVersion: SAVE_SCHEMA, active: world, archives };
 }
+
+const LEGACY_CLUB_ID_MIGRATIONS = Object.freeze({
+  "switzerland-fc-vaduz": "liechtenstein-fc-vaduz",
+  "azerbaijan-fk-standard-sumgayit": "azerbaijan-sumqayit-fk"
+});
+
+function migrateLegacyClubIds(value) {
+  if (typeof value === "string") return LEGACY_CLUB_ID_MIGRATIONS[value] ?? value;
+  if (Array.isArray(value)) return value.map(migrateLegacyClubIds);
+  if (!value || typeof value !== "object") return value;
+  const migrated = {};
+  for (const [key, item] of Object.entries(value)) {
+    const nextKey = LEGACY_CLUB_ID_MIGRATIONS[key] ?? key;
+    migrated[nextKey] = migrateLegacyClubIds(item);
+  }
+  return migrated;
+}
+
+function addNewClubEntries(world) {
+  if (!world || !world.teams) return world;
+  world.teamTournamentHistory ??= {};
+  for (const club of CLUBS) {
+    if (!world.teams[club.id]) {
+      world.teams[club.id] = {
+        elo: club.baseElo,
+        baseElo: club.baseElo,
+        baseRating: club.baseRating,
+        peakElo: club.baseElo,
+        startRank: 0,
+        bestRank: 0,
+        stats: emptyTeamStats(),
+        rankHistory: []
+      };
+    }
+    world.teamTournamentHistory[club.id] ??= [];
+  }
+  const createdAt = world.createdAt ?? new Date().toISOString();
+  for (const row of rankTeams(world)) {
+    const team = world.teams[row.club.id];
+    if (!team.startRank) {
+      team.startRank = row.rank;
+      team.bestRank = row.rank;
+      team.rankHistory ??= [];
+      team.rankHistory.push({
+        label: "Added to club field",
+        tournamentNo: 0,
+        rank: row.rank,
+        elo: team.elo,
+        date: createdAt
+      });
+    }
+  }
+  return world;
+}
+
 export function hydrateSave(value) {
-  if (!value || ![1, 2, 3, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
-  const active = value.active;
+  if (!value || ![1, 2, 3, 4, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
+  const active = migrateLegacyClubIds(value.active);
+  const archives = migrateLegacyClubIds(value.archives ?? []);
   if (!Number.isFinite(active.tournamentAttempt)) active.tournamentAttempt = 0;
   if (!active.settings || typeof active.settings !== "object") active.settings = {};
   if (typeof active.settings.dynamicElo !== "boolean") active.settings.dynamicElo = true;
@@ -1172,6 +1228,7 @@ export function hydrateSave(value) {
   if (!active.matchHistory) active.matchHistory = [];
   if (!active.teamTournamentHistory) active.teamTournamentHistory = {};
   if (!active.archives) active.archives = [];
+  addNewClubEntries(active);
   for (const [id, team] of Object.entries(active.teams)) {
     if (!team.stats) team.stats = emptyTeamStats();
     if (!Array.isArray(team.rankHistory)) team.rankHistory = [];
@@ -1182,9 +1239,9 @@ export function hydrateSave(value) {
   }
   const ids = Object.keys(active.teams);
   if (active.currentTournament) {
-    if (!Array.isArray(active.currentTournament.entrants) || active.currentTournament.entrants.length !== ids.length) {
-      active.currentTournament.entrants = ids;
-    }
+    // Keep the entrant field immutable for a tournament already in progress.
+    // New clubs enter the next tournament, not halfway through an existing draw.
+    if (!Array.isArray(active.currentTournament.entrants)) active.currentTournament.entrants = ids;
     if (!Array.isArray(active.currentTournament.currentEntrants)) {
       active.currentTournament.currentEntrants = [
         ...(active.currentTournament.byes ?? []),
@@ -1193,11 +1250,12 @@ export function hydrateSave(value) {
     }
     if (!active.currentTournament.eliminated) active.currentTournament.eliminated = {};
   }
-  for (const archived of value.archives ?? []) {
+  for (const archived of archives) {
     if (!archived.teamTournamentHistory) archived.teamTournamentHistory = {};
+    addNewClubEntries(archived);
     for (const team of Object.values(archived.teams ?? {})) {
       if (!Array.isArray(team.rankHistory)) team.rankHistory = [];
     }
   }
-  return { active, archives: value.archives ?? [] };
+  return { active, archives };
 }
