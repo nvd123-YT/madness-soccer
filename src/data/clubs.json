@@ -19525,14 +19525,17 @@
       "baseRating": 42,
       "baseElo": 1359,
       "initialElo": 1359,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/greece/Panthrakikos.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1353,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "logoSourceUrl": "https://github.com/JoseArroyave/football-logos/blob/main/logos/greece/Panthrakikos.svg",
+      "logoMatch": "Exact Panthrakikos club name in Greek country logo collection"
     },
     {
       "id": "latvia-fs-jelgava",
@@ -21926,14 +21929,17 @@
       "baseRating": 36,
       "baseElo": 1284,
       "initialElo": 1284,
-      "logoUrl": null,
+      "logoUrl": "https://www.footylogos.com/downloads/logo/cf-esperanca-dandorra-logo-footylogos.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1282,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "FootyLogos.com (credit source; club owns trademark)",
+      "logoSourceUrl": "https://www.footylogos.com/logos/cf-esperanca-dandorra",
+      "logoMatch": "Exact CF Esperança d'Andorra club record and transparent PNG"
     },
     {
       "id": "andorra-fc-ranger-s",
