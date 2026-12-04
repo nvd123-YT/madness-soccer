@@ -269,9 +269,15 @@ function sampleMatchForm(seed) {
   const sample = () => {
     let total = 0;
     for (let i = 0; i < 6; i += 1) total += random();
-    // Each side gets an independent match-day performance swing. The
-    // difference between both sides has an SD of about 120 Elo points.
-    return Math.round((total - 3) * 120);
+    // Normal match-day form has an SD of about 117 Elo per side.
+    let swing = Math.round((total - 3) * 165);
+    // Rare exceptional/disastrous performances create a genuine long tail:
+    // a great day can make a favourite look unstoppable, while a bad one can
+    // turn a routine win into a major upset or an unusually heavy defeat.
+    const tail = random();
+    if (tail < 0.015) swing += 300;
+    else if (tail < 0.03) swing -= 300;
+    return swing;
   };
   return { home: sample(), away: sample() };
 }
@@ -425,12 +431,23 @@ function predictOutcomeAtDifference(eloDifference) {
 // have an unusually good or bad day, including occasional high-margin defeats.
 export function predictMatchOutcome(homeElo, awayElo) {
   const baseDifference = effectiveMatchDifference(homeElo - awayElo) + HOME_ADVANTAGE_ELO;
-  const samples = [
-    { offset: -240, weight: 0.0625 },
-    { offset: -120, weight: 0.25 },
+  const commonFormSamples = [
+    { offset: -330, weight: 0.0625 },
+    { offset: -165, weight: 0.25 },
     { offset: 0, weight: 0.375 },
-    { offset: 120, weight: 0.25 },
-    { offset: 240, weight: 0.0625 }
+    { offset: 165, weight: 0.25 },
+    { offset: 330, weight: 0.0625 }
+  ];
+  // Two independent teams each have a 3% rare-form tail: +/-300 Elo.
+  // Convolve those tails with the common form distribution so forecast odds
+  // include the same long-tail results that the match simulator can produce.
+  const samples = [
+    ...commonFormSamples.map((sample) => ({ offset: sample.offset, weight: sample.weight * 0.9409 })),
+    { offset: -300, weight: 0.0291 },
+    { offset: 300, weight: 0.0291 },
+    { offset: -600, weight: 0.000225 },
+    { offset: 0, weight: 0.00045 },
+    { offset: 600, weight: 0.000225 }
   ];
   const predictions = samples.map((sample) => ({
     ...predictOutcomeAtDifference(baseDifference + sample.offset),
