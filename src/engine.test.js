@@ -494,6 +494,31 @@ describe("Elo gap match dominance", () => {
 });
 
 
+describe("moderate-gap scoring calibration", () => {
+  it("reduces Glacis-v-Haverfordwest goal pressure while keeping the underdog upset chance high", () => {
+    // The current seed ratings are Glacis United 1205 and Haverfordwest County 1016.
+    // This is a meaningful favourite, not a 14-0-level strength mismatch.
+    const forecast = predictMatchOutcome(1205, 1016);
+    expect(forecast.homeWinProbability).toBeGreaterThan(0.5);
+    expect(forecast.awayWinProbability).toBeGreaterThan(0.32);
+    expect(forecast.homeExpectedGoals).toBeLessThan(1.85);
+    expect(forecast.awayExpectedGoals).toBeGreaterThan(0.8);
+  });
+
+  it("increases rather than suppresses the underdog route in a 600-Elo mismatch", () => {
+    const forecast = predictMatchOutcome(1800, 1200);
+    expect(forecast.homeWinProbability).toBeGreaterThan(0.85);
+    expect(forecast.awayWinProbability).toBeGreaterThan(0.07);
+  });
+
+  it("retains the previous dominance curve for truly huge mismatches", () => {
+    const forecast = predictMatchOutcome(1998, 960);
+    expect(forecast.homeExpectedGoals).toBeGreaterThan(10);
+    expect(forecast.awayExpectedGoals).toBeLessThan(0.1);
+    expect(forecast.homeWinProbability).toBeGreaterThan(0.999);
+  });
+});
+
 describe("tournament variety", () => {
   it("does not make the same two superclubs finalists in every seeded world", () => {
     const finalists = new Set();
