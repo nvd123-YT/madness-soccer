@@ -7,9 +7,9 @@
   "sourceSnapshots": {
     "clubRatings": {
       "source": "ClubElo",
-      "url": "https://clubelo.com/2026-12-04",
+      "url": "https://clubelo.com/Ranking",
       "snapshotDate": "2026-12-04",
-      "note": "Individual ratings use exact club matches in dated ClubElo country tables, with per-club ratingDate retained. Latest verified tables are 2026-12-04; Slovenia and Russia 2026-12-03, Norway 2026-11-30, and selected Azerbaijan, Albania, North Macedonia, Kosovo and Bosnia tables 2026-11-04. Older entries are refreshed when a newer same-day table is found. Clubs absent from published lists remain explicitly labelled as division-average estimates or official-table-position estimates."
+      "note": "ClubElo Ranking dated 2026-12-04 18:59 UTC. Exact published individual values are stored with per-club ratingDate. Coverage now includes current tables across the major European divisions and smaller associations, including Russia's second tier. Clubs not published in the dated ranking remain explicitly marked as division-average or official-table estimates; provisional values marked with 'p' are excluded."
     },
     "uefaAssociationRanking": {
       "source": "Footy Universe 2026/27 five-year coefficient snapshot",
@@ -1746,7 +1746,8 @@
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 14,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "germany-sc-paderborn-07",
@@ -2313,7 +2314,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 12,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "france-le-mans-fc",
@@ -2599,7 +2601,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 14,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "spain-rcd-espanyol",
@@ -2905,7 +2908,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 14,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-racing-genk",
@@ -2957,7 +2961,8 @@
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed club identity and source filename"
+      "logoMatch": "reviewed club identity and source filename",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-middlesbrough",
@@ -3183,7 +3188,8 @@
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 14,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-birmingham-city",
@@ -3284,7 +3290,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 12,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-charleroi",
@@ -3713,15 +3720,15 @@
       "baseElo": 1581,
       "initialElo": 1581,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Rubin_Kazan.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-kvc-westerlo",
@@ -3923,16 +3930,16 @@
       "baseElo": 1541,
       "initialElo": 1541,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Akhmat.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "spain-granada-cf",
@@ -4003,15 +4010,15 @@
       "baseElo": 1681,
       "initialElo": 1681,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/CSKA_Moscow.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "spain-ud-las-palmas",
@@ -4081,15 +4088,15 @@
       "baseElo": 1739,
       "initialElo": 1739,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Krasnodar.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "russia-zenit-st-petersburg",
@@ -4107,16 +4114,16 @@
       "baseElo": 1818,
       "initialElo": 1818,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Zenit.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "denmark-agf-aarhus",
@@ -4142,7 +4149,8 @@
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "Manually verified club identity"
+      "logoMatch": "Manually verified club identity",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "russia-fc-rodina-moscow",
@@ -4156,18 +4164,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 31,
-      "baseRating": 64,
-      "baseElo": 1618,
-      "initialElo": 1618,
+      "baseRating": 56,
+      "baseElo": 1520,
+      "initialElo": 1520,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Rodina_Moscow.svg",
-      "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
-      "ratingConfidence": "division-average",
-      "ratingSource": "ClubElo division average + stable club estimate",
+      "ratingConfidence": "individual",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-goztepe-as",
@@ -4292,15 +4301,15 @@
       "baseElo": 1620,
       "initialElo": 1620,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Rostov.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-swansea-city",
@@ -4370,16 +4379,16 @@
       "baseElo": 1479,
       "initialElo": 1479,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Akron.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "germany-hannover-96",
@@ -4423,15 +4432,15 @@
       "baseElo": 1614,
       "initialElo": 1614,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Lokomotiv_Moscow.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-royal-antwerp-fc",
@@ -4527,15 +4536,15 @@
       "baseElo": 1537,
       "initialElo": 1537,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Orenburg.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-caykur-rizespor",
@@ -4657,16 +4666,16 @@
       "baseElo": 1606,
       "initialElo": 1606,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Baltika.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-istanbul-basaksehir-fk",
@@ -4792,16 +4801,16 @@
       "baseElo": 1546,
       "initialElo": 1546,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Krylya_Sovetov.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "russia-fc-dynamo-makhachkala",
@@ -4819,15 +4828,15 @@
       "baseElo": 1510,
       "initialElo": 1510,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Dynamo_Makhachkala.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-kv-kortrijk",
@@ -4922,16 +4931,16 @@
       "baseElo": 1702,
       "initialElo": 1702,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Dynamo_Moscow.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity against source filename",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "russia-fc-spartak-moscow",
@@ -4949,15 +4958,15 @@
       "baseElo": 1725,
       "initialElo": 1725,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Spartak_Moscow.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-kocaelispor",
@@ -5000,16 +5009,16 @@
       "baseElo": 1502,
       "initialElo": 1502,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/russia/Fakel.svg",
-      "ratingMethod": "ClubElo individual rating (2026-12-03)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1613,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-12-03",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity",
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "germany-fc-st-pauli",
@@ -5607,7 +5616,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 12,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "portugal-rio-ave-fc",
@@ -6047,7 +6057,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 12,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-leicester-city",
@@ -6769,8 +6780,8 @@
       "verificationSourceUrl": "https://ekstraklasa.org/en/standings/2026-2027/",
       "associationRank": 11,
       "baseRating": 54,
-      "baseElo": 1493,
-      "initialElo": 1493,
+      "baseElo": 1499,
+      "initialElo": 1499,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/poland/Korona_Kielce.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1541,
@@ -6779,7 +6790,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-kv-mechelen",
@@ -6856,7 +6868,8 @@
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 18,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "poland-wis-a-p-ock",
@@ -6881,7 +6894,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-genclerbirligi",
@@ -6931,7 +6945,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "italy-vicenza",
@@ -7034,7 +7049,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "france-as-nancy",
@@ -7165,7 +7181,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "france-red-star-fc",
@@ -7216,7 +7233,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "italy-us-cremonese",
@@ -7292,7 +7310,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "france-en-avant-guingamp",
@@ -7437,8 +7456,8 @@
       "verificationSourceUrl": "https://ekstraklasa.org/en/standings/2026-2027/",
       "associationRank": 11,
       "baseRating": 58,
-      "baseElo": 1547,
-      "initialElo": 1547,
+      "baseElo": 1546,
+      "initialElo": 1546,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/poland/Wis%C5%82a_Krak%C3%B3w.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1541,
@@ -7447,7 +7466,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "switzerland-ac-lugano",
@@ -7550,7 +7570,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "italy-sudtirol-alto-adige",
@@ -7901,9 +7922,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://ekstraklasa.org/en/standings/2026-2027/",
       "associationRank": 11,
-      "baseRating": 50,
-      "baseElo": 1448,
-      "initialElo": 1448,
+      "baseRating": 49,
+      "baseElo": 1435,
+      "initialElo": 1435,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/poland/Wieczysta_Krak%C3%B3w.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1541,
@@ -7912,7 +7933,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 18,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-preston-north-end",
@@ -7962,7 +7984,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "poland-jagiellonia-bia-ystok",
@@ -7987,7 +8010,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "italy-juve-stabia",
@@ -8037,7 +8061,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "france-fc-annecy",
@@ -8088,7 +8113,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "switzerland-lausanne-sport",
@@ -8313,16 +8339,16 @@
       "baseElo": 1594,
       "initialElo": 1594,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Rosenborg.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "poland-legia-warszawa",
@@ -8347,7 +8373,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "poland-slask-wroc-aw",
@@ -8372,7 +8399,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 17,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "france-stade-de-reims",
@@ -8423,7 +8451,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 18,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "switzerland-fc-zurich",
@@ -8526,7 +8555,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 14,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "portugal-academico-de-viseu",
@@ -8700,16 +8730,16 @@
       "baseElo": 1457,
       "initialElo": 1457,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/KFUM.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "reviewed country-club alias",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "denmark-odense-bk",
@@ -8735,7 +8765,8 @@
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed club identity and source filename"
+      "logoMatch": "reviewed club identity and source filename",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "netherlands-fortuna-sittard",
@@ -8775,18 +8806,18 @@
       "verificationSourceUrl": "https://www.fotball.no/eliteserien/",
       "associationRank": 14,
       "baseRating": 50,
-      "baseElo": 1450,
-      "initialElo": 1450,
+      "baseElo": 1449,
+      "initialElo": 1449,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Hamarkameratene.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "czechia-hradec-kralove-fc",
@@ -8828,8 +8859,8 @@
       "verificationSourceUrl": "https://www.chanceliga.cz/tabulka/2027/aktualni?order=1&order_direction=1&part=1&round=0",
       "associationRank": 12,
       "baseRating": 75,
-      "baseElo": 1748,
-      "initialElo": 1748,
+      "baseElo": 1750,
+      "initialElo": 1750,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/czech-republic/SK_Slavia_Praha.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1510,
@@ -8838,7 +8869,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "czechia-fc-viktoria-plzen",
@@ -8863,7 +8895,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-fk-bod-glimt",
@@ -8881,15 +8914,15 @@
       "baseElo": 1786,
       "initialElo": 1786,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Bod%C3%B8Glimt.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-bk-hacken",
@@ -8915,7 +8948,8 @@
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-kristiansund-bk",
@@ -8933,16 +8967,16 @@
       "baseElo": 1418,
       "initialElo": 1418,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Kristiansund.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-sandefjord-fotball",
@@ -8960,16 +8994,16 @@
       "baseElo": 1480,
       "initialElo": 1480,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Sandefjord.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-aalesunds-fk",
@@ -8987,16 +9021,16 @@
       "baseElo": 1386,
       "initialElo": 1386,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Aalesund.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "reviewed country-club alias",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-plymouth-argyle",
@@ -9072,7 +9106,8 @@
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 14,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "Manually verified club identity against source filename"
+      "logoMatch": "Manually verified club identity against source filename",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "czechia-fc-slovan-liberec",
@@ -9097,7 +9132,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-ik-start",
@@ -9115,15 +9151,15 @@
       "baseElo": 1386,
       "initialElo": 1386,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/IK_Start.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "greece-kalamata",
@@ -9148,7 +9184,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 14,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-mjallby-aif",
@@ -9174,7 +9211,8 @@
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "czechia-fc-banik-ostrava",
@@ -9199,7 +9237,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "czechia-fk-pardubice",
@@ -9214,8 +9253,8 @@
       "verificationSourceUrl": "https://www.chanceliga.cz/tabulka/2027/aktualni?order=1&order_direction=1&part=1&round=0",
       "associationRank": 12,
       "baseRating": 51,
-      "baseElo": 1462,
-      "initialElo": 1462,
+      "baseElo": 1459,
+      "initialElo": 1459,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/czech-republic/Pardubice.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1510,
@@ -9224,7 +9263,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-gais",
@@ -9249,7 +9289,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-molde-fk",
@@ -9264,19 +9305,19 @@
       "verificationSourceUrl": "https://www.fotball.no/eliteserien/",
       "associationRank": 14,
       "baseRating": 59,
-      "baseElo": 1560,
-      "initialElo": 1560,
+      "baseElo": 1555,
+      "initialElo": 1555,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Molde.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-antalyaspor",
@@ -9330,7 +9371,8 @@
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-lillestr-m-sk",
@@ -9348,16 +9390,16 @@
       "baseElo": 1545,
       "initialElo": 1545,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Lillestr%C3%B8m.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-valerenga-if",
@@ -9372,19 +9414,19 @@
       "verificationSourceUrl": "https://www.fotball.no/eliteserien/",
       "associationRank": 14,
       "baseRating": 52,
-      "baseElo": 1478,
-      "initialElo": 1478,
+      "baseElo": 1477,
+      "initialElo": 1477,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/V%C3%A5lerenga.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "italy-carrarese",
@@ -9435,7 +9477,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-sarpsborg-08",
@@ -9453,15 +9496,15 @@
       "baseElo": 1454,
       "initialElo": 1454,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Sarpsborg_08.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "czechia-sk-artis-brno",
@@ -9533,16 +9576,16 @@
       "baseElo": 1486,
       "initialElo": 1486,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Fredrikstad.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-ifk-goteborg",
@@ -9567,7 +9610,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-viking-fk",
@@ -9581,19 +9625,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.fotball.no/eliteserien/",
       "associationRank": 14,
-      "baseRating": 71,
-      "baseElo": 1704,
-      "initialElo": 1704,
+      "baseRating": 72,
+      "baseElo": 1709,
+      "initialElo": 1709,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Viking_FK.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "denmark-ac-horsens",
@@ -9618,7 +9662,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 12,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-kalmar-ff",
@@ -9644,7 +9689,8 @@
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "italy-sampdoria",
@@ -9687,15 +9733,15 @@
       "baseElo": 1575,
       "initialElo": 1575,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Brann.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "norway-troms-il",
@@ -9713,16 +9759,16 @@
       "baseElo": 1556,
       "initialElo": 1556,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/norway/Troms%C3%B8.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-30)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1520,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-30",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "reviewed country-club alias",
-      "ratingDate": "2026-11-30"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-djurgardens-if",
@@ -9748,7 +9794,8 @@
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "italy-empoli",
@@ -9799,7 +9846,8 @@
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 14,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-hammarby-if",
@@ -9825,7 +9873,8 @@
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-ik-sirius-fk",
@@ -9851,7 +9900,8 @@
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "greece-levadiakos-fc",
@@ -9904,7 +9954,8 @@
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed club identity and source filename"
+      "logoMatch": "reviewed club identity and source filename",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-wycombe-wanderers",
@@ -9944,8 +9995,8 @@
       "verificationSourceUrl": "https://www.chanceliga.cz/tabulka/2027/aktualni?order=1&order_direction=1&part=1&round=0",
       "associationRank": 12,
       "baseRating": 56,
-      "baseElo": 1520,
-      "initialElo": 1520,
+      "baseElo": 1519,
+      "initialElo": 1519,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/czech-republic/Mlad%C3%A1_Boleslav.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1510,
@@ -9954,7 +10005,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-pendikspor",
@@ -10061,7 +10113,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-degerfors-if",
@@ -10165,7 +10218,8 @@
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "czechia-sk-sigma-olomouc",
@@ -10190,7 +10244,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-aik",
@@ -10215,7 +10270,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-muglaspor",
@@ -10293,7 +10349,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 14,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-orgryte-is-fotboll",
@@ -10319,7 +10376,8 @@
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-milton-keynes-dons",
@@ -10371,7 +10429,8 @@
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "sweden-if-elfsborg",
@@ -10397,7 +10456,8 @@
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-sariyer",
@@ -10451,7 +10511,8 @@
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-mansfield-town",
@@ -10583,7 +10644,8 @@
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 14,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-raa-louvieroise",
@@ -10766,7 +10828,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 12,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "turkiye-eyupspor",
@@ -10816,7 +10879,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 12,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "netherlands-pec-zwolle",
@@ -10892,7 +10956,8 @@
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "hungary-budapest-honved-fc",
@@ -11671,7 +11736,8 @@
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 14,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-k-beerschot-va",
@@ -11951,7 +12017,7 @@
       "baseRating": 37,
       "baseElo": 1291,
       "initialElo": 1291,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/cyprus/Krasava_Ypsonas.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1457,
       "ratingConfidence": "individual",
@@ -11959,7 +12025,9 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 14,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "logoMatch": "reviewed club identity and exact source filename"
     },
     {
       "id": "cyprus-olympiakos-nicosia-fc",
@@ -12036,7 +12104,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "cyprus-karmiotissa-fc",
@@ -12166,7 +12235,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "scotland-falkirk",
@@ -12217,7 +12287,8 @@
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-wigan-athletic",
@@ -12321,7 +12392,8 @@
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "ukraine-fc-shakhtar-donetsk",
@@ -12347,7 +12419,8 @@
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "portugal-ud-leiria",
@@ -12451,7 +12524,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-exeter-city",
@@ -12502,7 +12576,8 @@
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "ukraine-karpaty-lviv",
@@ -12528,7 +12603,8 @@
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "portugal-amarante-fc",
@@ -12761,7 +12837,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "finland-ifk-mariehamn",
@@ -12825,9 +12902,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
-      "baseRating": 65,
-      "baseElo": 1631,
-      "initialElo": 1631,
+      "baseRating": 62,
+      "baseElo": 1596,
+      "initialElo": 1596,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Sturm_Graz.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -12879,8 +12956,8 @@
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
       "baseRating": 54,
-      "baseElo": 1498,
-      "initialElo": 1498,
+      "baseElo": 1495,
+      "initialElo": 1495,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Ried.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -12904,9 +12981,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
-      "baseRating": 52,
-      "baseElo": 1474,
-      "initialElo": 1474,
+      "baseRating": 50,
+      "baseElo": 1451,
+      "initialElo": 1451,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Wolfsberg.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -12981,20 +13058,20 @@
       "sourceUrl": "https://www.uefa.com/nationalassociations/",
       "verificationSourceUrl": "https://www.veikkausliiga.com/tilastot/2026/veikkausliiga/joukkueet/",
       "associationRank": 37,
-      "baseRating": 42,
-      "baseElo": 1351,
-      "initialElo": 1351,
+      "baseRating": 41,
+      "baseElo": 1347,
+      "initialElo": 1347,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/finland/SJK_Sein%C3%A4joki.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1427,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "reviewed country-club alias",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "ukraine-chornomorets-odesa",
@@ -13019,7 +13096,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "ukraine-dynamo-kyiv",
@@ -13044,7 +13122,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "ukraine-lnz-cherkasy",
@@ -13069,7 +13148,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "austria-sc-austria-lustenau",
@@ -13083,9 +13163,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
-      "baseRating": 46,
-      "baseElo": 1405,
-      "initialElo": 1405,
+      "baseRating": 47,
+      "baseElo": 1416,
+      "initialElo": 1416,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Lustenau.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -13121,7 +13201,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "greece-atromitos",
@@ -13146,7 +13227,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 14,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-barnsley",
@@ -13186,18 +13268,18 @@
       "verificationSourceUrl": "https://www.veikkausliiga.com/tilastot/2026/veikkausliiga/joukkueet/",
       "associationRank": 37,
       "baseRating": 46,
-      "baseElo": 1403,
-      "initialElo": 1403,
+      "baseElo": 1402,
+      "initialElo": 1402,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/finland/Ilves.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1427,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "austria-tsv-hartberg",
@@ -13248,7 +13330,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "austria-fc-red-bull-salzburg",
@@ -13262,9 +13345,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
-      "baseRating": 68,
-      "baseElo": 1660,
-      "initialElo": 1660,
+      "baseRating": 67,
+      "baseElo": 1652,
+      "initialElo": 1652,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Salzburg.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -13341,19 +13424,19 @@
       "sourceUrl": "https://www.uefa.com/nationalassociations/",
       "verificationSourceUrl": "https://www.veikkausliiga.com/tilastot/2026/veikkausliiga/joukkueet/",
       "associationRank": 37,
-      "baseRating": 52,
-      "baseElo": 1468,
-      "initialElo": 1468,
+      "baseRating": 51,
+      "baseElo": 1456,
+      "initialElo": 1456,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/finland/KuPS.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1427,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "croatia-nk-varazdin",
@@ -13378,7 +13461,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "ukraine-nk-veres-rivne",
@@ -13404,7 +13488,8 @@
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "finland-tps",
@@ -13469,9 +13554,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
-      "baseRating": 62,
-      "baseElo": 1595,
-      "initialElo": 1595,
+      "baseRating": 63,
+      "baseElo": 1605,
+      "initialElo": 1605,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Rapid_Vienna.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -13496,9 +13581,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
-      "baseRating": 49,
-      "baseElo": 1436,
-      "initialElo": 1436,
+      "baseRating": 47,
+      "baseElo": 1415,
+      "initialElo": 1415,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Grazer_AK.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -13547,9 +13632,9 @@
       "sourceUrl": "https://hns.family/files/documents/33080/Propozicije%20natjecanja%20SuperSport%20HNL%2026-27.pdf",
       "verificationSourceUrl": "https://hns.family/files/documents/33080/Propozicije%20natjecanja%20SuperSport%20HNL%2026-27.pdf",
       "associationRank": 19,
-      "baseRating": 68,
-      "baseElo": 1668,
-      "initialElo": 1668,
+      "baseRating": 69,
+      "baseElo": 1672,
+      "initialElo": 1672,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/croatia/GNK_Dinamo_Zagreb.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1414.6,
@@ -13558,7 +13643,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "portugal-fc-vizela",
@@ -13598,9 +13684,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
-      "baseRating": 56,
-      "baseElo": 1520,
-      "initialElo": 1520,
+      "baseRating": 57,
+      "baseElo": 1530,
+      "initialElo": 1530,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Austria_Wien.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -13731,19 +13817,19 @@
       "verificationSourceUrl": "https://www.veikkausliiga.com/tilastot/2026/veikkausliiga/joukkueet/",
       "associationRank": 37,
       "baseRating": 48,
-      "baseElo": 1428,
-      "initialElo": 1428,
+      "baseElo": 1423,
+      "initialElo": 1423,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/finland/HJK_Helsinki.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1427,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "reviewed country-club alias",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "finland-fc-inter",
@@ -13757,20 +13843,20 @@
       "sourceUrl": "https://www.uefa.com/nationalassociations/",
       "verificationSourceUrl": "https://www.veikkausliiga.com/tilastot/2026/veikkausliiga/joukkueet/",
       "associationRank": 37,
-      "baseRating": 54,
-      "baseElo": 1503,
-      "initialElo": 1503,
+      "baseRating": 55,
+      "baseElo": 1510,
+      "initialElo": 1510,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/finland/Inter_Turku.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1427,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "reviewed country-club alias",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "croatia-lokomotiva-zagreb",
@@ -13795,7 +13881,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "austria-wsg-tirol",
@@ -13863,8 +13950,8 @@
       "verificationSourceUrl": "https://hns.family/files/documents/33080/Propozicije%20natjecanja%20SuperSport%20HNL%2026-27.pdf",
       "associationRank": 19,
       "baseRating": 51,
-      "baseElo": 1466,
-      "initialElo": 1466,
+      "baseElo": 1465,
+      "initialElo": 1465,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/croatia/Istra_1961.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1414.6,
@@ -13874,7 +13961,8 @@
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "portugal-cd-tondela",
@@ -14018,8 +14106,8 @@
       "verificationSourceUrl": "https://hns.family/files/documents/33080/Propozicije%20natjecanja%20SuperSport%20HNL%2026-27.pdf",
       "associationRank": 19,
       "baseRating": 49,
-      "baseElo": 1440,
-      "initialElo": 1440,
+      "baseElo": 1439,
+      "initialElo": 1439,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/croatia/Osijek.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1414.6,
@@ -14028,7 +14116,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "portugal-sc-farense",
@@ -14069,8 +14158,8 @@
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
       "baseRating": 52,
-      "baseElo": 1470,
-      "initialElo": 1470,
+      "baseElo": 1472,
+      "initialElo": 1472,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/Rheindorf_Altach.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -14158,7 +14247,8 @@
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-bromley",
@@ -14198,8 +14288,8 @@
       "verificationSourceUrl": "https://www.bundesliga.at/de/tabelle",
       "associationRank": 18,
       "baseRating": 66,
-      "baseElo": 1643,
-      "initialElo": 1643,
+      "baseElo": 1647,
+      "initialElo": 1647,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/austria/LASK.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1425.2,
@@ -14225,8 +14315,8 @@
       "verificationSourceUrl": "https://hns.family/files/documents/33080/Propozicije%20natjecanja%20SuperSport%20HNL%2026-27.pdf",
       "associationRank": 19,
       "baseRating": 56,
-      "baseElo": 1525,
-      "initialElo": 1525,
+      "baseElo": 1521,
+      "initialElo": 1521,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/croatia/Rijeka.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1414.6,
@@ -14235,7 +14325,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "croatia-nk-slaven-koprivnica",
@@ -14313,7 +14404,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "kazakhstan-fc-elimai",
@@ -14389,7 +14481,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "kazakhstan-fk-aktobe",
@@ -14591,7 +14684,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 10,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "armenia-sardarapat-fc",
@@ -14641,7 +14735,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 14,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "kazakhstan-fc-kaisar",
@@ -14814,18 +14909,18 @@
       "verificationSourceUrl": "https://fshf.org/sq/ne-shtepine-e-futbollit-nentori-kuqezi-kombetaret-ne-aksion-zhvillimet-ne-abissnet-superiore/",
       "associationRank": 41,
       "baseRating": 49,
-      "baseElo": 1432,
-      "initialElo": 1432,
+      "baseElo": 1438,
+      "initialElo": 1438,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/albania/Egnatia.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1387,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belgium-kas-eupen",
@@ -14932,7 +15027,8 @@
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-tranmere-rovers",
@@ -15212,19 +15308,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fshf.org/sq/ne-shtepine-e-futbollit-nentori-kuqezi-kombetaret-ne-aksion-zhvillimet-ne-abissnet-superiore/",
       "associationRank": 41,
-      "baseRating": 43,
-      "baseElo": 1361,
-      "initialElo": 1361,
+      "baseRating": 44,
+      "baseElo": 1376,
+      "initialElo": 1376,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/albania/Vllaznia.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1387,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "romania-otelul-galati",
@@ -15249,7 +15345,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 13,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "armenia-pyunik-yerevan",
@@ -15369,19 +15466,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.nfsbih.ba/en/competitions/football-men/wwin-league-bh/",
       "associationRank": 35,
-      "baseRating": 53,
-      "baseElo": 1491,
-      "initialElo": 1491,
+      "baseRating": 54,
+      "baseElo": 1493,
+      "initialElo": 1493,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/bosnia-and-herzegovina/Borac_Banja_Luka.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1383,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "albania-kf-laci",
@@ -15447,19 +15544,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.ffm.mk/en/natprevaruvanje/prva-mfl27/",
       "associationRank": 43,
-      "baseRating": 49,
-      "baseElo": 1442,
-      "initialElo": 1442,
+      "baseRating": 48,
+      "baseElo": 1429,
+      "initialElo": 1429,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/north-macedonia/Shk%C3%ABndija.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1380,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-grimsby-town",
@@ -15554,20 +15651,20 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.nfsbih.ba/en/competitions/football-men/wwin-league-bh/",
       "associationRank": 35,
-      "baseRating": 54,
-      "baseElo": 1498,
-      "initialElo": 1498,
+      "baseRating": 53,
+      "baseElo": 1486,
+      "initialElo": 1486,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/bosnia-and-herzegovina/Zrinjski_Mostar.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1383,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "Manually verified club identity against source filename",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-rotherham-united",
@@ -15716,19 +15813,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.nfsbih.ba/en/competitions/football-men/wwin-league-bh/",
       "associationRank": 35,
-      "baseRating": 36,
-      "baseElo": 1286,
-      "initialElo": 1286,
+      "baseRating": 35,
+      "baseElo": 1266,
+      "initialElo": 1266,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/bosnia-and-herzegovina/%C5%BDeljezni%C4%8Dar.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1383,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-salford-city",
@@ -15768,19 +15865,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fshf.org/sq/ne-shtepine-e-futbollit-nentori-kuqezi-kombetaret-ne-aksion-zhvillimet-ne-abissnet-superiore/",
       "associationRank": 41,
-      "baseRating": 48,
-      "baseElo": 1425,
-      "initialElo": 1425,
+      "baseRating": 46,
+      "baseElo": 1400,
+      "initialElo": 1400,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/albania/Dinamo_City.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1387,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "armenia-fc-shirak",
@@ -15846,8 +15943,8 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 22,
       "baseRating": 47,
-      "baseElo": 1416,
-      "initialElo": 1416,
+      "baseElo": 1415,
+      "initialElo": 1415,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/romania/Petrolul_Ploie%C8%99ti.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1382.8,
@@ -15856,7 +15953,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "azerbaijan-fc-kapaz-ganja",
@@ -16055,19 +16153,19 @@
       "verificationSourceUrl": "https://www.leagueofireland.ie/news/2026-league-ireland-club-licences-awarded/",
       "associationRank": 30,
       "baseRating": 44,
-      "baseElo": 1376,
-      "initialElo": 1376,
+      "baseElo": 1378,
+      "initialElo": 1378,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/republic-of-ireland/Derry_City.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1377,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "romania-farul-constanta",
@@ -16081,9 +16179,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 22,
-      "baseRating": 48,
-      "baseElo": 1423,
-      "initialElo": 1423,
+      "baseRating": 47,
+      "baseElo": 1416,
+      "initialElo": 1416,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/romania/Farul_Constan%C8%9Ba.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1382.8,
@@ -16143,7 +16241,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "romania-universitatea-craiova",
@@ -16168,7 +16267,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "israel-beitar-jerusalem",
@@ -16263,8 +16363,8 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 22,
       "baseRating": 56,
-      "baseElo": 1524,
-      "initialElo": 1524,
+      "baseElo": 1523,
+      "initialElo": 1523,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/romania/CFR_Cluj.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1382.8,
@@ -16447,8 +16547,8 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 22,
       "baseRating": 54,
-      "baseElo": 1495,
-      "initialElo": 1495,
+      "baseElo": 1501,
+      "initialElo": 1501,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/romania/FC_Steaua_Bucure%C8%99ti.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1382.8,
@@ -16457,7 +16557,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "albania-vora-fk",
@@ -16496,18 +16597,18 @@
       "verificationSourceUrl": "https://fshf.org/sq/ne-shtepine-e-futbollit-nentori-kuqezi-kombetaret-ne-aksion-zhvillimet-ne-abissnet-superiore/",
       "associationRank": 41,
       "baseRating": 44,
-      "baseElo": 1383,
-      "initialElo": 1383,
+      "baseElo": 1377,
+      "initialElo": 1377,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/albania/AF_Elbasani.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1387,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "armenia-fc-urartu",
@@ -16584,7 +16685,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "bosnia-herzegovina-fk-sarajevo",
@@ -16599,18 +16701,18 @@
       "verificationSourceUrl": "https://www.nfsbih.ba/en/competitions/football-men/wwin-league-bh/",
       "associationRank": 35,
       "baseRating": 45,
-      "baseElo": 1385,
-      "initialElo": 1385,
+      "baseElo": 1389,
+      "initialElo": 1389,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/bosnia-and-herzegovina/Sarajevo.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1383,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "iceland-ibv",
@@ -16820,7 +16922,8 @@
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed club identity and source filename"
+      "logoMatch": "reviewed club identity and source filename",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "republic-of-ireland-bohemian-fc",
@@ -16835,19 +16938,19 @@
       "verificationSourceUrl": "https://www.leagueofireland.ie/news/2026-league-ireland-club-licences-awarded/",
       "associationRank": 30,
       "baseRating": 42,
-      "baseElo": 1348,
-      "initialElo": 1348,
+      "baseElo": 1357,
+      "initialElo": 1357,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/republic-of-ireland/Bohemian.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1377,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "republic-of-ireland-dundalk-fc",
@@ -16990,19 +17093,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.ffm.mk/en/natprevaruvanje/prva-mfl27/",
       "associationRank": 43,
-      "baseRating": 40,
-      "baseElo": 1335,
-      "initialElo": 1335,
+      "baseRating": 39,
+      "baseElo": 1319,
+      "initialElo": 1319,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/north-macedonia/Sileks.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1380,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "republic-of-ireland-galway-united-fc",
@@ -17174,19 +17277,19 @@
       "verificationSourceUrl": "https://www.leagueofireland.ie/news/2026-league-ireland-club-licences-awarded/",
       "associationRank": 30,
       "baseRating": 42,
-      "baseElo": 1356,
-      "initialElo": 1356,
+      "baseElo": 1350,
+      "initialElo": 1350,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/republic-of-ireland/St_Patrick's_Athletic.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1377,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-accrington-stanley-fc",
@@ -17227,19 +17330,19 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.ffm.mk/en/natprevaruvanje/prva-mfl27/",
       "associationRank": 43,
-      "baseRating": 46,
-      "baseElo": 1399,
-      "initialElo": 1399,
+      "baseRating": 45,
+      "baseElo": 1391,
+      "initialElo": 1391,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/north-macedonia/Vardar.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1380,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "iceland-fh-hafnarfjor-ur",
@@ -17357,8 +17460,8 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 22,
       "baseRating": 40,
-      "baseElo": 1333,
-      "initialElo": 1333,
+      "baseElo": 1332,
+      "initialElo": 1332,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/romania/Voluntari.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1382.8,
@@ -17367,7 +17470,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "azerbaijan-fk-qabala",
@@ -17408,20 +17512,20 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fshf.org/sq/ne-shtepine-e-futbollit-nentori-kuqezi-kombetaret-ne-aksion-zhvillimet-ne-abissnet-superiore/",
       "associationRank": 41,
-      "baseRating": 40,
-      "baseElo": 1330,
-      "initialElo": 1330,
+      "baseRating": 41,
+      "baseElo": 1344,
+      "initialElo": 1344,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/albania/Partizani.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1387,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "iceland-kr-reykjavik",
@@ -17554,7 +17658,8 @@
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "iceland-valur-reykjavik",
@@ -17683,7 +17788,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "azerbaijan-shafa-baku",
@@ -17750,8 +17856,8 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 22,
       "baseRating": 50,
-      "baseElo": 1455,
-      "initialElo": 1455,
+      "baseElo": 1454,
+      "initialElo": 1454,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/romania/Corvinul_Hunedoara.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1382.8,
@@ -17760,7 +17866,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "slovakia-fc-spartak-trnava",
@@ -17827,18 +17934,18 @@
       "verificationSourceUrl": "https://www.nfsbih.ba/en/competitions/football-men/wwin-league-bh/",
       "associationRank": 35,
       "baseRating": 36,
-      "baseElo": 1283,
-      "initialElo": 1283,
+      "baseElo": 1280,
+      "initialElo": 1280,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/bosnia-and-herzegovina/Vele%C5%BE_Mostar.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1383,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "bulgaria-lokomotiv-sofia",
@@ -17994,7 +18101,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "slovenia-ns-mura",
@@ -18088,19 +18196,19 @@
       "verificationSourceUrl": "https://www.leagueofireland.ie/news/2026-league-ireland-club-licences-awarded/",
       "associationRank": 30,
       "baseRating": 44,
-      "baseElo": 1377,
-      "initialElo": 1377,
+      "baseElo": 1376,
+      "initialElo": 1376,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/republic-of-ireland/Shelbourne.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1377,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "romania-uta-arad",
@@ -18125,7 +18233,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "bulgaria-lokomotiv-plovdiv",
@@ -18512,20 +18621,20 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://www.leagueofireland.ie/news/2026-league-ireland-club-licences-awarded/",
       "associationRank": 30,
-      "baseRating": 47,
-      "baseElo": 1416,
-      "initialElo": 1416,
+      "baseRating": 48,
+      "baseElo": 1424,
+      "initialElo": 1424,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/republic-of-ireland/Shamrock_Rovers.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1377,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 12,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "republic-of-ireland-ucd-afc",
@@ -18987,8 +19096,8 @@
       "verificationSourceUrl": "https://lff.lv/zinas/18768/apstiprinats-virsligas-cempionata-dalibnieku-saraksts/",
       "associationRank": 34,
       "baseRating": 50,
-      "baseElo": 1453,
-      "initialElo": 1453,
+      "baseElo": 1451,
+      "initialElo": 1451,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/latvia/RFS.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1354,
@@ -19128,7 +19237,8 @@
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "bulgaria-pfc-cherno-more-varna",
@@ -19248,9 +19358,9 @@
       "sourceUrl": "https://www.uefa.com/nationalassociations/",
       "verificationSourceUrl": "https://lff.lv/zinas/18768/apstiprinats-virsligas-cempionata-dalibnieku-saraksts/",
       "associationRank": 34,
-      "baseRating": 54,
-      "baseElo": 1499,
-      "initialElo": 1499,
+      "baseRating": 53,
+      "baseElo": 1484,
+      "initialElo": 1484,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/latvia/Riga.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1354,
@@ -19286,7 +19396,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "netherlands-de-graafschap",
@@ -19512,7 +19623,8 @@
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "Manually verified club identity against source filename"
+      "logoMatch": "Manually verified club identity against source filename",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "greece-olympiakos-cfp-b",
@@ -19555,7 +19667,7 @@
       "baseRating": 52,
       "baseElo": 1479,
       "initialElo": 1479,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/slovenia/Olimpija.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-03)",
       "leagueAverageElo": 1361.6,
       "ratingConfidence": "individual",
@@ -19563,7 +19675,9 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-03"
+      "ratingDate": "2026-12-03",
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "logoMatch": "reviewed club identity and exact source filename"
     },
     {
       "id": "greece-niki-volou",
@@ -19703,17 +19817,17 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 36,
       "baseRating": 44,
-      "baseElo": 1374,
-      "initialElo": 1374,
+      "baseElo": 1376,
+      "initialElo": 1376,
       "logoUrl": null,
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-newport-county",
@@ -19843,7 +19957,8 @@
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 11,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "normalized name match"
+      "logoMatch": "normalized name match",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "latvia-ogre-united",
@@ -19958,8 +20073,8 @@
       "verificationSourceUrl": "https://lff.lv/zinas/18768/apstiprinats-virsligas-cempionata-dalibnieku-saraksts/",
       "associationRank": 34,
       "baseRating": 39,
-      "baseElo": 1319,
-      "initialElo": 1319,
+      "baseElo": 1315,
+      "initialElo": 1315,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/latvia/Auda.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1354,
@@ -20033,8 +20148,8 @@
       "verificationSourceUrl": "https://lff.lv/zinas/18768/apstiprinats-virsligas-cempionata-dalibnieku-saraksts/",
       "associationRank": 34,
       "baseRating": 33,
-      "baseElo": 1251,
-      "initialElo": 1251,
+      "baseElo": 1248,
+      "initialElo": 1248,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/latvia/Daugavpils.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1354,
@@ -20185,9 +20300,9 @@
       "sourceUrl": "https://www.uefa.com/nationalassociations/",
       "verificationSourceUrl": "https://lff.lv/zinas/18768/apstiprinats-virsligas-cempionata-dalibnieku-saraksts/",
       "associationRank": 34,
-      "baseRating": 36,
-      "baseElo": 1276,
-      "initialElo": 1276,
+      "baseRating": 35,
+      "baseElo": 1273,
+      "initialElo": 1273,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/latvia/Liep%C4%81ja.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1354,
@@ -20215,14 +20330,14 @@
       "baseElo": 1368,
       "initialElo": 1368,
       "logoUrl": null,
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "kosovo-kf-dukagjini",
@@ -20236,18 +20351,18 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 36,
-      "baseRating": 34,
-      "baseElo": 1252,
-      "initialElo": 1252,
+      "baseRating": 33,
+      "baseElo": 1245,
+      "initialElo": 1245,
       "logoUrl": null,
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "england-rochdale",
@@ -20287,19 +20402,19 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 36,
       "baseRating": 47,
-      "baseElo": 1410,
-      "initialElo": 1410,
+      "baseElo": 1412,
+      "initialElo": 1412,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/kosovo/Drita.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
       "logoMatch": "normalized name match",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "kosovo-kf-gjilani",
@@ -20338,18 +20453,18 @@
       "verificationSourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "associationRank": 36,
       "baseRating": 40,
-      "baseElo": 1325,
-      "initialElo": 1325,
+      "baseElo": 1326,
+      "initialElo": 1326,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/kosovo/KF_Malisheva.svg",
-      "ratingMethod": "ClubElo individual rating (2026-11-04)",
+      "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
-      "ratingSource": "ClubElo 2026-11-04",
+      "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 10,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "ratingDate": "2026-11-04"
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "luxembourg-fc-atert-bissen",
@@ -20374,7 +20489,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "netherlands-vitesse-arnhem",
@@ -20532,7 +20648,8 @@
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "netherlands-jong-fc-utrecht",
@@ -20574,8 +20691,8 @@
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
       "baseRating": 42,
-      "baseElo": 1350,
-      "initialElo": 1350,
+      "baseElo": 1359,
+      "initialElo": 1359,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/FK_%C4%8Cukari%C4%8Dki.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -20651,9 +20768,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 40,
-      "baseElo": 1328,
-      "initialElo": 1328,
+      "baseRating": 41,
+      "baseElo": 1340,
+      "initialElo": 1340,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/FK_Novi_Pazar.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -20677,9 +20794,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 20,
-      "baseElo": 1089,
-      "initialElo": 1089,
+      "baseRating": 19,
+      "baseElo": 1081,
+      "initialElo": 1081,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/FK_Zemun.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -20964,9 +21081,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 43,
-      "baseElo": 1360,
-      "initialElo": 1360,
+      "baseRating": 42,
+      "baseElo": 1358,
+      "initialElo": 1358,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/Radni%C4%8Dki_1923.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -20990,9 +21107,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 45,
-      "baseElo": 1387,
-      "initialElo": 1387,
+      "baseRating": 47,
+      "baseElo": 1408,
+      "initialElo": 1408,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/Zeleznicar_Pancevo.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21068,9 +21185,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 52,
-      "baseElo": 1474,
-      "initialElo": 1474,
+      "baseRating": 53,
+      "baseElo": 1481,
+      "initialElo": 1481,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/FK_Vojvodina.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21121,9 +21238,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 40,
-      "baseElo": 1331,
-      "initialElo": 1331,
+      "baseRating": 39,
+      "baseElo": 1318,
+      "initialElo": 1318,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/OFK_Beograd.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21147,9 +21264,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 38,
-      "baseElo": 1306,
-      "initialElo": 1306,
+      "baseRating": 36,
+      "baseElo": 1286,
+      "initialElo": 1286,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/FK_Mladost_Lu%C4%8Dani.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21173,9 +21290,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 51,
-      "baseElo": 1456,
-      "initialElo": 1456,
+      "baseRating": 49,
+      "baseElo": 1443,
+      "initialElo": 1443,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/FK_Partizan.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21202,7 +21319,7 @@
       "baseRating": 33,
       "baseElo": 1245,
       "initialElo": 1245,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/estonia/Flora_Tallinn.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1291,
       "ratingConfidence": "individual",
@@ -21210,7 +21327,9 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "logoMatch": "reviewed club identity and exact source filename"
     },
     {
       "id": "lithuania-vilniaus-zalgiris",
@@ -21252,8 +21371,8 @@
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
       "baseRating": 41,
-      "baseElo": 1337,
-      "initialElo": 1337,
+      "baseElo": 1343,
+      "initialElo": 1343,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/FK_IMT.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21278,8 +21397,8 @@
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
       "baseRating": 34,
-      "baseElo": 1260,
-      "initialElo": 1260,
+      "baseElo": 1254,
+      "initialElo": 1254,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/Radnicki_Ni%C5%A1.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21328,9 +21447,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 68,
-      "baseElo": 1663,
-      "initialElo": 1663,
+      "baseRating": 69,
+      "baseElo": 1672,
+      "initialElo": 1672,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/Crvena_Zvezda.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21355,9 +21474,9 @@
       "sourceUrl": "https://rankings.citizenofnowhere.org/football/world-leagues",
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
-      "baseRating": 30,
-      "baseElo": 1209,
-      "initialElo": 1209,
+      "baseRating": 31,
+      "baseElo": 1227,
+      "initialElo": 1227,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/Macva_Sabac.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21408,8 +21527,8 @@
       "verificationSourceUrl": "https://fss.rs/takmicenje/mozzart-bet-super-liga-srbije-26-27/?script=lat",
       "associationRank": 29,
       "baseRating": 39,
-      "baseElo": 1321,
-      "initialElo": 1321,
+      "baseElo": 1315,
+      "initialElo": 1315,
       "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/serbia/Radnik_Surdulica.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1308.6,
@@ -21471,7 +21590,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "lithuania-vilniaus-raj-transinvest",
@@ -22309,7 +22429,8 @@
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "luxembourg-fc-wiltz-71",
@@ -22458,7 +22579,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 14,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "northern-ireland-limavady-united",
@@ -22780,7 +22902,8 @@
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "netherlands-helmond-sport",
@@ -22953,7 +23076,8 @@
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "malta-hibernians-fc",
@@ -23026,7 +23150,8 @@
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "gibraltar-glacis-united-fc",
@@ -23074,7 +23199,8 @@
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "gibraltar-europa-fc",
@@ -23250,7 +23376,8 @@
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 16,
       "logoSource": "JoseArroyave/football-logos (MIT)",
-      "logoMatch": "reviewed country-club alias"
+      "logoMatch": "reviewed country-club alias",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "gibraltar-europa-point-fc",
@@ -23346,7 +23473,8 @@
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "moldova-csf-balti",
@@ -24232,7 +24360,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belarus-bate-borisov",
@@ -24334,7 +24463,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "belarus-torpedo-belaz-zhodino",
@@ -24791,7 +24921,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "georgia-fc-torpedo-kutaisi",
@@ -25399,7 +25530,8 @@
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "wales-haverfordwest-county",
@@ -25424,7 +25556,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 16,
       "powerTeamsInDivision": 16,
-      "logoSource": "JoseArroyave/football-logos (MIT)"
+      "logoSource": "JoseArroyave/football-logos (MIT)",
+      "ratingDate": "2026-12-04"
     },
     {
       "id": "san-marino-sp-tre-fiori",
