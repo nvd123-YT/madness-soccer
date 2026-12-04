@@ -1067,6 +1067,7 @@ describe("Liechtenstein senior-club field and UEFA representation", () => {
     expect(CLUB_BY_ID["liechtenstein-fc-schaan"].competition).toBe("Swiss 2. Liga");
     expect(CLUB_BY_ID["liechtenstein-fc-triesenberg"].competition).toBe("Swiss 3. Liga");
     expect(CLUB_BY_ID["liechtenstein-fc-triesen"].competition).toBe("Swiss 4. Liga");
+    expect(liechtenstein.filter(club => club.ratingConfidence === "competition-tier-estimate")).toHaveLength(6);
     expect(liechtenstein.every(club => club.logoUrl && club.verificationSourceUrl)).toBe(true);
   });
 
