@@ -7,6 +7,10 @@ import {
   createRoundDraw,
   createWorld,
   getUpsetLeaderboard,
+  getHistoryHighlights,
+  getAssociationCoefficientRankings,
+  getAllTimeClubRecords,
+  startMatch,
   getTournamentRoundHistory,
   predictMatchOutcome,
   startTournament,
@@ -879,6 +883,133 @@ describe("Greek and Andorran verified crests", () => {
       logoSource:"FootyLogos.com (credit source; club owns trademark)",
       logoSourceUrl:"https://www.footylogos.com/logos/cf-esperanca-dandorra"
     });
-    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(963);
+    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(974);
+  });
+});
+
+
+describe("expanded verified crest coverage", () => {
+  it("maps eleven additional exact club badges to their identifying source pages", () => {
+    const expected = {
+      "kazakhstan-fc-altai": ["https://api.qjl.kz/storage/club-images/Altw.webp", "https://qjl.kz/ru/clubs/altay"],
+      "bosnia-herzegovina-bsk-banja-luka": ["https://r2.thesportsdb.com/images/media/team/badge/vizs2e1689326848.png", "https://www.thesportsdb.com/team/147518-BSK-Banja-Luka"],
+      "andorra-ac-d-escaldes": ["https://pbs.twimg.com/profile_images/1422262181261975556/Y39m0dAl_400x400.jpg", "https://x.com/ACEscaldes"],
+      "greece-apollon-pontus-fc": ["https://tmssl.akamaized.net/images/wappen/head/3392.png?lm=1720444658", "https://www.transfermarkt.com/apollon-pontou/datenfakten/verein/3392"],
+      "greece-zakynthos-fc": ["https://images.seeklogo.com/logo-png/27/1/aps-zakynthos-fc-logo-png_seeklogo-271455.png", "https://seeklogo.com/vector-logo/271455/aps-zakynthos-fc"],
+      "greece-pas-pyrgos": ["https://www.pyrgosafc.com/api/media/file/PYRGOS%20AFC%202026%20OFFICIAL%20LOGO-04%20%281%29.png", "https://www.pyrgosafc.com/en"],
+      "andorra-sporting-club-d-escaldes": ["https://scescaldes.com/wp-content/uploads/2025/05/sporting-club-escaldes-escudo-2025.png", "https://scescaldes.com/fr/notre-bouclier/"],
+      "malta-birzebbuga-st-peter-s": ["https://www.dsg-images.com/sport_entity/200x200/7054.png", "https://globalsportsarchive.com/en/soccer/team/birzebbuga-st-peters-fc/15674/"],
+      "malta-zabbar-st-patrick-fc": ["https://ips.gov.mt/NR/image/3539347", "https://ips.gov.mt/NR/TM63039"],
+      "montenegro-ofk-mladost-donja-gorica": ["https://r2.thesportsdb.com/images/media/team/badge/kg05i01732939898.png", "https://www.thesportsdb.com/team/147480-Mladost-Donja-Gorica"],
+      "montenegro-fk-otrant-olympic": ["https://www.logotypes101.com/logos/535/E7D476399AE2383462F8DC20D5777C3A/fk_otrant-olympic_ulcinj-ulqin.png", "https://www.logotypes101.com/logo/fk-otrant-olympic-ulcinj-ulqin"]
+    };
+    for (const [id,[logoUrl,sourceUrl]] of Object.entries(expected)) {
+      expect(CLUB_BY_ID[id].logoUrl).toBe(logoUrl);
+      expect(CLUB_BY_ID[id].logoSourceUrl).toBe(sourceUrl);
+      expect(CLUB_BY_ID[id].logoSource).toBeTruthy();
+    }
+    expect(CLUBS.filter(club => club.logoUrl).length).toBe(974);
+  });
+});
+
+describe("UEFA-style association coefficients", () => {
+  it("uses UEFA baseline values, qualifying-round weighting and knockout progression bonuses", () => {
+    const englandId = CLUBS.find(club => club.association === "England").id;
+    const scotlandId = CLUBS.find(club => club.association === "Scotland").id;
+    const record = {
+      id: "coefficient-final", worldId: "coefficient-test-world", worldNo: 1, tournamentNo: 1,
+      homeId: englandId, awayId: scotlandId, homeScore: 2, awayScore: 1,
+      roundName: "Final", playedAt: "2026-12-04T12:00:00.000Z"
+    };
+    const table = getAssociationCoefficientRankings([record]);
+    const england = table.find(row => row.association === "England");
+    const scotland = table.find(row => row.association === "Scotland");
+    expect(england.baseCoefficient).toBe(109.019);
+    expect(england.currentSeasonCoefficient).toBe(0.038);
+    expect(scotland.currentSeasonCoefficient).toBe(0.125);
+    expect(table[0].association).toBe("England");
+    expect(table[0].starRating).toBe(5);
+  });
+
+  it("awards a draw to both clubs and half match points in the preliminary round", () => {
+    const englandId = CLUBS.find(club => club.association === "England").id;
+    const scotlandId = CLUBS.find(club => club.association === "Scotland").id;
+    const record = {
+      id: "coefficient-prelim", worldId: "coefficient-test-world", worldNo: 1, tournamentNo: 2,
+      homeId: englandId, awayId: scotlandId, homeScore: 1, awayScore: 1,
+      penaltyScore: {home:5,away:4}, roundName: "Preliminary Round", playedAt: "2026-12-04T12:00:00.000Z"
+    };
+    const table = getAssociationCoefficientRankings([record]);
+    expect(table.find(row => row.association === "England").currentSeasonCoefficient).toBe(0.005);
+    expect(table.find(row => row.association === "Scotland").currentSeasonCoefficient).toBe(0.041);
+  });
+});
+
+describe("extended history records", () => {
+  it("identifies home and away wins and match-stat records separately", () => {
+    const records = [
+      {homeId:"h",awayId:"a",homeScore:7,awayScore:1,winnerId:"h",upsetProbability:4,homeStats:{shots:14,xg:2.4,corners:8,yellowCards:2,redCards:0},awayStats:{shots:3,xg:0.2,corners:1,yellowCards:1,redCards:1}},
+      {homeId:"b",awayId:"c",homeScore:0,awayScore:6,winnerId:"c",upsetProbability:88,homeStats:{shots:2,xg:0.1,corners:0,yellowCards:3,redCards:0},awayStats:{shots:16,xg:3.8,corners:9,yellowCards:0,redCards:0}}
+    ];
+    const highlights = getHistoryHighlights({matchHistory:records});
+    expect(highlights.biggestWin.homeId).toBe("h");
+    expect(highlights.biggestHomeWin.homeId).toBe("h");
+    expect(highlights.biggestAwayWin.awayId).toBe("c");
+    expect(highlights.mostTeamGoals.awayId).toBe("c");
+    expect(highlights.mostShots.awayId).toBe("c");
+    expect(highlights.highestXg.awayId).toBe("c");
+    expect(highlights.mostCorners.awayId).toBe("c");
+    expect(highlights.mostCards.homeId).toBe("h");
+    expect(highlights.biggestUpset.homeId).toBe("b");
+  });
+
+  it("builds all-time club leaderboards across match and title records", () => {
+    const clubs = [
+      {id:"one",name:"One",association:"A"},
+      {id:"two",name:"Two",association:"B"},
+      {id:"three",name:"Three",association:"C"}
+    ];
+    const records = [
+      {homeId:"one",awayId:"two",homeScore:2,awayScore:0,winnerId:"one"},
+      {homeId:"three",awayId:"one",homeScore:1,awayScore:3,winnerId:"one"},
+      {homeId:"two",awayId:"three",homeScore:1,awayScore:2,winnerId:"three"}
+    ];
+    const leaders = getAllTimeClubRecords(records,[{championId:"one"},{championId:"three"}],clubs);
+    expect(leaders.mostTitles[0]).toMatchObject({clubId:"one",titles:1});
+    expect(leaders.mostWins[0]).toMatchObject({clubId:"one",wins:2});
+    expect(leaders.mostGoals[0]).toMatchObject({clubId:"one",goalsFor:5});
+  });
+});
+
+describe("match completion report and Elo setting", () => {
+  it("keeps the just-finished live match available for a full-time report until dismissed or replaced", () => {
+    const started = startTournament(createWorld(71));
+    const fixture = started.currentTournament.roundMatches[0];
+    const result = simulateFixture(started,fixture.id);
+    expect(result.record).toBeTruthy();
+    expect(result.world.liveMatch).toBeNull();
+    expect(result.world.completedLiveMatch).toMatchObject({
+      isComplete:true, recordId:result.record.id,
+      homeScore:result.record.homeScore, awayScore:result.record.awayScore
+    });
+    const nextFixture = result.world.currentTournament.roundMatches.find(item => item.status === "scheduled");
+    if (nextFixture) {
+      const next = startMatch(result.world,nextFixture.id);
+      expect(next.completedLiveMatch).toBeNull();
+    }
+  });
+
+  it("can freeze dynamic Elo without disabling match results and statistics", () => {
+    const world = createWorld(72);
+    world.settings.dynamicElo = false;
+    const started = startTournament(world);
+    const fixture = started.currentTournament.roundMatches[0];
+    const homeBefore = started.teams[fixture.homeId].elo;
+    const awayBefore = started.teams[fixture.awayId].elo;
+    const result = simulateFixture(started,fixture.id);
+    expect(result.record).toMatchObject({dynamicEloEnabled:false,eloDeltaHome:0,eloDeltaAway:0});
+    expect(result.world.teams[fixture.homeId].elo).toBe(homeBefore);
+    expect(result.world.teams[fixture.awayId].elo).toBe(awayBefore);
+    expect(result.world.teams[fixture.homeId].stats.matches).toBe(1);
   });
 });
