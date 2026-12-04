@@ -16,12 +16,29 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 
 - Each club has a fixed `baseElo` and a separate 0–100 `baseRating` display. A new world resets to these baselines; match results change current Elo only.
 - The single global ranking is numbered from **#1 to #976**. Current rank, starting rank, best rank and Elo are shown on club profiles. A complete ranking snapshot is stored for every club after each completed tournament round.
-- Starting seeds use dated **ClubElo country tables**, with the snapshot date stored per club. As of this data refresh, **779 of 976 clubs have individually published ClubElo ratings**, 184 retain clearly labelled division-average estimates, and 13 retain domestic-table-position estimates. The remaining estimates are not presented as individually verified ClubElo values.
+- Starting seeds use dated **ClubElo country tables**, with the snapshot date stored per club. As of this data refresh, **780 of 976 clubs have individually published ClubElo ratings**, 183 retain clearly labelled division-average estimates, and 13 retain domestic-table-position estimates. The remaining estimates are not presented as individually verified ClubElo values.
 - Division averages deliberately allow strong second-tier teams to compete with top-flight clubs. For example, the English Championship average is **1613**, compared with **1614** for Belgium's top flight and **1606** for Türkiye's top flight. The Belgian Challenger Pro League average is 1393 and Türkiye's TFF 1. Lig average is 1523.
 - Official current table positions are imported for Belgium's Challenger Pro League and Türkiye's TFF 1. Lig. Other divisions use ClubElo strength as the performance estimate; their profiles show an Elo-based power rank inside the division rather than inventing a table position.
 - Match Elo uses the standard 400-point expectation curve and a 40-point K-factor. Winning as a large underdog earns much more than beating a similarly weak opponent; losing as a heavy favourite costs much more than losing to a near-equal club.
 - San Marino clubs use individual ClubElo ratings where listed; the other Sammarinese clubs retain estimates ordered from the completed 2025/26 domestic table, with those table-derived estimates capped at 1,010 Elo. Individually listed clubs can sit above that estimate ceiling.
 - Example baseline values: Real Madrid 1998, Bayern Munich 2027, Brøndby IF 1575, Lincoln Red Imps 1349, Tre Fiori 964 and SS Virtus 1131. These are club-strength ratings, not official FIFA ratings.
+
+
+## Association coefficients
+
+The League rankings tab starts from the official UEFA men's association club-coefficient five-year table for 2026/27, snapshot **26 November 2026**, then displays a separately labelled Madness overlay from the five most recent completed simulator cups. The fixed baseline is not recalculated from game results.
+
+The simulator follows the UEFA coefficient mechanics where they can be applied to its single knockout competition:
+
+- 2 points per win and 1 per draw; preliminary and qualifying-round wins are worth 1 point and draws 0.5 points.
+- A tied score after extra time remains a draw for coefficient points. Penalty shoot-outs do not award a win for this calculation.
+- The Champions League progression bonus scale is used: 1.5 points for reaching each of the Round of 16, quarter-finals, semi-finals and final.
+- Each tournament contributes one simulator season coefficient. Association points are divided by the number of that association's clubs included in this 976-club simulator field, because all of those clubs enter each Madness cup.
+- Season coefficients are truncated (not rounded) to three decimal places. The five most recent cup coefficients are summed for the Madness overlay.
+
+The combined in-app ranking is **official UEFA baseline + Madness overlay**. It is an illustrative game table, not an official UEFA coefficient, and it does not affect UEFA competition access. Star tiers are 5 stars for ranks 1–5, 4 for 6–10, 3 for 11–20, 2 for 21–35 and 1 for all remaining associations.
+
+The official calculation method is in [UEFA's association-coefficient regulations summary](https://www.uefa.com/nationalassociations/uefarankings/country/); the baseline values are from the UEFA table's 26 November 2026 snapshot.
 
 ## Features
 
@@ -33,8 +50,12 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 - View full statistics, Elo changes and the event log for any completed match.
 - Reset the current tournament without wiping earlier completed cups or the rest of the world.
 - One global current Elo ranking, numbered #1 through #976, with current Elo, base Elo and movement since the start of the world.
+- League coefficients: a fixed UEFA 2026/27 five-year association-coefficient baseline plus a separate rolling five-cup Madness coefficient, using UEFA-style match points, qualifying-round weighting, progression bonuses and three-decimal truncation. League star tiers are based on coefficient rank.
+- A dedicated biggest-wins table, ranked by margin with search and full match statistics.
+- A full-time match report that remains in the match centre after the final whistle until dismissed or another fixture starts.
+- A Settings tab can disable dynamic Elo while leaving scorelines, match statistics, knockout progression and tournament results intact. The setting is saved with each world and in backup files.
 - Club profiles with current rank, starting rank, best-ever rank, base rating, match record, titles, finals, tournament placings, Elo history and recent results.
-- Permanent tournament winners, match archive, biggest win, biggest upset and highest-scoring match records.
+- Permanent tournament winners, all-world match archive, biggest wins, home and away records, biggest upsets, highest-scoring matches, shots, xG, cards, corners and penalty-shoot-out records.
 - IndexedDB local persistence with a localStorage fallback.
 - JSON backup export and import.
 - New-world creation archives the previous world and restores every club to base Elo.
@@ -61,9 +82,9 @@ The simulator saves automatically in the browser where it is used. Use **Export 
 
 ## Club crests and source quality
 
-The club schema now includes verified crest links for **919 of 976 clubs**. Most are matched against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), an SVG collection released under the MIT License. All ten Faroese clubs in this simulator now have individually matched badges from [football-logos.cc Faroe Islands](https://football-logos.cc/faroe-islands/); that source requests attribution, so the affected club records retain its credit URL. Additional country-specific aliases are used where club names differ from asset filenames. Where there is no unambiguous match, the interface displays a club monogram instead of guessing.
+The club schema now includes verified crest links for **974 of 976 clubs**. Most are matched against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), an SVG collection released under the MIT License. All ten Faroese clubs in this simulator now have individually matched badges from [football-logos.cc Faroe Islands](https://football-logos.cc/faroe-islands/); that source requests attribution, so the affected club records retain its credit URL. Additional country-specific aliases are used where club names differ from asset filenames. Where there is no unambiguous match, the interface displays a club monogram instead of guessing.
 
-- The nine Maltese crests from [football-logos.cc](https://football-logos.cc/malta/) are individually matched to their club pages. That site requires visible attribution and a source link, which are included in the app footer and each affected club profile. The crests remain trademarks of their respective clubs. Rating data separately records individual ClubElo values, division-average estimates, and domestic-table-position estimates.
+- The nine Maltese crests from [football-logos.cc](https://football-logos.cc/malta/) are individually matched to their club pages. That site requires visible attribution and a source link, which are included in the app footer and each affected club profile. Eleven further badges were individually matched to source pages for FC Altai (QJ League), BSK Banja Luka and Mladost Donja Gorica (TheSportsDB), Atlètic Club d'Escaldes and Sporting Club d'Escaldes (official club pages), Apollon Pontou (Transfermarkt's official club-name record), APS Zakynthos (Seeklogo), Pyrgos AFC (official site), Birżebbuġa St. Peter's (Global Sports Archive), Żabbar St. Patrick (Malta IP Register), and FK Otrant-Olympic (Logotypes101). Two clubs still have no unambiguous crest match: FK Standard Sumgayit and CE Casa de Portugal. The crests remain trademarks of their respective clubs. Rating data separately records individual ClubElo values, division-average estimates, and domestic-table-position estimates.
 
 The San Marino 2025/26 final league table and championship are reflected in the starting ratings. The FSGC confirms Tre Fiori as champions on 26 April 2026, and the entire division is capped at 1,010 Elo.
 
