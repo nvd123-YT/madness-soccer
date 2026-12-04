@@ -1016,8 +1016,8 @@ describe("reserve-team and CC0 crest handling", () => {
 describe("Greek and Andorran verified crests", () => {
   it("maps Panthrakikos and CF Esperança d'Andorra with matching source records", () => {
     expect(CLUB_BY_ID["greece-panthrakikos-fc"]).toMatchObject({
-      logoUrl:"https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/greece/Panthrakikos.svg",
-      logoSource:"JoseArroyave/football-logos (MIT)"
+      logoUrl:"https://images.seeklogo.com/logo-png/56/1/panthrakikos-komotini-logo-png_seeklogo-565560.png",
+      logoSource:"Seeklogo (Panthrakikos Komotini crest listing; club owns trademark)"
     });
     expect(CLUB_BY_ID["andorra-cf-esperanca-d-andorra"]).toMatchObject({
       logoUrl:"https://www.footylogos.com/downloads/logo/cf-esperanca-dandorra-logo-footylogos.png",
