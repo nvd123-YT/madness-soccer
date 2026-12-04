@@ -3,7 +3,7 @@ import pack from "./data/clubs.json";
 export const CLUBS = pack.clubs;
 export const CLUB_BY_ID = Object.fromEntries(CLUBS.map((club) => [club.id, club]));
 export const TOTAL_CLUBS = CLUBS.length;
-export const SAVE_SCHEMA = 3;
+export const SAVE_SCHEMA = 4;
 
 const clone = (value) => structuredClone(value);
 const emptyMatchStats = () => ({
@@ -99,6 +99,8 @@ export function createWorld(number = 1) {
     completedTournaments: [],
     matchHistory: [],
     liveMatch: null,
+    completedLiveMatch: null,
+    settings: { dynamicElo: true },
     teamTournamentHistory: {},
     tournamentAttempt: 0
   };
@@ -287,6 +289,7 @@ function startMatchMutable(world, fixtureId) {
   const fixture = world.currentTournament.roundMatches.find((item) => item.id === fixtureId)
     ?? nextScheduledFixture(world);
   if (!fixture || fixture.status !== "scheduled") return world;
+  world.completedLiveMatch = null;
   fixture.status = "live";
   const tournament = world.currentTournament;
   const seed = hashSeed(fixture.id + ":" + world.seed + ":" + world.matchHistory.length);
@@ -487,6 +490,173 @@ export function getTournamentRoundHistory(world, tournamentNo = world.currentTou
   }));
 }
 
+
+const UEFA_ASSOCIATION_BASE_COEFFICIENTS = {
+  "England":109.019,"Italy":93.446,"Spain":87.743,"Germany":86.259,"France":73.439,
+  "Portugal":70.150,"Belgium":65.250,"Netherlands":57.395,"Türkiye":54.675,"Greece":47.612,
+  "Czechia":47.125,"Poland":46.125,"Denmark":42.306,"Norway":41.612,"Cyprus":35.443,
+  "Switzerland":32.200,"Austria":30.050,"Hungary":29.562,"Croatia":27.906,"Scotland":27.250,
+  "Sweden":27.000,"Romania":26.125,"Ukraine":24.837,"Azerbaijan":24.187,"Israel":24.125,
+  "Slovenia":23.843,"Slovakia":22.375,"Bulgaria":22.062,"Serbia":19.250,"Russia":17.332,
+  "Iceland":17.020,"Republic of Ireland":16.343,"Armenia":15.812,"Latvia":14.625,
+  "Bosnia and Herzegovina":14.468,"Kosovo":14.031,"Finland":13.875,"Kazakhstan":13.375,
+  "Moldova":10.250,"Albania":10.000,"Faroe Islands":9.875,"North Macedonia":8.967,
+  "Belarus":8.708,"Lithuania":8.625,"Andorra":8.498,"Gibraltar":7.874,"Malta":7.625,
+  "Georgia":7.250,"Estonia":7.041,"Northern Ireland":6.625,"Luxembourg":6.250,
+  "Montenegro":5.833,"Wales":4.499,"San Marino":2.998
+};
+const UEFA_CLUB_STAGE_BONUS = new Map([
+  ["round of 16",1.5],["quarter-finals",1.5],["semi-finals",1.5],["final",1.5]
+]);
+const truncateCoefficient = (value) => Math.floor((value + 1e-9) * 1000) / 1000;
+
+/**
+ * UEFA-style association coefficient table for the Madness competition.
+ * Every club in this simulator field enters each tournament, so the season
+ * denominator is the number of clubs from that association in CLUBS.
+ * This is deliberately shown as a simulator overlay, not an official UEFA result.
+ */
+export function getAssociationCoefficientRankings(records = [], clubs = CLUBS) {
+  const associationSizes = new Map();
+  for (const club of clubs) {
+    associationSizes.set(club.association, (associationSizes.get(club.association) ?? 0) + 1);
+  }
+  const seasons = new Map();
+  for (const record of records) {
+    if (!record?.homeId || !record?.awayId) continue;
+    const worldKey = record.worldId ?? record.worldNo ?? "world";
+    const cupKey = record.tournamentNo ?? record.id ?? "cup";
+    const key = String(worldKey) + ":" + String(cupKey);
+    if (!seasons.has(key)) {
+      seasons.set(key, {
+        key,
+        worldNo: Number(record.worldNo) || 0,
+        tournamentNo: Number(record.tournamentNo) || 0,
+        latestDate: record.playedAt ?? "",
+        records: []
+      });
+    }
+    const season = seasons.get(key);
+    if (String(record.playedAt ?? "") > String(season.latestDate ?? "")) season.latestDate = record.playedAt;
+    season.records.push(record);
+  }
+  const orderedSeasons = [...seasons.values()].sort((a,b) =>
+    (a.worldNo - b.worldNo) ||
+    (a.tournamentNo - b.tournamentNo) ||
+    String(a.latestDate).localeCompare(String(b.latestDate))
+  );
+  const selectedSeasons = orderedSeasons.slice(-5);
+  const byAssociation = new Map([...associationSizes.keys()].map(association => [association, []]));
+
+  const seasonRows = selectedSeasons.map((season) => {
+    const points = new Map([...associationSizes.keys()].map(association => [association, 0]));
+    for (const record of season.records) {
+      const home = clubs.find(club => club.id === record.homeId);
+      const away = clubs.find(club => club.id === record.awayId);
+      if (!home || !away) continue;
+      const qualifying = /preliminary|qualifying|play[ -]?off/i.test(record.roundName ?? "");
+      const winPoints = qualifying ? 1 : 2;
+      const drawPoints = qualifying ? 0.5 : 1;
+      let homePoints = drawPoints;
+      let awayPoints = drawPoints;
+      if (record.homeScore > record.awayScore) {
+        homePoints = winPoints; awayPoints = 0;
+      } else if (record.awayScore > record.homeScore) {
+        homePoints = 0; awayPoints = winPoints;
+      }
+      points.set(home.association, (points.get(home.association) ?? 0) + homePoints);
+      points.set(away.association, (points.get(away.association) ?? 0) + awayPoints);
+      const bonus = UEFA_CLUB_STAGE_BONUS.get(String(record.roundName ?? "").toLowerCase()) ?? 0;
+      if (bonus) {
+        points.set(home.association, (points.get(home.association) ?? 0) + bonus);
+        points.set(away.association, (points.get(away.association) ?? 0) + bonus);
+      }
+    }
+    const coefficients = {};
+    for (const [association, count] of associationSizes.entries()) {
+      coefficients[association] = count ? truncateCoefficient((points.get(association) ?? 0) / count) : 0;
+      byAssociation.get(association).push(coefficients[association]);
+    }
+    return {
+      key: season.key,
+      worldNo: season.worldNo,
+      tournamentNo: season.tournamentNo,
+      latestDate: season.latestDate,
+      coefficients
+    };
+  });
+
+  const rows = [...associationSizes.entries()].map(([association, clubCount]) => {
+    const baseCoefficient = UEFA_ASSOCIATION_BASE_COEFFICIENTS[association] ?? 0;
+    const seasonCoefficients = byAssociation.get(association) ?? [];
+    const madnessCoefficient = truncateCoefficient(seasonCoefficients.reduce((sum,value) => sum + value, 0));
+    return {
+      association,
+      clubCount,
+      baseCoefficient,
+      madnessCoefficient,
+      currentSeasonCoefficient: seasonCoefficients.at(-1) ?? 0,
+      seasonCount: selectedSeasons.length,
+      latestSeasonLabel: selectedSeasons.length
+        ? "World " + selectedSeasons.at(-1).worldNo + " · Cup " + selectedSeasons.at(-1).tournamentNo
+        : "No completed simulator cup",
+      projectedCoefficient: truncateCoefficient(baseCoefficient + madnessCoefficient)
+    };
+  }).sort((a,b) =>
+    (b.projectedCoefficient - a.projectedCoefficient) ||
+    (b.baseCoefficient - a.baseCoefficient) ||
+    a.association.localeCompare(b.association)
+  );
+  return rows.map((row,index) => {
+    const rank = index + 1;
+    const starRating = rank <= 5 ? 5 : rank <= 10 ? 4 : rank <= 20 ? 3 : rank <= 35 ? 2 : 1;
+    return { ...row, rank, starRating, stars: "★".repeat(starRating) };
+  });
+}
+
+export function getAllTimeClubRecords(records = [], completedTournaments = [], clubs = CLUBS) {
+  const stats = Object.fromEntries(clubs.map(club => [club.id, {
+    clubId: club.id, matches: 0, wins: 0, losses: 0, goalsFor: 0, goalsAgainst: 0,
+    cleanSheets: 0, titles: 0
+  }]));
+  for (const record of records) {
+    const home = stats[record.homeId];
+    const away = stats[record.awayId];
+    if (!home || !away) continue;
+    home.matches += 1; away.matches += 1;
+    home.goalsFor += Number(record.homeScore) || 0;
+    home.goalsAgainst += Number(record.awayScore) || 0;
+    away.goalsFor += Number(record.awayScore) || 0;
+    away.goalsAgainst += Number(record.homeScore) || 0;
+    if ((Number(record.awayScore) || 0) === 0) home.cleanSheets += 1;
+    if ((Number(record.homeScore) || 0) === 0) away.cleanSheets += 1;
+    if (record.winnerId === record.homeId) { home.wins += 1; away.losses += 1; }
+    else if (record.winnerId === record.awayId) { away.wins += 1; home.losses += 1; }
+  }
+  for (const tournament of completedTournaments) {
+    if (stats[tournament.championId]) stats[tournament.championId].titles += 1;
+  }
+  const values = Object.values(stats).map(item => ({
+    ...item,
+    goalDifference: item.goalsFor - item.goalsAgainst,
+    winRate: item.matches ? item.wins / item.matches * 100 : 0
+  }));
+  const top = (key, minimumMatches = 0) => values
+    .filter(item => item.matches >= minimumMatches)
+    .sort((a,b) => (b[key] - a[key]) || (b.wins - a.wins) || a.clubId.localeCompare(b.clubId))
+    .slice(0,10);
+  return {
+    stats: values,
+    mostTitles: top("titles"),
+    mostWins: top("wins"),
+    mostGoals: top("goalsFor"),
+    mostMatches: top("matches"),
+    mostCleanSheets: top("cleanSheets"),
+    bestWinRate: values.filter(item => item.matches >= 10)
+      .sort((a,b) => (b.winRate - a.winRate) || (b.wins - a.wins)).slice(0,10)
+  };
+}
+
 export function getUpsetLeaderboard(records = []) {
   return records
     .map((record) => {
@@ -513,9 +683,9 @@ function finishMatch(world, match) {
   const homeWon = match.homeScore > match.awayScore
     || (match.homeScore === match.awayScore && match.penaltyScore.home > match.penaltyScore.away);
   const ratingChange = calculateEloChange(homeBefore + HOME_ADVANTAGE_ELO, awayBefore, homeWon ? 1 : 0, 40);
-  const expectedHome = ratingChange.expectedHome;
-  const deltaHome = ratingChange.deltaHome;
-  const deltaAway = ratingChange.deltaAway;
+  const dynamicEloEnabled = world.settings?.dynamicElo !== false;
+  const deltaHome = dynamicEloEnabled ? ratingChange.deltaHome : 0;
+  const deltaAway = dynamicEloEnabled ? ratingChange.deltaAway : 0;
   homeTeam.elo = Math.max(700, homeBefore + deltaHome);
   awayTeam.elo = Math.max(700, awayBefore + deltaAway);
   homeTeam.peakElo = Math.max(homeTeam.peakElo, homeTeam.elo);
@@ -554,6 +724,7 @@ function finishMatch(world, match) {
     eloAfter: { home: homeTeam.elo, away: awayTeam.elo },
     eloDeltaHome: deltaHome,
     eloDeltaAway: deltaAway,
+    dynamicEloEnabled,
     upsetProbability: Math.round((1 - winnerExpected) * 1000) / 10,
     winnerWinProbability: Math.round(winnerExpected * 1000) / 10,
     preMatchExpectedGoals: {home:forecast.homeExpectedGoals,away:forecast.awayExpectedGoals},
@@ -572,6 +743,14 @@ function finishMatch(world, match) {
     fixture.winnerBy = record.winnerBy;
     fixture.recordId = record.id;
   }
+  world.completedLiveMatch = {
+    ...clone(match),
+    phase: "full-time",
+    isComplete: true,
+    recordId: record.id,
+    winnerId,
+    winnerBy: record.winnerBy
+  };
   world.liveMatch = null;
   return record;
 }
@@ -866,15 +1045,33 @@ export function simulateRound(inputWorld) {
 
 export function getHistoryHighlights(world) {
   const records = world.matchHistory ?? [];
-  const biggestWin = [...records].sort((a, b) =>
-    (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
-    ((b.homeScore + b.awayScore) - (a.homeScore + a.awayScore))
+  const margin = record => Math.abs((Number(record.homeScore) || 0) - (Number(record.awayScore) || 0));
+  const totalGoals = record => (Number(record.homeScore) || 0) + (Number(record.awayScore) || 0);
+  const totalStat = (record, key) => (Number(record.homeStats?.[key]) || 0) + (Number(record.awayStats?.[key]) || 0);
+  const biggestWin = [...records].sort((a,b) => (margin(b)-margin(a)) || (totalGoals(b)-totalGoals(a)))[0] ?? null;
+  const biggestHomeWin = records.filter(record => record.homeScore > record.awayScore)
+    .sort((a,b) => (margin(b)-margin(a)) || (totalGoals(b)-totalGoals(a)))[0] ?? null;
+  const biggestAwayWin = records.filter(record => record.awayScore > record.homeScore)
+    .sort((a,b) => (margin(b)-margin(a)) || (totalGoals(b)-totalGoals(a)))[0] ?? null;
+  const biggestUpset = [...records].sort((a,b) =>
+    (Number(b.upsetProbability ?? (100 - (b.winnerWinProbability ?? 100))) -
+      Number(a.upsetProbability ?? (100 - (a.winnerWinProbability ?? 100))))
   )[0] ?? null;
-  const biggestUpset = [...records].sort((a, b) => b.upsetProbability - a.upsetProbability)[0] ?? null;
-  const mostGoals = [...records].sort((a, b) =>
-    ((b.homeScore + b.awayScore) - (a.homeScore + a.awayScore))
+  const mostGoals = [...records].sort((a,b) => totalGoals(b)-totalGoals(a))[0] ?? null;
+  const mostTeamGoals = [...records].sort((a,b) =>
+    (Math.max(b.homeScore,b.awayScore)-Math.max(a.homeScore,a.awayScore)) || (totalGoals(b)-totalGoals(a))
   )[0] ?? null;
-  return { biggestWin, biggestUpset, mostGoals };
+  const mostShots = [...records].sort((a,b) => totalStat(b,"shots")-totalStat(a,"shots"))[0] ?? null;
+  const highestXg = [...records].sort((a,b) => totalStat(b,"xg")-totalStat(a,"xg"))[0] ?? null;
+  const mostCards = [...records].sort((a,b) =>
+    (totalStat(b,"yellowCards")+totalStat(b,"redCards"))-(totalStat(a,"yellowCards")+totalStat(a,"redCards"))
+  )[0] ?? null;
+  const mostCorners = [...records].sort((a,b) => totalStat(b,"corners")-totalStat(a,"corners"))[0] ?? null;
+  const mostPenalties = [...records].sort((a,b) =>
+    (Number(b.penaltyScore?.home ?? 0)+Number(b.penaltyScore?.away ?? 0)) -
+    (Number(a.penaltyScore?.home ?? 0)+Number(a.penaltyScore?.away ?? 0))
+  )[0] ?? null;
+  return {biggestWin,biggestHomeWin,biggestAwayWin,biggestUpset,mostGoals,mostTeamGoals,mostShots,highestXg,mostCards,mostCorners,mostPenalties};
 }
 
 function reconstructTournamentBaseline(world, tournament) {
@@ -941,6 +1138,7 @@ export function resetTournament(inputWorld) {
     );
   }
   world.liveMatch=null;
+  world.completedLiveMatch=null;
   world.currentTournament=null;
   world.tournamentAttempt=Math.max(world.tournamentAttempt??0,tournament.attempt??0)+1;
   return world;
@@ -954,9 +1152,12 @@ export function serializeSave(world, archives = []) {
   return { schemaVersion: SAVE_SCHEMA, active: world, archives };
 }
 export function hydrateSave(value) {
-  if (!value || ![1, 2, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
+  if (!value || ![1, 2, 3, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
   const active = value.active;
   if (!Number.isFinite(active.tournamentAttempt)) active.tournamentAttempt = 0;
+  if (!active.settings || typeof active.settings !== "object") active.settings = {};
+  if (typeof active.settings.dynamicElo !== "boolean") active.settings.dynamicElo = true;
+  if (!("completedLiveMatch" in active)) active.completedLiveMatch = null;
   if (!active.completedTournaments) active.completedTournaments = [];
   if (!active.matchHistory) active.matchHistory = [];
   if (!active.teamTournamentHistory) active.teamTournamentHistory = {};
