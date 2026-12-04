@@ -6,6 +6,7 @@ import {
   calculateEloChange,
   createRoundDraw,
   createWorld,
+  predictMatchOutcome,
   startTournament,
   simulateRound,
   simulateFixture,
@@ -215,5 +216,21 @@ describe("Elo gap match dominance", () => {
     expect(record.homeStats.shots).toBeGreaterThan(record.awayStats.shots*4);
     expect(record.homeStats.xg).toBeGreaterThan(record.awayStats.xg*5);
     expect(record.homeScore).toBeGreaterThan(record.awayScore);
+  });
+});
+
+
+describe("match forecast odds", () => {
+  it("uses the same expected-goals model as the match engine", () => {
+    const close = predictMatchOutcome(1700, 1700);
+    const psgAgainstArges = predictMatchOutcome(1989, 1376);
+    const madridAgainstSanMarino = predictMatchOutcome(1998, 960);
+    expect(close.homeWinProbability).toBeGreaterThan(0.4);
+    expect(close.homeWinProbability).toBeLessThan(0.6);
+    expect(psgAgainstArges.homeExpectedGoals).toBeGreaterThan(psgAgainstArges.awayExpectedGoals * 30);
+    expect(psgAgainstArges.awayWinProbability).toBeLessThan(0.001);
+    expect(madridAgainstSanMarino.homeExpectedGoals).toBeGreaterThan(10);
+    expect(madridAgainstSanMarino.awayExpectedGoals).toBeLessThan(0.1);
+    expect(madridAgainstSanMarino.homeWinProbability).toBeGreaterThan(0.999);
   });
 });

@@ -340,6 +340,60 @@ export function calculateEloChange(homeElo, awayElo, homeOutcome, kFactor = 40) 
   return { expectedHome, deltaHome, deltaAway: -deltaHome };
 }
 
+
+function poissonDistribution(mean, maxGoals = 60) {
+  const probabilities = Array(maxGoals + 1).fill(0);
+  probabilities[0] = Math.exp(-mean);
+  for (let goals = 1; goals <= maxGoals; goals += 1) {
+    probabilities[goals] = probabilities[goals - 1] * mean / goals;
+  }
+  const total = probabilities.reduce((sum, value) => sum + value, 0) || 1;
+  return probabilities.map((value) => value / total);
+}
+
+// The forecast uses the same non-linear possession, shot-volume and xG curves
+// as the minute-by-minute engine, so displayed winner odds describe the actual
+// scoring model rather than a generic Elo-only win estimate.
+export function predictMatchOutcome(homeElo, awayElo) {
+  const eloDifference = homeElo - awayElo;
+  const homePossession = clamp(
+    1 / (1 + 10 ** (-(eloDifference + 25) / 700)),
+    0.08,
+    0.92
+  );
+  const homeVolume = 2 ** clamp(eloDifference / 700, -2, 2);
+  const awayVolume = 2 ** clamp(-eloDifference / 700, -2, 2);
+  const homeQuality = 2 ** clamp(eloDifference / 850, -1.5, 1.5);
+  const awayQuality = 2 ** clamp(-eloDifference / 850, -1.5, 1.5);
+  const homeShotChance = clamp(0.19 * homeVolume, 0.025, 0.58);
+  const awayShotChance = clamp(0.19 * awayVolume, 0.025, 0.58);
+  const homeShotXg = clamp(0.125 * homeQuality, 0.008, 0.48);
+  const awayShotXg = clamp(0.125 * awayQuality, 0.008, 0.48);
+  const homeExpectedGoals = 90 * homePossession * homeShotChance * homeShotXg;
+  const awayExpectedGoals = 90 * (1 - homePossession) * awayShotChance * awayShotXg;
+  const homeScores = poissonDistribution(homeExpectedGoals);
+  const awayScores = poissonDistribution(awayExpectedGoals);
+  let homeWin = 0;
+  let awayWin = 0;
+  let draw = 0;
+  let homeBelow = 0;
+  let awayBelow = 0;
+  for (let goals = 0; goals < homeScores.length; goals += 1) {
+    homeWin += homeScores[goals] * awayBelow;
+    awayWin += awayScores[goals] * homeBelow;
+    draw += homeScores[goals] * awayScores[goals];
+    homeBelow += homeScores[goals];
+    awayBelow += awayScores[goals];
+  }
+  return {
+    homeExpectedGoals: Math.round(homeExpectedGoals * 100) / 100,
+    awayExpectedGoals: Math.round(awayExpectedGoals * 100) / 100,
+    drawProbability: draw,
+    homeWinProbability: homeWin + draw / 2,
+    awayWinProbability: awayWin + draw / 2
+  };
+}
+
 function finishMatch(world, match) {
   const homeTeam = world.teams[match.homeId];
   const awayTeam = world.teams[match.awayId];
@@ -371,7 +425,8 @@ function finishMatch(world, match) {
   awayTeam.stats.goalsAgainst += match.homeScore;
 
   const winnerId = homeWon ? match.homeId : match.awayId;
-  const winnerExpected = homeWon ? expectedHome : 1 - expectedHome;
+  const forecast = predictMatchOutcome(homeBefore, awayBefore);
+  const winnerExpected = homeWon ? forecast.homeWinProbability : forecast.awayWinProbability;
   const record = {
     id: match.fixtureId,
     fixtureId: match.fixtureId,
@@ -390,6 +445,7 @@ function finishMatch(world, match) {
     eloDeltaAway: deltaAway,
     upsetProbability: Math.round((1 - winnerExpected) * 1000) / 10,
     winnerWinProbability: Math.round(winnerExpected * 1000) / 10,
+    preMatchExpectedGoals: {home:forecast.homeExpectedGoals,away:forecast.awayExpectedGoals},
     homeStats: clone(match.homeStats),
     awayStats: clone(match.awayStats),
     events: clone(match.events),

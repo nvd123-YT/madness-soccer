@@ -27,7 +27,7 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 
 - Global dashboard and current tournament progress.
 - Live match centre with minute-by-minute commentary, goals, cards, shots, possession, xG, passing, tackles, fouls and corners, plus 0.5x–4x speed controls.
-- Match dominance scales non-linearly with Elo gaps: huge mismatches can produce huge scorelines, while close matches keep normal football score distributions.
+- Match dominance scales non-linearly with Elo gaps: huge mismatches can produce huge scorelines, while close matches keep normal football score distributions. The pre-match win odds and upset labels are calculated from the same expected-goals model used by match simulation.
 - Reset all data clears every saved world, archive and result in the browser, then starts a blank fresh world.
 - Instantly simulate an individual fixture, or simulate the rest of the round.
 - View full statistics, Elo changes and the event log for any completed match.
