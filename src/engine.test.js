@@ -82,6 +82,20 @@ describe("club field and ranking", () => {
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(590);
   });
 
+
+  it("verifies the newly sourced French, Spanish, German, English and smaller-league ratings", () => {
+    expect(CLUB_BY_ID["france-red-star-fc"].baseElo).toBe(1552);
+    expect(CLUB_BY_ID["france-as-nancy"].baseElo).toBe(1535);
+    expect(CLUB_BY_ID["france-olympique-lyonnais"].baseElo).toBe(1793);
+    expect(CLUB_BY_ID["spain-sd-eibar"].baseElo).toBe(1666);
+    expect(CLUB_BY_ID["germany-hertha-bsc-berlin"].baseElo).toBe(1690);
+    expect(CLUB_BY_ID["england-grimsby-town"].baseElo).toBe(1443);
+    expect(CLUB_BY_ID["kazakhstan-kairat-almaty"].baseElo).toBe(1462);
+    expect(CLUB_BY_ID["belarus-maxline-vitebsk"].baseElo).toBe(1479);
+    expect(CLUB_BY_ID["greece-ael-1964"].baseElo).toBe(1358);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(650);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
