@@ -19769,14 +19769,17 @@
       "baseRating": 42,
       "baseElo": 1352,
       "initialElo": 1352,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/feronikeli.e37d5fef.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1345,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/feronikeli/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "netherlands-roda-jc",
@@ -19819,7 +19822,7 @@
       "baseRating": 44,
       "baseElo": 1376,
       "initialElo": 1376,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/ballkani.0aeafe12.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
@@ -19827,7 +19830,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/ballkani/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "england-newport-county",
@@ -20051,14 +20057,17 @@
       "baseRating": 41,
       "baseElo": 1347,
       "initialElo": 1347,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/vushtrria.84cb1f74.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1345,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/vushtrria/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "latvia-fk-auda",
@@ -20101,14 +20110,17 @@
       "baseRating": 41,
       "baseElo": 1347,
       "initialElo": 1347,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/llapi.99261d8c.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1345,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/llapi/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "greece-anagennisi-karditsa",
@@ -20177,14 +20189,17 @@
       "baseRating": 41,
       "baseElo": 1345,
       "initialElo": 1345,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/drenica.23a1ea59.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1345,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/drenica/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "greece-nestos-chrysoupoli",
@@ -20329,7 +20344,7 @@
       "baseRating": 43,
       "baseElo": 1368,
       "initialElo": 1368,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/prishtina.bb16f67b.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
@@ -20337,7 +20352,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/prishtina/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "kosovo-kf-dukagjini",
@@ -20354,7 +20372,7 @@
       "baseRating": 33,
       "baseElo": 1245,
       "initialElo": 1245,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/dukagjini.b7ef906d.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1345,
       "ratingConfidence": "individual",
@@ -20362,7 +20380,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/dukagjini/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "england-rochdale",
@@ -20431,14 +20452,17 @@
       "baseRating": 40,
       "baseElo": 1334,
       "initialElo": 1334,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/kosovo/700x700/gjilani.2a4c9235.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1345,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/kosovo/gjilani/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "kosovo-kf-malisheva",
@@ -22049,14 +22073,17 @@
       "baseRating": 36,
       "baseElo": 1279,
       "initialElo": 1279,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/andorra/700x700/penya-encarnada.ea2dbbbc.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1282,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/andorra/penya-encarnada/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "andorra-ce-casa-de-portugal",
@@ -23143,14 +23170,17 @@
       "baseRating": 30,
       "baseElo": 1210,
       "initialElo": 1210,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/lynx.7f0b2c7d.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/lynx/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "montenegro-fk-decic",
@@ -23192,14 +23222,17 @@
       "baseRating": 30,
       "baseElo": 1205,
       "initialElo": 1205,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/glacis.7a54fd48.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/glacis/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "gibraltar-st-josephs-fc",
@@ -23216,7 +23249,7 @@
       "baseRating": 30,
       "baseElo": 1205,
       "initialElo": 1205,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/st-joseph-s.2767b1d3.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1200,
       "ratingConfidence": "individual",
@@ -23224,7 +23257,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 11,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/st-joseph-s/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "gibraltar-europa-fc",
@@ -23241,14 +23277,17 @@
       "baseRating": 29,
       "baseElo": 1202,
       "initialElo": 1202,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/europa.5f3d4784.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/europa/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "moldova-fc-milsami",
@@ -23317,14 +23356,17 @@
       "baseRating": 29,
       "baseElo": 1200,
       "initialElo": 1200,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/college.9301c7f1.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/college/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "moldova-fc-zimbru",
@@ -23367,14 +23409,17 @@
       "baseRating": 29,
       "baseElo": 1196,
       "initialElo": 1196,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/lions-gibraltar.9b30344a.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/lions-gibraltar/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "luxembourg-racing-luxembourg",
@@ -23418,14 +23463,17 @@
       "baseRating": 29,
       "baseElo": 1195,
       "initialElo": 1195,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/europa-point.82b5c5d6.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/europa-point/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "gibraltar-fc-hound-dogs",
@@ -23442,14 +23490,17 @@
       "baseRating": 29,
       "baseElo": 1195,
       "initialElo": 1195,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/hound-dogs-fc.6377f5cf.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/hound-dogs-fc/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "gibraltar-mons-calpe-fc",
@@ -23466,14 +23517,17 @@
       "baseRating": 29,
       "baseElo": 1194,
       "initialElo": 1194,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/mons-calpe.4f45416b.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1200,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
-      "powerTeamsInDivision": 11
+      "powerTeamsInDivision": 11,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/mons-calpe/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "montenegro-ofk-petrovac",
@@ -25550,7 +25604,7 @@
       "baseRating": 15,
       "baseElo": 1035,
       "initialElo": 1035,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/gibraltar/700x700/magpies.92fb4a0a.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1200,
       "ratingConfidence": "individual",
@@ -25558,7 +25612,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 11,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/gibraltar/magpies/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "wales-haverfordwest-county",
