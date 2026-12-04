@@ -908,7 +908,15 @@ describe("expanded verified crest coverage", () => {
       expect(CLUB_BY_ID[id].logoSourceUrl).toBe(sourceUrl);
       expect(CLUB_BY_ID[id].logoSource).toBeTruthy();
     }
-    expect(CLUBS.filter(club => club.logoUrl).length).toBe(974);
+    expect(CLUBS.filter(club => club.logoUrl).length).toBe(975);
+  });
+
+  it("uses the Andorra municipal register crest for CE Casa de Portugal", () => {
+    expect(CLUB_BY_ID["andorra-ce-casa-de-portugal"]).toMatchObject({
+      logoUrl:"https://associacions.andorralavella.ad/sites/default/files/nou%20logo%20Club%20Esportiu%20CP.JPG",
+      logoSource:"Andorra la Vella municipal association registry",
+      logoSourceUrl:"https://associacions.andorralavella.ad/cdcp"
+    });
   });
 });
 
