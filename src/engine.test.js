@@ -895,7 +895,7 @@ describe("Greek and Andorran verified crests", () => {
       logoSource:"FootyLogos.com (credit source; club owns trademark)",
       logoSourceUrl:"https://www.footylogos.com/logos/cf-esperanca-dandorra"
     });
-    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(974);
+    expect(CLUBS.filter(club => club.logoUrl).length).toBe(982);
   });
 });
 
