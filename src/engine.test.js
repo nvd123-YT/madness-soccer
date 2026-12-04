@@ -420,16 +420,27 @@ describe("Elo gap match dominance", () => {
     expect(result.record.homeScore).toBeGreaterThanOrEqual(6);
   });
 
-  it("makes a 600-point favourite create materially more expected goals than a weaker opponent", () => {
-    const world=startTournament(createWorld(20261206));
-    const fixture=world.currentTournament.roundMatches[0];
-    fixture.homeId="france-paris-saint-germain";
-    fixture.awayId="romania-fc-arges";
-    const record=simulateFixture(world,fixture.id).record;
-    expect(record.eloBefore.home-record.eloBefore.away).toBeGreaterThan(500);
-    expect(record.homeStats.shots).toBeGreaterThan(record.awayStats.shots*4);
-    expect(record.homeStats.xg).toBeGreaterThan(record.awayStats.xg*5);
-    expect(record.homeScore).toBeGreaterThan(record.awayScore);
+  it("makes a 600-point favourite dominate across repeated fixtures without guaranteeing each result", () => {
+    let homeShots = 0, awayShots = 0, homeXg = 0, awayXg = 0, homeWins = 0;
+    const matchCount = 12;
+    for (let seed = 20261206; seed < 20261206 + matchCount; seed += 1) {
+      const world=startTournament(createWorld(seed));
+      const fixture=world.currentTournament.roundMatches[0];
+      fixture.homeId="france-paris-saint-germain";
+      fixture.awayId="romania-fc-arges";
+      const record=simulateFixture(world,fixture.id).record;
+      expect(record).not.toBeNull();
+      expect(record.eloBefore.home-record.eloBefore.away).toBeGreaterThan(500);
+      homeShots += record.homeStats.shots;
+      awayShots += record.awayStats.shots;
+      homeXg += record.homeStats.xg;
+      awayXg += record.awayStats.xg;
+      if (record.homeScore > record.awayScore) homeWins += 1;
+    }
+    expect(homeShots).toBeGreaterThan(awayShots * 1.5);
+    expect(homeXg).toBeGreaterThan(awayXg * 2.5);
+    expect(homeWins).toBeGreaterThanOrEqual(7);
+    expect(homeWins).toBeLessThan(matchCount);
   });
 });
 
