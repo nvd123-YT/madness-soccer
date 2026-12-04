@@ -111,6 +111,19 @@ describe("club field and ranking", () => {
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(700);
   });
 
+
+  it("verifies additional Dutch, Belgian, Azerbaijani and Armenian club ratings", () => {
+    expect(CLUB_BY_ID["netherlands-heracles-almelo"].baseElo).toBe(1472);
+    expect(CLUB_BY_ID["netherlands-jong-fc-utrecht"].baseElo).toBe(1223);
+    expect(CLUB_BY_ID["belgium-kvc-westerlo"].baseElo).toBe(1561);
+    expect(CLUB_BY_ID["belgium-rfc-liege"].baseElo).toBe(1295);
+    expect(CLUB_BY_ID["azerbaijan-fk-karabakh"].baseElo).toBe(1596);
+    expect(CLUB_BY_ID["azerbaijan-pfc-neftchi"].baseElo).toBe(1466);
+    expect(CLUB_BY_ID["armenia-fc-noah"].baseElo).toBe(1466);
+    expect(CLUB_BY_ID["armenia-fc-urartu"].baseElo).toBe(1320);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(725);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
