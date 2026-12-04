@@ -61,7 +61,9 @@ The simulator saves automatically in the browser where it is used. Use **Export 
 
 ## Club crests and source quality
 
-The club schema now includes verified crest links for **919 of 976 clubs**. Most are matched against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), an SVG collection released under the MIT License. All ten Faroese clubs in this simulator now have individually matched badges from [football-logos.cc Faroe Islands](https://football-logos.cc/faroe-islands/); that source requests attribution, so the affected club records retain its credit URL. Additional country-specific aliases are used where club names differ from asset filenames. Where there is no unambiguous match, the interface displays a club monogram instead of guessing. Rating data separately records individual ClubElo values, division-average estimates, and domestic-table-position estimates.
+The club schema now includes verified crest links for **919 of 976 clubs**. Most are matched against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), an SVG collection released under the MIT License. All ten Faroese clubs in this simulator now have individually matched badges from [football-logos.cc Faroe Islands](https://football-logos.cc/faroe-islands/); that source requests attribution, so the affected club records retain its credit URL. Additional country-specific aliases are used where club names differ from asset filenames. Where there is no unambiguous match, the interface displays a club monogram instead of guessing.
+
+- The nine Maltese crests from [football-logos.cc](https://football-logos.cc/malta/) are individually matched to their club pages. That site requires visible attribution and a source link, which are included in the app footer and each affected club profile. The crests remain trademarks of their respective clubs. Rating data separately records individual ClubElo values, division-average estimates, and domestic-table-position estimates.
 
 The San Marino 2025/26 final league table and championship are reflected in the starting ratings. The FSGC confirms Tre Fiori as champions on 26 April 2026, and the entire division is capped at 1,010 Elo.
 
@@ -76,7 +78,7 @@ The San Marino 2025/26 final league table and championship are reflected in the 
 
 - Club strength: [ClubElo snapshot, 4 December 2026](https://clubelo.com/2026-12-04).
 - San Marino championship: [FSGC confirms Tre Fiori as 2025/26 champions](https://www.fsgc.sm/en/single-news/league-tre-fiori-make-it-nine-scudetto-returns-yellow-and-blue-after-six-years/2162); [2025/26 final table](https://www.forebet.com/en/san-marino/campionato/standing/2025-2026).
-- Club crests: [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), MIT License; [football-logos.cc Faroe Islands crest catalogue](https://football-logos.cc/faroe-islands/), with attribution as requested.
+- Club crests: [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), MIT License; [football-logos.cc](https://football-logos.cc/license/), used with the site's visible attribution requirements.
 - Belgian second-tier table: [Challenger Pro League standings](https://footbleu.com/en/competition/challenger-pro-league-145/classement/), snapshot 29 November 2026.
 - Turkish second-tier table: [Turkish Football Federation league table](https://www.tff.org/?pageID=142), snapshot 4 December 2026.
 - The source URLs, confidence flag, division average, and table-position snapshot are retained on each club record in `src/data/clubs.json`.
