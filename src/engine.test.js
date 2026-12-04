@@ -182,6 +182,25 @@ describe("club field and ranking", () => {
   });
 
 
+  it("adds verified crests for 26 previously missing clubs", () => {
+    const mapped = [
+      "turkiye-amedspor", "germany-1-fc-koln", "denmark-fc-k-benhavn",
+      "italy-sudtirol-alto-adige", "denmark-odense-bk", "czechia-bohemians-1905",
+      "czechia-fc-brno", "hungary-zalaegerszegi-te", "hungary-gyori-eto-fc",
+      "scotland-heart-of-midlothian", "cyprus-ac-omonia", "portugal-gd-chaves",
+      "kazakhstan-fc-zhetysu", "kazakhstan-fc-elimai", "iceland-or-akureyri",
+      "iceland-vikingur-reykjavik", "romania-as-miercurea-ciuc", "azerbaijan-araz-nakhchivan",
+      "north-macedonia-fk-tikves", "north-macedonia-kf-shkendija-haracine",
+      "republic-of-ireland-ucd-afc", "slovenia-nk-nafta-1903", "greece-ael-1964",
+      "latvia-bfc-daugavpils", "wales-cardiff-met", "luxembourg-swift-hesperange"
+    ];
+    expect(mapped.every((id) =>
+      CLUB_BY_ID[id].logoUrl?.startsWith("https://raw.githubusercontent.com/JoseArroyave/football-logos/")
+    )).toBe(true);
+    expect(mapped.every((id) => CLUB_BY_ID[id].logoSource === "JoseArroyave/football-logos (MIT)")).toBe(true);
+    expect(CLUBS.filter((club) => club.logoUrl).length).toBeGreaterThanOrEqual(915);
+  });
+
   it("maps all ten Faroese club crests to the correctly identified badges", () => {
     const faroeseIds = [
       "faroe-islands-argja-boltfelag", "faroe-islands-b36-torshavn",
