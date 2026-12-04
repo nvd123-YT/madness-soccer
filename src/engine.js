@@ -877,15 +877,28 @@ const HOME_ADVANTAGE_ELO = 15;
 // to take more risks and push higher. This is deliberately a scoreline-only
 // correction: it does not prevent an underdog from winning a close match, and
 // it does not weaken a favourite that is already dominating.
-export function getComebackPressure(homeElo, awayElo, homeScore, awayScore) {
+export function getComebackPressure(homeElo, awayElo, homeScore, awayScore, minute = 0) {
   const baseGap = homeElo - awayElo;
   const underdogLeading = (baseGap > 0 && awayScore > homeScore)
     || (baseGap < 0 && homeScore > awayScore);
   if (!underdogLeading) return 0;
   const margin = Math.abs(homeScore - awayScore);
+  const gapScale = clamp(Math.abs(baseGap) / 600, 0.25, 1.25);
+
+  // A one-goal underdog lead gets late-match pressure in regulation, then
+  // the pressure is reset for most of extra time and returns for the closing
+  // five minutes. Match minute 120 is included before full-time is recorded.
+  if (margin === 1) {
+    const lateRegulation = minute >= 80 && minute <= 90;
+    const lateExtraTime = minute >= 115 && minute <= 120;
+    if (!lateRegulation && !lateExtraTime) return 0;
+    return Math.round(95 * gapScale);
+  }
+
+  // Keep the existing immediate comeback response for a three-goal underdog
+  // lead (and stronger) unchanged.
   const steps = Math.min(4, Math.max(0, margin - 2));
   if (steps === 0) return 0;
-  const gapScale = clamp(Math.abs(baseGap) / 600, 0.25, 1.25);
   return Math.min(300, Math.round(steps * 95 * gapScale));
 }
 
@@ -902,7 +915,7 @@ function stepMatchMutable(world) {
   // Ordinary Elo gaps are softened for cup variance; huge gaps remain dominant.
   const rawBaseDifference = home.elo - away.elo;
   const comebackPressure = getComebackPressure(
-    home.elo, away.elo, match.homeScore, match.awayScore
+    home.elo, away.elo, match.homeScore, match.awayScore, match.minute
   );
   const comebackDirection = match.homeScore < match.awayScore ? 1 : -1;
   const eloDifference = effectiveMatchDifference(rawBaseDifference) +
