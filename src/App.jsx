@@ -702,7 +702,7 @@ function LeagueProfilePage({ association, clubs, world, ranking, allRecords, lea
       <div className="league-team-grid">
         {teamRows.sort((a,b)=>a.club.name.localeCompare(b.club.name)).map(({club,state,global})=><button className="league-team-card" key={club.id} onClick={()=>onClub(club.id)}>
           <ClubMark club={club} size="lg"/>
-          <span className="league-team-main"><strong>{club.name}</strong><small>{club.competition} · Tier {club.tier}</small><small>{club.ratingConfidence==="individual"?"Verified individual Elo":"Competition-tier Elo estimate"}</small></span>
+          <span className="league-team-main"><strong>{club.name}</strong><small>{club.competition} · Tier {club.tier}</small><small>{club.ratingConfidence==="individual"?"Verified individual Elo":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</small></span>
           <span className="league-team-rating"><strong>{fmt(state.elo)}</strong><small>ELO</small><small>WORLD #{global?.rank??"—"}</small></span>
         </button>)}
       </div>
@@ -998,7 +998,7 @@ function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, 
   const winRate=state?.stats.matches?Math.round(state.stats.wins/state.stats.matches*100):0;
   return <div className="page-stack club-profile-page">
     <div className="page-heading">
-      <div><div className="eyebrow">FULL CLUB PROFILE · {club.association}</div><h1>{club.name}</h1><p>{club.competition} · {club.season} · {club.ratingConfidence==="individual"?"Individually rated club":"Competition-tier Elo estimate"}</p></div>
+      <div><div className="eyebrow">FULL CLUB PROFILE · {club.association}</div><h1>{club.name}</h1><p>{club.competition} · {club.season} · {club.ratingConfidence==="individual"?"Individually rated club":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</p></div>
       <div className="heading-actions"><button className="button-outline" onClick={onBack}>← Back</button><button className="button-primary" onClick={onLeague}>View {club.association} league ↗</button></div>
     </div>
     <section className="club-profile panel">
@@ -1017,7 +1017,7 @@ function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, 
       </div>
       <div className="profile-section"><SectionTitle eyebrow="RATING CONTEXT" title="Where the rating comes from"/>
         <div className="rating-context"><div><span>Initial ClubElo / seed</span><strong>{fmt(state?.baseElo)} ELO</strong></div><div><span>Peak current-world Elo</span><strong>{fmt(state?.peakElo)} ELO</strong></div><div><span>Power position within division</span><strong>#{club.powerRankInDivision??"—"} / {club.powerTeamsInDivision??"—"}</strong></div><div><span>Official table position</span><strong>{club.leaguePosition?"#"+club.leaguePosition:"Not imported"}</strong></div>
-        <div><span>Base rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div><div><span>Rating confidence</span><strong>{club.ratingConfidence==="individual"?"Individual club rating":club.ratingConfidence==="official-table-position"?"Domestic-table-position estimate":"Division-average estimate"}</strong></div><div><span>Rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div></div>
+        <div><span>Base rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div><div><span>Rating confidence</span><strong>{club.ratingConfidence==="individual"?"Individual club rating":club.ratingConfidence==="official-table-position"?"Domestic-table-position estimate":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</strong></div><div><span>Rating source</span><strong>{club.ratingSource??"Seed estimate"}</strong></div></div>
       </div>
       <div className="profile-section"><SectionTitle eyebrow="ALL WORLDS" title="Tournament history" aside={<span className="muted-counter">{combined.length} entries</span>}/>
         {combined.length?<div className="profile-history">{combined.slice(0,20).map((item,i)=><div key={i}><span>W{item.worldNo} · CUP {item.tournamentNo}</span><strong>{item.result}</strong><small>{item.place===1?"Champion":item.place===2?"Finalist":item.roundName}</small></div>)}</div>:<p className="profile-empty">No completed tournaments for this club yet. Its record starts with the first draw.</p>}
