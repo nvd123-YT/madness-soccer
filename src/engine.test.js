@@ -599,3 +599,15 @@ describe("Liechtenstein crest coverage", () => {
     expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(951);
   });
 });
+
+
+describe("Montenegro crest coverage", () => {
+  it("maps eight exact Montenegrin club badges and keeps source attribution", () => {
+    const ids = ["montenegro-fk-arsenal-tivat","montenegro-fk-bokelj","montenegro-fk-buducnost","montenegro-fk-decic","montenegro-fk-jezero","montenegro-fk-mornar","montenegro-ofk-petrovac","montenegro-fk-sutjeska-niksic"];
+    for (const id of ids) {
+      expect(CLUB_BY_ID[id].logoUrl).toMatch(/^https:\/\/assets\.football-logos\.cc\/logos\/montenegro\/700x700\//);
+      expect(CLUB_BY_ID[id].logoSourceUrl).toMatch(/^https:\/\/football-logos\.cc\/montenegro\//);
+    }
+    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(959);
+  });
+});
