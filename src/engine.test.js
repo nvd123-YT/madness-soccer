@@ -32,19 +32,19 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["czechia-ac-sparta-praha"].ratingConfidence).toBe("individual");
     expect(CLUB_BY_ID["italy-torino-fc"].baseElo).toBe(1680);
     expect(CLUB_BY_ID["greece-ae-kifisia"].baseElo).toBe(1401);
-    expect(CLUB_BY_ID["portugal-fc-arouca"].baseElo).toBe(1577);
+    expect(CLUB_BY_ID["portugal-fc-arouca"].baseElo).toBe(1585);
   });
 
 
   it("uses published individual ClubElo ratings for Red Star and previously estimated clubs", () => {
-    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1671);
+    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1663);
     expect(CLUB_BY_ID["serbia-red-star-belgrade"].ratingConfidence).toBe("individual");
     expect(CLUB_BY_ID["spain-girona-fc"].baseElo).toBe(1718);
     expect(CLUB_BY_ID["france-stade-rennais-fc"].baseElo).toBe(1751);
     expect(CLUB_BY_ID["germany-sc-freiburg"].baseElo).toBe(1803);
     expect(CLUB_BY_ID["russia-zenit-st-petersburg"].baseElo).toBe(1818);
     expect(CLUB_BY_ID["norway-fk-bod-glimt"].baseElo).toBe(1786);
-    expect(CLUB_BY_ID["portugal-fc-vizela"].baseElo).toBe(1447);
+    expect(CLUB_BY_ID["portugal-fc-vizela"].baseElo).toBe(1453);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(560);
     const redStarRank = rankTeams(createWorld(99)).find((row) => row.club.id === "serbia-red-star-belgrade").rank;
     expect(redStarRank).toBeLessThan(200);
@@ -55,7 +55,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["turkiye-goztepe-as"].baseElo).toBe(1628);
     expect(CLUB_BY_ID["turkiye-istanbul-basaksehir-fk"].baseElo).toBe(1654);
     expect(CLUB_BY_ID["austria-wsg-tirol"].baseElo).toBe(1449);
-    expect(CLUB_BY_ID["switzerland-grasshopper-club-zurich"].baseElo).toBe(1440);
+    expect(CLUB_BY_ID["switzerland-grasshopper-club-zurich"].baseElo).toBe(1445);
     expect(CLUB_BY_ID["switzerland-fc-zurich"].baseElo).toBe(1495);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(570);
   });
@@ -66,9 +66,9 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["bulgaria-pfc-ludogorets-razgrad"].baseElo).toBe(1562);
     expect(CLUB_BY_ID["bulgaria-pfc-levski-sofia"].baseElo).toBe(1579);
     expect(CLUB_BY_ID["romania-cfr-1907-cluj-napoca"].baseElo).toBe(1524);
-    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
-    expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1099);
-    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
+    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1133);
+    expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1100);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(965);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(575);
   });
 
@@ -124,6 +124,21 @@ describe("club field and ranking", () => {
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(725);
   });
 
+
+  it("refreshes the latest full-day ClubElo tables for Spain, Portugal, Serbia and nearby leagues", () => {
+    expect(CLUB_BY_ID["spain-cd-leganes"].baseElo).toBe(1588);
+    expect(CLUB_BY_ID["spain-ad-ceuta-fc"].baseElo).toBe(1524);
+    expect(CLUB_BY_ID["portugal-benfica"].baseElo).toBe(1866);
+    expect(CLUB_BY_ID["portugal-amarante-fc"].baseElo).toBe(1307);
+    expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1663);
+    expect(CLUB_BY_ID["serbia-fk-vojvodina"].baseElo).toBe(1474);
+    expect(CLUB_BY_ID["austria-fc-red-bull-salzburg"].baseElo).toBe(1660);
+    expect(CLUB_BY_ID["switzerland-ac-lugano"].baseElo).toBe(1675);
+    expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1381);
+    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1386);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(740);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
@@ -149,7 +164,7 @@ describe("starting Elo calibration", () => {
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
     expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
     expect(CLUB_BY_ID["san-marino-sp-tre-penne"].baseElo).toBe(1004);
-    expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1131)).toBe(true);
+    expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1133)).toBe(true);
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].leaguePosition).toBe(1);
   });
 
