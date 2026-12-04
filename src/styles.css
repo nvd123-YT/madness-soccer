@@ -581,3 +581,9 @@ a { color: var(--lime); }
 .footer .reset-all-button { color:#ff9a8f; border-color:rgba(255,120,110,.26); }
 .footer .reset-all-button:hover { color:#fff; background:rgba(220,75,68,.14); border-color:rgba(255,120,110,.55); }
 @media (max-width:700px) { .footer-actions { flex-wrap:wrap; justify-content:flex-end; } }
+
+
+.footer-logo-credit{font:700 8px "DM Mono",monospace;letter-spacing:.035em;color:var(--muted);text-align:center;line-height:1.6}
+.footer-logo-credit a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
+.footer-logo-credit a:hover{color:var(--accent)}
+.profile-source a+a{margin-left:12px}
