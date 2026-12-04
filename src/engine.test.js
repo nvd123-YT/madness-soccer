@@ -558,3 +558,22 @@ describe("expanded dated ClubElo coverage", () => {
     expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(922);
   });
 });
+
+
+describe("football-logos.cc crest attribution", () => {
+  it("maps nine Maltese clubs to their exact source pages and retains attribution", () => {
+    const mapped = [
+      ["malta-balzan-fc","balzan"], ["malta-birkirkara-fc","birkirkara"],
+      ["malta-floriana-fc","floriana"], ["malta-gzira-united","gzira"],
+      ["malta-hibernians-fc","hibernians"], ["malta-marsaxlokk-fc","marsaxlokk"],
+      ["malta-mosta-fc","mosta"], ["malta-sliema-wanderers-fc","sliema"],
+      ["malta-valletta-fc","valletta"]
+    ];
+    for (const [id,slug] of mapped) {
+      expect(CLUB_BY_ID[id].logoUrl).toMatch(/^https:\/\/assets\.football-logos\.cc\/logos\/malta\/700x700\//);
+      expect(CLUB_BY_ID[id].logoSource).toBe("football-logos.cc (credit required; club owns trademark)");
+      expect(CLUB_BY_ID[id].logoSourceUrl).toBe(`https://football-logos.cc/malta/${slug}/`);
+    }
+    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(931);
+  });
+});
