@@ -1,0 +1,523 @@
+import pack from "./data/clubs.json";
+
+export const CLUBS = pack.clubs;
+export const CLUB_BY_ID = Object.fromEntries(CLUBS.map((club) => [club.id, club]));
+export const TOTAL_CLUBS = CLUBS.length;
+export const SAVE_SCHEMA = 1;
+
+const clone = (value) => structuredClone(value);
+const emptyMatchStats = () => ({
+  possessionTicks: 0, shots: 0, shotsOnTarget: 0, xg: 0,
+  passes: 0, accuratePasses: 0, tackles: 0, corners: 0,
+  fouls: 0, yellowCards: 0, redCards: 0
+});
+const emptyTeamStats = () => ({
+  tournaments: 0, titles: 0, finals: 0, matches: 0,
+  wins: 0, losses: 0, goalsFor: 0, goalsAgainst: 0
+});
+
+export function hashSeed(value) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+export function makeRandom(seed) {
+  let state = (Number(seed) >>> 0) || 0x9e3779b9;
+  return () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+}
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+export function rankTeams(world) {
+  return Object.entries(world.teams)
+    .map(([id, state]) => ({ club: CLUB_BY_ID[id], state, rank: 0 }))
+    .filter((row) => row.club)
+    .sort((a, b) => b.state.elo - a.state.elo || a.club.name.localeCompare(b.club.name))
+    .map((row, index) => ({ ...row, rank: index + 1 }));
+}
+export function getClubRank(world, clubId) {
+  return rankTeams(world).find((row) => row.club.id === clubId) ?? null;
+}
+function addRankSnapshots(world, ids, label) {
+  const rows = rankTeams(world);
+  for (const id of ids) {
+    const team = world.teams[id];
+    const row = rows.find((item) => item.club.id === id);
+    if (!team || !row) continue;
+    team.bestRank = Math.min(team.bestRank || row.rank, row.rank);
+    team.rankHistory.push({
+      label,
+      tournamentNo: world.currentTournament?.number ?? null,
+      rank: row.rank,
+      elo: team.elo,
+      date: new Date().toISOString()
+    });
+    if (team.rankHistory.length > 2500) team.rankHistory = team.rankHistory.slice(-2500);
+  }
+  // Keep best-ever ranks accurate for every club, not only the two just involved.
+  for (const row of rows) {
+    world.teams[row.club.id].bestRank = Math.min(world.teams[row.club.id].bestRank || row.rank, row.rank);
+  }
+}
+export function createWorld(number = 1) {
+  const teams = {};
+  for (const club of CLUBS) {
+    teams[club.id] = {
+      elo: club.baseElo,
+      baseElo: club.baseElo,
+      baseRating: club.baseRating,
+      peakElo: club.baseElo,
+      startRank: 0,
+      bestRank: 0,
+      stats: emptyTeamStats(),
+      rankHistory: []
+    };
+  }
+  const world = {
+    id: "world-" + number + "-" + Date.now(),
+    number,
+    createdAt: new Date().toISOString(),
+    seed: hashSeed("madness-world-" + number),
+    teams,
+    currentTournament: null,
+    completedTournaments: [],
+    matchHistory: [],
+    liveMatch: null,
+    teamTournamentHistory: {}
+  };
+  for (const row of rankTeams(world)) {
+    const team = world.teams[row.club.id];
+    team.startRank = row.rank;
+    team.bestRank = row.rank;
+    team.rankHistory.push({
+      label: "Starting world ranking",
+      tournamentNo: 0,
+      rank: row.rank,
+      elo: team.elo,
+      date: world.createdAt
+    });
+  }
+  return world;
+}
+
+function shuffled(items, random) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function stageName(count) {
+  const names = {
+    512: "Round of 512", 256: "Round of 256", 128: "Round of 128",
+    64: "Round of 64", 32: "Round of 32", 16: "Round of 16",
+    8: "Quarter-finals", 4: "Semi-finals", 2: "Final"
+  };
+  return names[count] || ("Round of " + count);
+}
+function scheduleRound(world, tournament, entrants) {
+  const count = entrants.length;
+  const random = makeRandom(world.seed + tournament.number * 7919 + tournament.roundNo * 104729 + world.matchHistory.length);
+  let byes = [];
+  let pairings = [];
+
+  if (count > 2 && (count & (count - 1)) !== 0) {
+    const target = 2 ** Math.floor(Math.log2(count));
+    const byeCount = 2 * target - count;
+    const ranked = [...entrants].sort((a, b) => world.teams[b].elo - world.teams[a].elo);
+    byes = ranked.slice(0, byeCount);
+    const preliminary = shuffled(ranked.slice(byeCount), random);
+    for (let i = 0; i < preliminary.length; i += 2) {
+      pairings.push([preliminary[i], preliminary[i + 1]]);
+    }
+    tournament.roundName = "Preliminary Round";
+    tournament.targetNextRound = target;
+  } else {
+    const draw = shuffled(entrants, random);
+    for (let i = 0; i < draw.length; i += 2) pairings.push([draw[i], draw[i + 1]]);
+    tournament.roundName = stageName(count);
+    tournament.targetNextRound = count / 2;
+  }
+
+  tournament.roundNo += 1;
+  tournament.entrants = [...entrants];
+  tournament.byes = byes;
+  tournament.roundMatches = pairings.map(([homeId, awayId], index) => ({
+    id: tournament.id + "-R" + tournament.roundNo + "-M" + (index + 1),
+    homeId, awayId, status: "scheduled"
+  }));
+}
+export function startTournament(inputWorld) {
+  const world = clone(inputWorld);
+  if (world.liveMatch || (world.currentTournament && !world.currentTournament.championId)) return world;
+  const number = world.completedTournaments.length + 1;
+  const tournament = {
+    id: world.id + "-cup-" + number,
+    number,
+    entrants: CLUBS.map((club) => club.id),
+    roundNo: 0,
+    roundName: "Preparing draw",
+    roundMatches: [],
+    byes: [],
+    championId: null,
+    startedAt: new Date().toISOString(),
+    eliminated: {}
+  };
+  world.currentTournament = tournament;
+  scheduleRound(world, tournament, tournament.entrants);
+  return world;
+}
+
+export function nextScheduledFixture(world) {
+  return world.currentTournament?.roundMatches.find((fixture) => fixture.status === "scheduled") ?? null;
+}
+export function startMatch(inputWorld, fixtureId) {
+  const world = clone(inputWorld);
+  if (world.liveMatch || !world.currentTournament) return world;
+  const fixture = world.currentTournament.roundMatches.find((item) => item.id === fixtureId)
+    ?? nextScheduledFixture(world);
+  if (!fixture || fixture.status !== "scheduled") return world;
+  fixture.status = "live";
+  const tournament = world.currentTournament;
+  const seed = hashSeed(fixture.id + ":" + world.seed + ":" + world.matchHistory.length);
+  world.liveMatch = {
+    fixtureId: fixture.id,
+    homeId: fixture.homeId,
+    awayId: fixture.awayId,
+    tournamentNo: tournament.number,
+    roundName: tournament.roundName,
+    minute: 0,
+    phase: "first-half",
+    homeScore: 0,
+    awayScore: 0,
+    homeStats: emptyMatchStats(),
+    awayStats: emptyMatchStats(),
+    events: [{
+      id: fixture.id + "-E0", minute: 0, kind: "kickoff",
+      text: "Kick-off! " + CLUB_BY_ID[fixture.homeId].name + " face " + CLUB_BY_ID[fixture.awayId].name + ".",
+      homeScore: 0, awayScore: 0
+    }],
+    rngState: seed || 1,
+    penaltyScore: null
+  };
+  return world;
+}
+function randomNext(match) {
+  let value = match.rngState | 0;
+  value ^= value << 13;
+  value ^= value >>> 17;
+  value ^= value << 5;
+  match.rngState = value >>> 0;
+  return (match.rngState >>> 0) / 4294967296;
+}
+function emit(match, kind, text) {
+  match.events.push({
+    id: match.fixtureId + "-E" + match.events.length,
+    minute: match.minute,
+    kind,
+    text,
+    homeScore: match.homeScore,
+    awayScore: match.awayScore
+  });
+}
+function simulatePenalties(match) {
+  let home = 0;
+  let away = 0;
+  let homeTaken = 0;
+  let awayTaken = 0;
+  for (let kick = 0; kick < 10; kick += 1) {
+    const isHome = kick % 2 === 0;
+    const scored = randomNext(match) < 0.74;
+    if (isHome) {
+      homeTaken += 1;
+      if (scored) home += 1;
+    } else {
+      awayTaken += 1;
+      if (scored) away += 1;
+    }
+    emit(match, "penalty", (isHome ? "Home" : "Away") + " penalty " + (scored ? "scored." : "missed or saved."));
+    if (home > away + (5 - awayTaken) && homeTaken >= 3) break;
+    if (away > home + (5 - homeTaken) && awayTaken >= 3) break;
+  }
+  let sudden = 0;
+  while (home === away && sudden < 12) {
+    sudden += 1;
+    const homeScores = randomNext(match) < 0.72;
+    const awayScores = randomNext(match) < 0.72;
+    if (homeScores) home += 1;
+    if (awayScores) away += 1;
+    emit(match, "penalty", "Sudden death: home " + (homeScores ? "score" : "miss") + ", away " + (awayScores ? "score" : "miss") + ".");
+  }
+  if (home === away) {
+    if (randomNext(match) < 0.5) home += 1;
+    else away += 1;
+  }
+  match.penaltyScore = { home, away };
+  emit(match, "penalty", "Shoot-out " + home + "–" + away + ". " + (home > away ? "Home" : "Away") + " progress.");
+}
+function finishMatch(world, match) {
+  const homeTeam = world.teams[match.homeId];
+  const awayTeam = world.teams[match.awayId];
+  const homeBefore = homeTeam.elo;
+  const awayBefore = awayTeam.elo;
+  const expectedHome = 1 / (1 + (10 ** ((awayBefore - homeBefore) / 400)));
+  const homeWon = match.homeScore > match.awayScore
+    || (match.homeScore === match.awayScore && match.penaltyScore.home > match.penaltyScore.away);
+  const actualHome = homeWon ? 1 : 0;
+  const kFactor = 40;
+  const deltaHome = Math.round(kFactor * (actualHome - expectedHome));
+  const deltaAway = -deltaHome;
+  homeTeam.elo = Math.max(700, homeBefore + deltaHome);
+  awayTeam.elo = Math.max(700, awayBefore + deltaAway);
+  homeTeam.peakElo = Math.max(homeTeam.peakElo, homeTeam.elo);
+  awayTeam.peakElo = Math.max(awayTeam.peakElo, awayTeam.elo);
+
+  homeTeam.stats.matches += 1;
+  awayTeam.stats.matches += 1;
+  if (homeWon) {
+    homeTeam.stats.wins += 1;
+    awayTeam.stats.losses += 1;
+  } else {
+    awayTeam.stats.wins += 1;
+    homeTeam.stats.losses += 1;
+  }
+  homeTeam.stats.goalsFor += match.homeScore;
+  homeTeam.stats.goalsAgainst += match.awayScore;
+  awayTeam.stats.goalsFor += match.awayScore;
+  awayTeam.stats.goalsAgainst += match.homeScore;
+
+  const winnerId = homeWon ? match.homeId : match.awayId;
+  const winnerExpected = homeWon ? expectedHome : 1 - expectedHome;
+  const record = {
+    id: match.fixtureId,
+    fixtureId: match.fixtureId,
+    tournamentNo: match.tournamentNo,
+    roundName: match.roundName,
+    homeId: match.homeId,
+    awayId: match.awayId,
+    homeScore: match.homeScore,
+    awayScore: match.awayScore,
+    winnerId,
+    winnerBy: match.penaltyScore ? "penalties" : "score",
+    penaltyScore: match.penaltyScore,
+    eloBefore: { home: homeBefore, away: awayBefore },
+    eloAfter: { home: homeTeam.elo, away: awayTeam.elo },
+    eloDeltaHome: deltaHome,
+    eloDeltaAway: deltaAway,
+    upsetProbability: Math.round((1 - winnerExpected) * 1000) / 10,
+    homeStats: clone(match.homeStats),
+    awayStats: clone(match.awayStats),
+    events: clone(match.events),
+    playedAt: new Date().toISOString()
+  };
+  world.matchHistory.push(record);
+  const fixture = world.currentTournament.roundMatches.find((item) => item.id === match.fixtureId);
+  if (fixture) {
+    fixture.status = "played";
+    fixture.homeScore = match.homeScore;
+    fixture.awayScore = match.awayScore;
+    fixture.winnerId = winnerId;
+    fixture.winnerBy = record.winnerBy;
+    fixture.recordId = record.id;
+  }
+  world.liveMatch = null;
+  addRankSnapshots(world, [match.homeId, match.awayId], "After " + match.roundName);
+  return record;
+}
+
+function completeRound(world) {
+  const tournament = world.currentTournament;
+  const winners = [...tournament.byes];
+  const losers = [];
+  for (const fixture of tournament.roundMatches) {
+    if (fixture.status !== "played") return;
+    winners.push(fixture.winnerId);
+    losers.push(fixture.homeId === fixture.winnerId ? fixture.awayId : fixture.homeId);
+  }
+  const remaining = winners.length;
+  for (const id of losers) {
+    tournament.eliminated[id] = {
+      roundName: tournament.roundName,
+      remainingTeams: remaining,
+      eliminatedAt: new Date().toISOString()
+    };
+  }
+  if (winners.length === 1) {
+    const championId = winners[0];
+    const finalFixture = tournament.roundMatches[0];
+    const runnerUpId = finalFixture.homeId === championId ? finalFixture.awayId : finalFixture.homeId;
+    tournament.championId = championId;
+    tournament.completedAt = new Date().toISOString();
+    const placements = {};
+    for (const id of tournament.entrants) {
+      const eliminated = tournament.eliminated[id];
+      placements[id] = id === championId ? { place: 1, result: "Champion", roundName: "Winner" }
+        : id === runnerUpId ? { place: 2, result: "Runner-up", roundName: "Final" }
+        : { place: (eliminated?.remainingTeams ?? 2) + 1, result: "Eliminated", roundName: eliminated?.roundName ?? "Unknown" };
+      const team = world.teams[id];
+      team.stats.tournaments += 1;
+      if (id === championId) team.stats.titles += 1;
+      if (id === championId || id === runnerUpId) team.stats.finals += 1;
+      (world.teamTournamentHistory[id] ??= []).unshift({
+        tournamentNo: tournament.number,
+        worldNo: world.number,
+        place: placements[id].place,
+        result: placements[id].result,
+        roundName: placements[id].roundName,
+        championId,
+        completedAt: tournament.completedAt
+      });
+    }
+    world.completedTournaments.unshift({
+      id: tournament.id,
+      number: tournament.number,
+      championId,
+      runnerUpId,
+      startedAt: tournament.startedAt,
+      completedAt: tournament.completedAt,
+      matchCount: tournament.roundMatches.length + world.matchHistory.filter((m) => m.tournamentNo === tournament.number).length - tournament.roundMatches.length,
+      teamCount: tournament.entrants.length,
+      placements
+    });
+    return;
+  }
+  scheduleRound(world, tournament, winners);
+}
+export function stepMatch(inputWorld) {
+  const world = clone(inputWorld);
+  const match = world.liveMatch;
+  if (!match) return { world, finished: false, record: null };
+  const home = world.teams[match.homeId];
+  const away = world.teams[match.awayId];
+  if (match.minute === 0) emit(match, "commentary", "Both sides settle into their shape.");
+  match.minute += 1;
+  const strengthEdge = clamp((home.elo - away.elo) / 600, -0.35, 0.35);
+  const homeHasBall = randomNext(match) < clamp(0.5 + strengthEdge * 0.16 + 0.025, 0.34, 0.68);
+  const attackStats = homeHasBall ? match.homeStats : match.awayStats;
+  const defenceStats = homeHasBall ? match.awayStats : match.homeStats;
+  const attackingClub = CLUB_BY_ID[homeHasBall ? match.homeId : match.awayId];
+  attackStats.possessionTicks += 1;
+  const passes = 1 + Math.floor(randomNext(match) * 5);
+  attackStats.passes += passes;
+  attackStats.accuratePasses += Math.round(passes * (0.75 + randomNext(match) * 0.19));
+  if (randomNext(match) < 0.15) defenceStats.tackles += 1;
+  if (randomNext(match) < 0.11) defenceStats.fouls += 1;
+  if (randomNext(match) < 0.03) attackStats.corners += 1;
+  if (randomNext(match) < 0.027) {
+    defenceStats.yellowCards += 1;
+    emit(match, "card", "A yellow card is shown after a late challenge.");
+  }
+  if (randomNext(match) < 0.0016) {
+    defenceStats.redCards += 1;
+    emit(match, "card", "Red card! The defending side will finish with ten.");
+  }
+
+  const minuteInHalf = match.minute <= 45 ? match.minute : match.minute - 45;
+  const stoppage = match.minute === 45 || match.minute === 90;
+  const shotChance = clamp(0.18 + strengthEdge * (homeHasBall ? 0.025 : -0.025), 0.13, 0.23);
+  if (randomNext(match) < shotChance) {
+    attackStats.shots += 1;
+    const xg = 0.025 + randomNext(match) * 0.24;
+    attackStats.xg += xg;
+    const onTarget = randomNext(match) < clamp(0.34 + strengthEdge * 0.07, 0.27, 0.43);
+    if (onTarget) attackStats.shotsOnTarget += 1;
+    const goalChance = clamp(xg * 1.45 + (homeHasBall ? strengthEdge : -strengthEdge) * 0.025, 0.015, 0.43);
+    if (randomNext(match) < goalChance) {
+      if (homeHasBall) match.homeScore += 1;
+      else match.awayScore += 1;
+      emit(match, "goal", "GOAL! " + attackingClub.name + " score. " + match.homeScore + "–" + match.awayScore + ".");
+    } else if (onTarget) {
+      emit(match, "chance", attackingClub.name + " test the goalkeeper, who holds firm.");
+    } else {
+      emit(match, "chance", attackingClub.name + " fire narrowly wide.");
+    }
+  } else if (randomNext(match) < 0.055) {
+    emit(match, "commentary", attackingClub.name + " build patiently, looking for a gap.");
+  }
+
+  if (match.minute === 45) {
+    emit(match, "halftime", "Half-time: " + match.homeScore + "–" + match.awayScore + ".");
+    match.phase = "half-time";
+  } else if (match.minute === 46) {
+    emit(match, "commentary", "The second half is under way.");
+    match.phase = "second-half";
+  } else if (match.minute === 90) {
+    emit(match, "commentary", "Ninety minutes are up. The referee checks the watch.");
+    match.phase = match.homeScore === match.awayScore ? "extra-time" : "full-time";
+  }
+
+  if (match.minute >= 90 && match.homeScore !== match.awayScore) {
+    emit(match, "fulltime", "Full-time: " + match.homeScore + "–" + match.awayScore + ". " + attackingClub.name + " progress.");
+    const record = finishMatch(world, match);
+    completeRound(world);
+    return { world, finished: true, record };
+  }
+  if (match.minute === 90 && match.homeScore === match.awayScore) {
+    emit(match, "commentary", "The tie is level. We are going to extra time.");
+    match.phase = "extra-time";
+  }
+  if (match.minute >= 120) {
+    if (match.homeScore === match.awayScore) {
+      simulatePenalties(match);
+    }
+    emit(match, "fulltime", "The match is over: " + match.homeScore + "–" + match.awayScore +
+      (match.penaltyScore ? " (penalties " + match.penaltyScore.home + "–" + match.penaltyScore.away + ")." : "."));
+    const record = finishMatch(world, match);
+    completeRound(world);
+    return { world, finished: true, record };
+  }
+  if (match.minute === 105) {
+    emit(match, "commentary", "Half-time in extra time.");
+    match.phase = "extra-time-second-half";
+  }
+  if (match.minute === 106) emit(match, "commentary", "The final period of extra time begins.");
+  return { world, finished: false, record: null };
+}
+export function simulateRest(inputWorld) {
+  let world = clone(inputWorld);
+  const records = [];
+  let guard = 0;
+  while (world.liveMatch && guard < 130) {
+    const result = stepMatch(world);
+    world = result.world;
+    if (result.record) records.push(result.record);
+    guard += 1;
+  }
+  return { world, records };
+}
+export function getHistoryHighlights(world) {
+  const records = world.matchHistory ?? [];
+  const biggestWin = [...records].sort((a, b) =>
+    (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
+    ((b.homeScore + b.awayScore) - (a.homeScore + a.awayScore))
+  )[0] ?? null;
+  const biggestUpset = [...records].sort((a, b) => b.upsetProbability - a.upsetProbability)[0] ?? null;
+  const mostGoals = [...records].sort((a, b) =>
+    ((b.homeScore + b.awayScore) - (a.homeScore + a.awayScore))
+  )[0] ?? null;
+  return { biggestWin, biggestUpset, mostGoals };
+}
+export function createNewWorldFrom(currentWorld) {
+  const archives = [...(currentWorld.archives ?? []), currentWorld];
+  return { active: createWorld(currentWorld.number + 1), archives };
+}
+export function serializeSave(world, archives = []) {
+  return { schemaVersion: SAVE_SCHEMA, active: world, archives };
+}
+export function hydrateSave(value) {
+  if (!value || value.schemaVersion !== SAVE_SCHEMA || !value.active?.teams) return null;
+  const active = value.active;
+  if (!active.completedTournaments) active.completedTournaments = [];
+  if (!active.matchHistory) active.matchHistory = [];
+  if (!active.teamTournamentHistory) active.teamTournamentHistory = {};
+  if (!active.archives) active.archives = [];
+  return { active, archives: value.archives ?? [] };
+}
