@@ -885,20 +885,21 @@ export function getComebackPressure(homeElo, awayElo, homeScore, awayScore, minu
   const margin = Math.abs(homeScore - awayScore);
   const gapScale = clamp(Math.abs(baseGap) / 600, 0.25, 1.25);
 
-  // A one-goal underdog lead gets late-match pressure in regulation, then
-  // the pressure is reset for most of extra time and returns for the closing
-  // five minutes. Match minute 120 is included before full-time is recorded.
-  if (margin === 1) {
-    const lateRegulation = minute >= 80 && minute <= 90;
+  // One-goal leads trigger from 80'; two-goal leads trigger from 75'.
+  // Both receive a fresh late-extra-time push from 115' through full-time,
+  // with pressure paused from 91' to 114'. Two-goal leads apply more pressure.
+  if (margin === 1 || margin === 2) {
+    const startMinute = margin === 2 ? 75 : 80;
+    const lateRegulation = minute >= startMinute && minute <= 90;
     const lateExtraTime = minute >= 115 && minute <= 120;
     if (!lateRegulation && !lateExtraTime) return 0;
-    return Math.round(95 * gapScale);
+    const intensity = margin === 2 ? 190 : 95;
+    return Math.round(intensity * gapScale);
   }
 
   // Keep the existing immediate comeback response for a three-goal underdog
   // lead (and stronger) unchanged.
   const steps = Math.min(4, Math.max(0, margin - 2));
-  if (steps === 0) return 0;
   return Math.min(300, Math.round(steps * 95 * gapScale));
 }
 
