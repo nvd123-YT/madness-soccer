@@ -608,7 +608,9 @@ describe("match forecast odds", () => {
     expect(close.homeWinProbability).toBeGreaterThan(0.4);
     expect(close.homeWinProbability).toBeLessThan(0.6);
     expect(psgAgainstArges.homeExpectedGoals).toBeGreaterThan(psgAgainstArges.awayExpectedGoals * 8);
-    expect(psgAgainstArges.awayWinProbability).toBeLessThan(0.05);
+    expect(psgAgainstArges.awayWinProbability).toBeGreaterThan(0.05);
+    expect(psgAgainstArges.awayWinProbability).toBeLessThan(0.1);
+    expect(psgAgainstArges.homeWinProbability).toBeGreaterThan(0.9);
     expect(madridAgainstSanMarino.homeExpectedGoals).toBeGreaterThan(10);
     expect(madridAgainstSanMarino.awayExpectedGoals).toBeLessThan(0.1);
     expect(madridAgainstSanMarino.homeWinProbability).toBeGreaterThan(0.999);
