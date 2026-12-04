@@ -469,6 +469,34 @@ describe("tournament variety", () => {
   });
 });
 
+describe("match-day variance and blowout tails", () => {
+  it("allows a much stronger visiting side to win by seven or more at Ibrox", () => {
+    const awayScores = [];
+    const homeScores = [];
+    for (let seed = 61000; seed < 61140; seed += 1) {
+      const world = startTournament(createWorld(seed));
+      const fixture = world.currentTournament.roundMatches[0];
+      fixture.homeId = "scotland-rangers";
+      fixture.awayId = "england-liverpool";
+      const record = simulateFixture(world, fixture.id).record;
+      expect(record).not.toBeNull();
+      homeScores.push(record.homeScore);
+      awayScores.push(record.awayScore);
+    }
+    expect(Math.max(...awayScores)).toBeGreaterThanOrEqual(7);
+    expect(awayScores.some((score, index) => score >= 7 && homeScores[index] <= 1)).toBe(true);
+    expect(awayScores.some((score, index) => score <= homeScores[index])).toBe(true);
+  }, 30000);
+
+  it("uses the same match-day variance in the pre-match forecast", () => {
+    const close = predictMatchOutcome(1700, 1700);
+    const awayFavourite = predictMatchOutcome(1638, 1950);
+    expect(close.homeWinProbability).toBeGreaterThan(close.awayWinProbability);
+    expect(awayFavourite.homeWinProbability).toBeGreaterThan(0.01);
+    expect(awayFavourite.awayWinProbability).toBeGreaterThan(awayFavourite.homeWinProbability);
+  });
+});
+
 describe("home advantage", () => {
   it("gives the home side a small edge in the forecast without overwhelming equal teams", () => {
     const equalStrength = predictMatchOutcome(1700, 1700);
@@ -485,8 +513,8 @@ describe("match forecast odds", () => {
     const madridAgainstSanMarino = predictMatchOutcome(1998, 960);
     expect(close.homeWinProbability).toBeGreaterThan(0.4);
     expect(close.homeWinProbability).toBeLessThan(0.6);
-    expect(psgAgainstArges.homeExpectedGoals).toBeGreaterThan(psgAgainstArges.awayExpectedGoals * 30);
-    expect(psgAgainstArges.awayWinProbability).toBeLessThan(0.01);
+    expect(psgAgainstArges.homeExpectedGoals).toBeGreaterThan(psgAgainstArges.awayExpectedGoals * 8);
+    expect(psgAgainstArges.awayWinProbability).toBeLessThan(0.05);
     expect(madridAgainstSanMarino.homeExpectedGoals).toBeGreaterThan(10);
     expect(madridAgainstSanMarino.awayExpectedGoals).toBeLessThan(0.1);
     expect(madridAgainstSanMarino.homeWinProbability).toBeGreaterThan(0.999);
