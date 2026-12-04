@@ -285,10 +285,10 @@ describe("open tournament draws", () => {
   const ratings = Object.fromEntries(CLUBS.map((club) => [club.id, club.baseElo]));
   const expectedByeIds = [...CLUBS]
     .sort((a, b) => (b.baseElo - a.baseElo) || a.name.localeCompare(b.name))
-    .slice(0, 48)
+    .slice(0, 42)
     .map((club) => club.id);
 
-  it("puts only the 48 highest-ranked clubs through to the main bracket", () => {
+  it("gives the 42 highest-rated clubs the mathematically necessary byes", () => {
     const draw = createRoundDraw(ids, ratings, 20261204);
     expect(draw.roundName).toBe("Preliminary Round");
     expect(draw.targetNextRound).toBe(512);
@@ -956,12 +956,22 @@ describe("UEFA-style association coefficients", () => {
   it("awards a draw to both clubs and half match points in the preliminary round", () => {
     const englandId = CLUBS.find(club => club.association === "England").id;
     const scotlandId = CLUBS.find(club => club.association === "Scotland").id;
-    const record = {
+    const preliminaryDraw = {
       id: "coefficient-prelim", worldId: "coefficient-test-world", worldNo: 1, tournamentNo: 2,
       homeId: englandId, awayId: scotlandId, homeScore: 1, awayScore: 1,
       penaltyScore: {home:5,away:4}, roundName: "Preliminary Round", playedAt: "2026-12-04T12:00:00.000Z"
     };
-    const table = getAssociationCoefficientRankings([record]);
+    // A completed final in the same cup makes this a completed coefficient
+    // season, while ensuring England and Scotland only contribute their
+    // preliminary-round draw points to the values asserted below.
+    const liechtensteinClub = CLUB_BY_ID["liechtenstein-fc-vaduz"].id;
+    const otherLiechtensteinClub = CLUB_BY_ID["liechtenstein-fc-balzers"].id;
+    const final = {
+      id: "coefficient-final-completes-season", worldId: "coefficient-test-world", worldNo: 1, tournamentNo: 2,
+      homeId: liechtensteinClub, awayId: otherLiechtensteinClub, homeScore: 1, awayScore: 0,
+      roundName: "Final", playedAt: "2026-12-04T12:30:00.000Z"
+    };
+    const table = getAssociationCoefficientRankings([preliminaryDraw, final]);
     expect(table.find(row => row.association === "England").currentSeasonCoefficient).toBe(0.010);
     expect(table.find(row => row.association === "Scotland").currentSeasonCoefficient).toBe(0.083);
   });
