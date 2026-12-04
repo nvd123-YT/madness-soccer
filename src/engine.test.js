@@ -119,7 +119,7 @@ describe("starting Elo calibration", () => {
     expect(CLUB_BY_ID["denmark-br-ndby-if"].baseElo).toBe(1575);
     expect(CLUB_BY_ID["gibraltar-lincoln-red-imps-fc"].baseElo).toBe(1349);
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
-    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1007);
+    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
     expect(CLUB_BY_ID["san-marino-sp-tre-penne"].baseElo).toBe(1004);
     expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1131)).toBe(true);
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].leaguePosition).toBe(1);
