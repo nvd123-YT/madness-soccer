@@ -463,6 +463,30 @@ export function predictMatchOutcome(homeElo, awayElo) {
   };
 }
 
+export function getTournamentRoundHistory(world, tournamentNo = world.currentTournament?.number) {
+  const records = [...(world.matchHistory ?? [])]
+    .filter((record) =>
+      Number(record.tournamentNo) === Number(tournamentNo) && record.roundName
+    )
+    .sort((a, b) =>
+      (new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime()) ||
+      String(a.id).localeCompare(String(b.id))
+    );
+  const grouped = new Map();
+  for (const record of records) {
+    if (!grouped.has(record.roundName)) grouped.set(record.roundName, []);
+    grouped.get(record.roundName).push({
+      ...record,
+      status: "played",
+      recordId: record.id
+    });
+  }
+  return [...grouped.entries()].map(([roundName, fixtures]) => ({
+    roundName,
+    fixtures
+  }));
+}
+
 export function getUpsetLeaderboard(records = []) {
   return records
     .map((record) => {
@@ -473,7 +497,7 @@ export function getUpsetLeaderboard(records = []) {
           : null;
       return severity === null ? null : { ...record, upsetProbability: severity };
     })
-    .filter((record) => record && record.upsetProbability >= 50)
+    .filter((record) => record && record.upsetProbability > 50)
     .sort((a, b) =>
       (b.upsetProbability - a.upsetProbability) ||
       (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
