@@ -78,7 +78,7 @@ The San Marino 2025/26 final league table and championship are reflected in the 
 
 - Club strength: [ClubElo snapshot, 4 December 2026](https://clubelo.com/2026-12-04).
 - San Marino championship: [FSGC confirms Tre Fiori as 2025/26 champions](https://www.fsgc.sm/en/single-news/league-tre-fiori-make-it-nine-scudetto-returns-yellow-and-blue-after-six-years/2162); [2025/26 final table](https://www.forebet.com/en/san-marino/campionato/standing/2025-2026).
-- Club crests: [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), MIT License; [football-logos.cc](https://football-logos.cc/license/), used with the site's visible attribution requirements.
+- Club crests: [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), MIT License; [football-logos.cc](https://football-logos.cc/license/), used with the site's visible attribution requirements; FK Vora uses a [CC0 1.0 Wikimedia Commons file](https://commons.wikimedia.org/wiki/File:Fk_vora_2.png). RSCA Futures shares the parent RSC Anderlecht crest because a distinct badge was not located.
 - Belgian second-tier table: [Challenger Pro League standings](https://footbleu.com/en/competition/challenger-pro-league-145/classement/), snapshot 29 November 2026.
 - Turkish second-tier table: [Turkish Football Federation league table](https://www.tff.org/?pageID=142), snapshot 4 December 2026.
 - The source URLs, confidence flag, division average, and table-position snapshot are retained on each club record in `src/data/clubs.json`.
