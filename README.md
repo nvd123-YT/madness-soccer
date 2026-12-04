@@ -27,6 +27,8 @@ A giant European club knockout tournament simulator. Every team in the loaded fi
 
 - Global dashboard and current tournament progress.
 - Live match centre with minute-by-minute commentary, goals, cards, shots, possession, xG, passing, tackles, fouls and corners, plus 0.5x–4x speed controls.
+- Match dominance scales non-linearly with Elo gaps: huge mismatches can produce huge scorelines, while close matches keep normal football score distributions.
+- Reset all data clears every saved world, archive and result in the browser, then starts a blank fresh world.
 - Instantly simulate an individual fixture, or simulate the rest of the round.
 - View full statistics, Elo changes and the event log for any completed match.
 - Reset the current tournament without wiping earlier completed cups or the rest of the world.
@@ -59,7 +61,7 @@ The simulator saves automatically in the browser where it is used. Use **Export 
 
 ## Club crests and source quality
 
-The club schema includes verified `logoUrl` links for 567 clubs, matched by exact normalized club name against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), a 4,700+ SVG collection released under the MIT License. Each mapped crest retains its `logoSource`; where there is no unambiguous match, the interface displays a club monogram instead of guessing. Rating data records whether the seed is an individual ClubElo value, a division-average estimate, or a domestic-table adjustment; roster sources and verification links remain with each club.
+The club schema includes verified `logoUrl` links for 837 clubs, matched by exact normalized club name against the country folders in [JoseArroyave/football-logos](https://github.com/JoseArroyave/football-logos), a 4,700+ SVG collection released under the MIT License. Additional country-specific aliases are used where club names differ from the SVG filename (including accents, abbreviations and reserve-team suffixes). Each mapped crest retains its `logoSource`; where there is no unambiguous match, the interface displays a club monogram instead of guessing. Rating data records whether the seed is an individual ClubElo value, a division-average estimate, or a domestic-table adjustment; roster sources and verification links remain with each club.
 
 The San Marino 2025/26 final league table and championship are reflected in the starting ratings. The FSGC confirms Tre Fiori as champions on 26 April 2026, and the entire division is capped at 1,010 Elo.
 

@@ -510,10 +510,13 @@ function stepMatchMutable(world) {
   match.minute += 1;
 
   const eloDifference = home.elo - away.elo;
+  // A 600–1,000 Elo gap must create a very visible on-pitch mismatch.
+  // The old model capped every advantage at 0.45 and possession at 70%,
+  // making PSG/Real Madrid play like only modest favourites against minnows.
   const homePossessionShare = clamp(
-    1 / (1 + 10 ** (-eloDifference / 700)) + 0.025,
-    0.30,
-    0.70
+    1 / (1 + 10 ** (-(eloDifference + 25) / 500)),
+    0.08,
+    0.92
   );
   const homeHasBall = randomNext(match) < homePossessionShare;
   const attackingId = homeHasBall ? match.homeId : match.awayId;
@@ -523,35 +526,39 @@ function stepMatchMutable(world) {
   const attackingClub = CLUB_BY_ID[attackingId];
   const attackStats = homeHasBall ? match.homeStats : match.awayStats;
   const defenceStats = homeHasBall ? match.awayStats : match.homeStats;
-  const attackEdge = clamp((attackingTeam.elo - defendingTeam.elo) / 900, -0.45, 0.45);
+  const attackEdge = attackingTeam.elo - defendingTeam.elo;
+  const qualityEdge = Math.tanh(attackEdge / 600);
+  const shotVolumeMultiplier = 2 ** clamp(attackEdge / 700, -2, 2);
+  const shotQualityMultiplier = 2 ** clamp(attackEdge / 850, -1.5, 1.5);
 
   attackStats.possessionTicks += 1;
-  const passes = 2 + Math.floor(randomNext(match) * 6);
+  const passes = 4 + Math.floor(randomNext(match) * 7);
   attackStats.passes += passes;
-  attackStats.accuratePasses += Math.round(passes * clamp(0.76 + attackEdge * 0.06 + randomNext(match) * 0.16, 0.62, 0.96));
-  if (randomNext(match) < 0.16) defenceStats.tackles += 1;
-  if (randomNext(match) < 0.085) defenceStats.fouls += 1;
-  if (randomNext(match) < 0.035) attackStats.corners += 1;
+  attackStats.accuratePasses += Math.round(passes * clamp(0.75 + qualityEdge * 0.075 + randomNext(match) * 0.12, 0.62, 0.97));
+  if (randomNext(match) < 0.13) defenceStats.tackles += 1;
+  if (randomNext(match) < 0.075) defenceStats.fouls += 1;
+  if (randomNext(match) < 0.055) attackStats.corners += 1;
 
   if (randomNext(match) < 0.026) {
     defenceStats.yellowCards += 1;
     emit(match, "card", "A yellow card is shown after a late challenge.");
   }
-  if (randomNext(match) < 0.0013) {
+  if (randomNext(match) < 0.00045) {
     defenceStats.redCards += 1;
     emit(match, "card", "Red card! The defending side will finish with ten.");
   }
 
-  // A stronger side sees more of the ball and creates better chances, but
-  // single-match variance remains large enough for genuine giant-killings.
-  const shotChance = clamp(0.235 + attackEdge * 0.055, 0.16, 0.27);
+  // Better teams gain more possessions, create more attempts, and generate
+  // higher-quality shots. Extreme gaps can produce genuinely huge scorelines.
+  // Results remain random, but a 600-Elo mismatch should not behave like a coin flip.
+  const shotChance = clamp(0.19 * shotVolumeMultiplier, 0.025, 0.58);
   if (randomNext(match) < shotChance) {
     attackStats.shots += 1;
-    const xg = clamp(0.02 + randomNext(match) * 0.14 + attackEdge * 0.018, 0.012, 0.25);
+    const xg = clamp(0.125 * shotQualityMultiplier * (0.85 + randomNext(match) * 0.30), 0.008, 0.48);
     attackStats.xg += xg;
-    const onTarget = randomNext(match) < clamp(0.33 + attackEdge * 0.09, 0.24, 0.47);
+    const onTarget = randomNext(match) < clamp(0.31 + qualityEdge * 0.11, 0.15, 0.50);
     if (onTarget) attackStats.shotsOnTarget += 1;
-    const goalChance = clamp(xg * (0.98 + attackEdge * 0.12), 0.008, 0.34);
+    const goalChance = clamp(xg * (0.90 + randomNext(match) * 0.20), 0.006, 0.48);
 
     if (randomNext(match) < goalChance) {
       if (homeHasBall) match.homeScore += 1;

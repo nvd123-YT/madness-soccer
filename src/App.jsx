@@ -4,7 +4,7 @@ import {
   nextScheduledFixture, stepMatch, simulateRest, simulateRound, simulateFixture, resetTournament,
   rankTeams, getHistoryHighlights, createNewWorldFrom, serializeSave, hydrateSave
 } from "./engine";
-import { loadSave, saveSave } from "./storage";
+import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
 
 const NAV = [
@@ -214,8 +214,37 @@ export default function App() {
     setArchives(result.archives);
     setAutoPlay(false);
     setSelectedClubId(null);
+    setSelectedMatchId(null);
     setActiveTab("overview");
     setToast("New world created. Previous rankings and tournament history are archived.");
+  };
+  const resetAllData = async () => {
+    if (!window.confirm("RESET ALL DATA? This permanently deletes the current world, every archived world, all tournaments, every match result and all saved statistics in this browser. Export a backup first if you want to keep anything. Continue?")) return;
+    setAutoPlay(false);
+    setSaveStatus("saving");
+    try {
+      const cleared = await clearSave();
+      if (cleared === "failed") throw new Error("The browser did not allow the saved data to be cleared.");
+      const freshWorld = createWorld(1);
+      const persisted = await saveSave(serializeSave(freshWorld, []));
+      setWorld(freshWorld);
+      setArchives([]);
+      setSelectedClubId(null);
+      setSelectedMatchId(null);
+      setRankSearch("");
+      setClubSearch("");
+      setMatchSearch("");
+      setShowAllHistory(false);
+      setMatchLimit(48);
+      setActiveTab("overview");
+      setSaveStatus(persisted === "failed" ? "failed" : "saved");
+      setToast(persisted === "failed"
+        ? "Data reset in memory, but the browser could not save the clean new world."
+        : "All simulator data cleared. You are starting from a completely fresh world.");
+    } catch (error) {
+      setSaveStatus("failed");
+      setToast(error.message || "Could not clear all saved simulator data.");
+    }
   };
   const exportSave = () => {
     const payload = serializeSave(world, archives);
@@ -291,7 +320,10 @@ export default function App() {
     <footer className="footer">
       <div><span className="footer-emblem">M</span><span>THE MADNESS SOCCER SIMULATOR</span></div>
       <span>{TOTAL_CLUBS.toLocaleString()} CLUBS · ONE TROPHY · INFINITE POSSIBILITIES</span>
-      <button onClick={beginNewWorld}>Start a new world ↗</button>
+      <div className="footer-actions">
+        <button onClick={beginNewWorld}>Start a new world ↗</button>
+        <button className="reset-all-button" onClick={resetAllData}>Reset all data ⟲</button>
+      </div>
     </footer>
 
     {selectedClub && <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} onOpenMatch={openMatch} onClose={() => setSelectedClubId(null)} />}

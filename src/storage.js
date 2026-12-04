@@ -59,3 +59,30 @@ export async function saveSave(value) {
     }
   }
 }
+
+
+export async function clearSave() {
+  let databaseCleared = false;
+  let fallbackCleared = false;
+  try {
+    const db = await openDatabase();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+    databaseCleared = true;
+  } catch (error) {
+    console.warn("Could not clear IndexedDB simulator data.", error);
+  }
+  try {
+    localStorage.removeItem(FALLBACK_KEY);
+    fallbackCleared = true;
+  } catch (error) {
+    console.warn("Could not clear local fallback simulator data.", error);
+  }
+  return databaseCleared ? "indexeddb" : fallbackCleared ? "local" : "failed";
+}

@@ -187,3 +187,33 @@ describe("small-association preliminary and open qualifying rounds", () => {
     }
   });
 });
+
+
+describe("Elo gap match dominance", () => {
+  it("gives an elite club overwhelming possession, shot volume and xG against a microstate team", () => {
+    const world=startTournament(createWorld(20261205));
+    const fixture=world.currentTournament.roundMatches[0];
+    fixture.homeId="spain-real-madrid";
+    fixture.awayId="san-marino-san-marino-academy-u22";
+    const result=simulateFixture(world,fixture.id);
+    expect(result.record).not.toBeNull();
+    expect(result.record.eloBefore.home-result.record.eloBefore.away).toBeGreaterThan(1_000);
+    expect(result.record.homeStats.possessionTicks).toBeGreaterThan(75);
+    expect(result.record.homeStats.shots).toBeGreaterThan(result.record.awayStats.shots*8);
+    expect(result.record.homeStats.xg).toBeGreaterThan(result.record.awayStats.xg*8);
+    expect(result.record.homeScore).toBeGreaterThan(result.record.awayScore);
+    expect(result.record.homeScore).toBeGreaterThanOrEqual(6);
+  });
+
+  it("makes a 600-point favourite create materially more expected goals than a weaker opponent", () => {
+    const world=startTournament(createWorld(20261206));
+    const fixture=world.currentTournament.roundMatches[0];
+    fixture.homeId="france-paris-saint-germain";
+    fixture.awayId="romania-fc-arges";
+    const record=simulateFixture(world,fixture.id).record;
+    expect(record.eloBefore.home-record.eloBefore.away).toBeGreaterThan(600);
+    expect(record.homeStats.shots).toBeGreaterThan(record.awayStats.shots*4);
+    expect(record.homeStats.xg).toBeGreaterThan(record.awayStats.xg*5);
+    expect(record.homeScore).toBeGreaterThan(record.awayScore);
+  });
+});
