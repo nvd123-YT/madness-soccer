@@ -989,11 +989,19 @@ function stepMatchMutable(world) {
     attackStats.shots += 1;
     const xg = clamp(0.125 * shotQualityMultiplier * (0.85 + randomNext(match) * 0.30), 0.008, 0.48);
     attackStats.xg += xg;
-    const onTarget = randomNext(match) < clamp(0.31 + qualityEdge * 0.11, 0.15, 0.50);
+    const onTargetChance = clamp(0.31 + qualityEdge * 0.11, 0.15, 0.50);
+    const onTarget = randomNext(match) < onTargetChance;
     if (onTarget) attackStats.shotsOnTarget += 1;
-    const goalChance = clamp(xg * (0.90 + randomNext(match) * 0.20), 0.006, 0.48);
 
-    if (randomNext(match) < goalChance) {
+    // A goal must be a shot on target. Convert the per-shot xG into a
+    // conditional finishing probability so overall expected goals stay close
+    // to xG rather than becoming artificially lower after this correction.
+    const finishingMultiplier = 0.90 + randomNext(match) * 0.20;
+    const goalChance = onTarget
+      ? clamp((xg * finishingMultiplier) / onTargetChance, 0.006, 0.98)
+      : 0;
+
+    if (onTarget && randomNext(match) < goalChance) {
       if (homeHasBall) match.homeScore += 1;
       else match.awayScore += 1;
       emit(match, "goal", "GOAL! " + attackingClub.name + " score. " + match.homeScore + "–" + match.awayScore + ".");
