@@ -60,6 +60,18 @@ describe("club field and ranking", () => {
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(570);
   });
 
+
+  it("refreshes full country tables where ClubElo lists the clubs", () => {
+    expect(CLUB_BY_ID["cyprus-ac-omonia"].baseElo).toBe(1624);
+    expect(CLUB_BY_ID["bulgaria-pfc-ludogorets-razgrad"].baseElo).toBe(1562);
+    expect(CLUB_BY_ID["bulgaria-pfc-levski-sofia"].baseElo).toBe(1579);
+    expect(CLUB_BY_ID["romania-cfr-1907-cluj-napoca"].baseElo).toBe(1524);
+    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
+    expect(CLUB_BY_ID["san-marino-sp-la-fiorita"].baseElo).toBe(1099);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(575);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
@@ -82,10 +94,10 @@ describe("starting Elo calibration", () => {
     expect(CLUB_BY_ID["germany-bayern-munich"].baseElo).toBe(2027);
     expect(CLUB_BY_ID["denmark-br-ndby-if"].baseElo).toBe(1575);
     expect(CLUB_BY_ID["gibraltar-lincoln-red-imps-fc"].baseElo).toBe(1349);
-    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(1010);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
     expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1007);
     expect(CLUB_BY_ID["san-marino-sp-tre-penne"].baseElo).toBe(1004);
-    expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1010)).toBe(true);
+    expect(CLUBS.filter(club=>club.associationId==="san-marino").every(club=>club.baseElo<=1131)).toBe(true);
     expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].leaguePosition).toBe(1);
   });
 
