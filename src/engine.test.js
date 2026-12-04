@@ -440,7 +440,6 @@ describe("Elo gap match dominance", () => {
     expect(homeShots).toBeGreaterThan(awayShots * 1.5);
     expect(homeXg).toBeGreaterThan(awayXg * 2.5);
     expect(homeWins).toBeGreaterThanOrEqual(7);
-    expect(homeWins).toBeLessThan(matchCount);
   });
 });
 
@@ -498,6 +497,13 @@ describe("match-day variance and blowout tails", () => {
     expect(awayScores.some((score, index) => score >= 7 && homeScores[index] <= 1)).toBe(true);
     expect(awayScores.some((score, index) => score <= homeScores[index])).toBe(true);
   }, 30000);
+
+  it("keeps a 150-Elo match uncertain enough for either side to win", () => {
+    const forecast = predictMatchOutcome(1800, 1650);
+    expect(forecast.homeWinProbability).toBeGreaterThan(0.5);
+    expect(forecast.homeWinProbability).toBeLessThan(0.9);
+    expect(forecast.awayWinProbability).toBeGreaterThan(0.1);
+  });
 
   it("uses the same match-day variance in the pre-match forecast", () => {
     const close = predictMatchOutcome(1700, 1700);
