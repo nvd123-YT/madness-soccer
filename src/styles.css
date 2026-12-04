@@ -713,3 +713,84 @@ a { color: var(--lime); }
   .coefficient-panel .ranking-table-wrap { overflow-x:auto; }
   .coefficient-table { min-width:760px; }
 }
+
+
+/* Association and league full-page navigation */
+.association-link { display:inline-flex; align-items:center; gap:7px; border:0; padding:0; background:transparent; color:var(--text); text-align:left; font:600 11px var(--display); cursor:pointer; }
+.association-link span { color:var(--lime); font:10px var(--mono); opacity:.65; }
+.association-link:hover { color:var(--lime); }
+.league-overview-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.league-page-tabs { display:flex; align-items:center; gap:7px; overflow-x:auto; border-bottom:1px solid var(--line); padding:0 0 10px; scrollbar-width:thin; }
+.league-page-tabs button { flex:0 0 auto; padding:10px 15px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--muted); font:600 10px var(--mono); letter-spacing:.04em; cursor:pointer; }
+.league-page-tabs button:hover { color:var(--text); border-color:rgba(196,243,109,.35); }
+.league-page-tabs button.active { border-color:var(--lime); background:rgba(196,243,109,.09); color:var(--lime); }
+.league-section-panel { min-width:0; padding:22px; }
+.league-context-note { display:flex; flex-direction:column; gap:5px; padding:13px 15px; margin:0 0 17px; border-left:2px solid var(--lime); background:rgba(196,243,109,.055); border-radius:0 8px 8px 0; }
+.league-context-note strong { font:600 11px var(--display); color:var(--text); }
+.league-context-note span { font-size:10px; line-height:1.6; color:var(--muted); }
+.league-team-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.league-team-card { min-width:0; display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.018); color:var(--text); text-align:left; cursor:pointer; transition:border-color .15s,background .15s; }
+.league-team-card:hover { border-color:rgba(196,243,109,.5); background:rgba(196,243,109,.045); }
+.league-team-main { min-width:0; display:flex; flex-direction:column; gap:5px; }
+.league-team-main strong { font:600 13px var(--display); overflow-wrap:anywhere; }
+.league-team-main small { color:var(--muted); font:8px var(--mono); }
+.league-team-rating { display:flex; flex-direction:column; align-items:flex-end; gap:3px; white-space:nowrap; }
+.league-team-rating strong { color:var(--lime); font:700 17px var(--mono); }
+.league-team-rating small { color:var(--muted); font:8px var(--mono); }
+.league-ranking-table-wrap { overflow-x:auto; }
+.league-team-ranking-table { min-width:760px; }
+.league-coefficient-highlight { display:grid; grid-template-columns:170px minmax(0,1fr); gap:20px; padding:18px; margin:10px 0 18px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.018); }
+.league-coefficient-rank { display:flex; flex-direction:column; gap:5px; padding-right:18px; border-right:1px solid var(--line); }
+.league-coefficient-rank span,.league-coefficient-values span { color:var(--muted); font:8px var(--mono); letter-spacing:.08em; }
+.league-coefficient-rank strong { color:var(--lime); font:700 36px var(--display); }
+.league-coefficient-rank small { color:var(--lime); letter-spacing:.05em; }
+.league-coefficient-values { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:center; }
+.league-coefficient-values > div { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.league-coefficient-values strong { color:var(--text); font:600 19px var(--mono); }
+.league-mini-ranking { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:10px; }
+.league-mini-ranking button { display:grid; grid-template-columns:34px minmax(0,1fr) 75px auto; align-items:center; gap:7px; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:7px; background:transparent; color:var(--muted); text-align:left; cursor:pointer; }
+.league-mini-ranking button:hover,.league-mini-ranking button.selected { border-color:var(--lime); background:rgba(196,243,109,.055); }
+.league-mini-ranking button span { font:9px var(--mono); }
+.league-mini-ranking button strong { color:var(--text); font:600 10px var(--display); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.league-mini-ranking button small { color:var(--lime); font-size:9px; white-space:nowrap; }
+.league-mini-ranking button b { color:var(--text); font:9px var(--mono); text-align:right; }
+.league-results-list { display:flex; flex-direction:column; border-top:1px solid var(--line); }
+.league-result-row { display:grid; grid-template-columns:155px minmax(0,1fr) auto; align-items:center; gap:16px; padding:13px 4px; border-bottom:1px solid rgba(230,244,232,.06); }
+.league-result-meta { display:flex; flex-direction:column; gap:5px; }
+.league-result-meta strong { color:var(--soft); font:8px var(--mono); letter-spacing:.04em; }
+.league-result-meta small { color:var(--muted); font:8px var(--mono); }
+.club-profile-page .club-profile { width:100%; height:auto; max-height:none; overflow:visible; padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:none; }
+.club-profile-page .profile-hero { padding-top:0; }
+.club-profile-page .profile-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.club-profile-page .profile-section { padding-top:22px; padding-bottom:22px; }
+.club-profile-page .profile-source { padding-bottom:5px; }
+@media(max-width:1050px) {
+  .league-overview-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .league-team-grid { grid-template-columns:1fr; }
+  .league-mini-ranking { grid-template-columns:1fr; }
+}
+@media(max-width:760px) {
+  .league-overview-metrics { grid-template-columns:1fr 1fr; }
+  .league-coefficient-highlight { grid-template-columns:1fr; }
+  .league-coefficient-rank { border-right:0; border-bottom:1px solid var(--line); padding:0 0 12px; }
+  .league-coefficient-values { grid-template-columns:1fr 1fr; }
+  .league-result-row { grid-template-columns:1fr auto; gap:8px; }
+  .league-result-meta { grid-column:1 / -1; flex-direction:row; justify-content:space-between; }
+  .league-result-row .match-score { min-width:0; }
+  .club-profile-page .profile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .club-profile-page .profile-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:520px) {
+  .league-overview-metrics { grid-template-columns:1fr; }
+  .league-page-tabs button { padding:9px 11px; }
+  .league-team-card { grid-template-columns:40px minmax(0,1fr) auto; gap:8px; padding:10px; }
+  .league-team-main strong { font-size:11px; }
+  .league-team-rating strong { font-size:14px; }
+  .league-coefficient-values { grid-template-columns:1fr; }
+  .league-mini-ranking button { grid-template-columns:28px minmax(0,1fr) 62px auto; }
+  .club-profile-page .club-profile { padding:14px; }
+  .club-profile-page .profile-hero { grid-template-columns:58px minmax(0,1fr); gap:10px; padding-right:0; }
+  .club-profile-page .profile-rank { grid-column:2; align-items:flex-start; }
+  .club-profile-page .profile-intro h2 { font-size:20px; }
+  .club-profile-page .rating-context { grid-template-columns:1fr; }
+}
