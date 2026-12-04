@@ -40,7 +40,17 @@ const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 // the real Elo gap for extreme mismatches, preserving huge blowouts.
 const effectiveMatchDifference = (difference) => {
   const magnitude = Math.abs(difference);
-  const scaled = magnitude * (0.66 + 0.30 * (1 - Math.exp(-magnitude / 650)));
+  // Keep ordinary and medium-sized favourites credible without letting a
+  // modest Elo lead snowball into an implausibly one-sided chance supply.
+  // Match-day form remains independent and unchanged, so underdogs retain
+  // (and gain) upset routes rather than having their variance suppressed.
+  const moderateScale = magnitude * (0.50 + 0.18 * (1 - Math.exp(-magnitude / 500)));
+  // Restore the previous curve smoothly for truly elite-vs-minnow mismatches.
+  // The transition is flat at both ends to avoid a rating-threshold cliff.
+  const originalScale = magnitude * (0.66 + 0.30 * (1 - Math.exp(-magnitude / 650)));
+  const transition = clamp((magnitude - 600) / 500, 0, 1);
+  const blend = transition * transition * (3 - 2 * transition);
+  const scaled = moderateScale + (originalScale - moderateScale) * blend;
   return Math.sign(difference) * scaled;
 };
 
