@@ -7537,7 +7537,7 @@
       "baseRating": 48,
       "baseElo": 1422,
       "initialElo": 1422,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/liechtenstein/700x700/vaduz.49fa78ff.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1537,
       "ratingConfidence": "individual",
@@ -7545,7 +7545,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 12,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/liechtenstein/vaduz/",
+      "logoMatch": "Exact Vaduz club crest, Liechtenstein source page"
     },
     {
       "id": "poland-piast-gliwice",
