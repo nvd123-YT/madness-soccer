@@ -518,6 +518,7 @@ const truncateCoefficient = (value) => Math.floor((value + 1e-9) * 1000) / 1000;
  */
 export function getAssociationCoefficientRankings(records = [], clubs = CLUBS) {
   const associationSizes = new Map();
+  const clubById = new Map(clubs.map(club => [club.id, club]));
   for (const club of clubs) {
     associationSizes.set(club.association, (associationSizes.get(club.association) ?? 0) + 1);
   }
@@ -551,8 +552,8 @@ export function getAssociationCoefficientRankings(records = [], clubs = CLUBS) {
   const seasonRows = selectedSeasons.map((season) => {
     const points = new Map([...associationSizes.keys()].map(association => [association, 0]));
     for (const record of season.records) {
-      const home = clubs.find(club => club.id === record.homeId);
-      const away = clubs.find(club => club.id === record.awayId);
+      const home = clubById.get(record.homeId);
+      const away = clubById.get(record.awayId);
       if (!home || !away) continue;
       const qualifying = /preliminary|qualifying|play[ -]?off/i.test(record.roundName ?? "");
       const winPoints = qualifying ? 1 : 2;
@@ -642,7 +643,7 @@ export function getAllTimeClubRecords(records = [], completedTournaments = [], c
     winRate: item.matches ? item.wins / item.matches * 100 : 0
   }));
   const top = (key, minimumMatches = 0) => values
-    .filter(item => item.matches >= minimumMatches)
+    .filter(item => item.matches >= minimumMatches && item[key] > 0)
     .sort((a,b) => (b[key] - a[key]) || (b.wins - a.wins) || a.clubId.localeCompare(b.clubId))
     .slice(0,10);
   return {
@@ -1067,10 +1068,11 @@ export function getHistoryHighlights(world) {
     (totalStat(b,"yellowCards")+totalStat(b,"redCards"))-(totalStat(a,"yellowCards")+totalStat(a,"redCards"))
   )[0] ?? null;
   const mostCorners = [...records].sort((a,b) => totalStat(b,"corners")-totalStat(a,"corners"))[0] ?? null;
-  const mostPenalties = [...records].sort((a,b) =>
-    (Number(b.penaltyScore?.home ?? 0)+Number(b.penaltyScore?.away ?? 0)) -
-    (Number(a.penaltyScore?.home ?? 0)+Number(a.penaltyScore?.away ?? 0))
-  )[0] ?? null;
+  const mostPenalties = [...records].filter(record => record.penaltyScore)
+    .sort((a,b) =>
+      (Number(b.penaltyScore.home ?? 0)+Number(b.penaltyScore.away ?? 0)) -
+      (Number(a.penaltyScore.home ?? 0)+Number(a.penaltyScore.away ?? 0))
+    )[0] ?? null;
   return {biggestWin,biggestHomeWin,biggestAwayWin,biggestUpset,mostGoals,mostTeamGoals,mostShots,highestXg,mostCards,mostCorners,mostPenalties};
 }
 
