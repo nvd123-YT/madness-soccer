@@ -506,3 +506,5 @@ a { color: var(--lime); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.fixture-actions { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 600px) { .fixture-actions { width: 100%; flex-direction: column; } .fixture-actions button { width: 100%; } }
