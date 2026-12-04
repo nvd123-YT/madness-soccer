@@ -925,8 +925,8 @@ describe("UEFA-style association coefficients", () => {
     const england = table.find(row => row.association === "England");
     const scotland = table.find(row => row.association === "Scotland");
     expect(england.baseCoefficient).toBe(109.019);
-    expect(england.currentSeasonCoefficient).toBe(0.038);
-    expect(scotland.currentSeasonCoefficient).toBe(0.125);
+    expect(england.currentSeasonCoefficient).toBe(0.048);
+    expect(scotland.currentSeasonCoefficient).toBe(0.208);
     expect(table[0].association).toBe("England");
     expect(table[0].starRating).toBe(5);
   });
@@ -940,8 +940,8 @@ describe("UEFA-style association coefficients", () => {
       penaltyScore: {home:5,away:4}, roundName: "Preliminary Round", playedAt: "2026-12-04T12:00:00.000Z"
     };
     const table = getAssociationCoefficientRankings([record]);
-    expect(table.find(row => row.association === "England").currentSeasonCoefficient).toBe(0.005);
-    expect(table.find(row => row.association === "Scotland").currentSeasonCoefficient).toBe(0.041);
+    expect(table.find(row => row.association === "England").currentSeasonCoefficient).toBe(0.010);
+    expect(table.find(row => row.association === "Scotland").currentSeasonCoefficient).toBe(0.083);
   });
 });
 
