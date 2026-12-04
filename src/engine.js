@@ -3,7 +3,7 @@ import pack from "./data/clubs.json";
 export const CLUBS = pack.clubs;
 export const CLUB_BY_ID = Object.fromEntries(CLUBS.map((club) => [club.id, club]));
 export const TOTAL_CLUBS = CLUBS.length;
-export const SAVE_SCHEMA = 1;
+export const SAVE_SCHEMA = 2;
 
 const clone = (value) => structuredClone(value);
 const emptyMatchStats = () => ({
@@ -123,36 +123,63 @@ function stageName(count) {
   };
   return names[count] || ("Round of " + count);
 }
-function scheduleRound(world, tournament, entrants) {
+export function createRoundDraw(entrants, eloById, seed) {
+  const random = makeRandom(seed);
   const count = entrants.length;
-  const random = makeRandom(world.seed + tournament.number * 7919 + tournament.roundNo * 104729 + world.matchHistory.length);
   let byes = [];
   let pairings = [];
+  let roundName;
+  let targetNextRound;
 
   if (count > 2 && (count & (count - 1)) !== 0) {
-    const target = 2 ** Math.floor(Math.log2(count));
-    const byeCount = 2 * target - count;
-    const ranked = [...entrants].sort((a, b) => world.teams[b].elo - world.teams[a].elo);
+    // The preliminary round is determined ONLY by current ranking.
+    // Highest-ranked clubs receive the mathematically necessary byes;
+    // every remaining club is shuffled before pairings are made.
+    targetNextRound = 2 ** Math.floor(Math.log2(count));
+    const byeCount = 2 * targetNextRound - count;
+    const ranked = [...entrants].sort((a, b) =>
+      (Number(eloById[b]) - Number(eloById[a])) || String(a).localeCompare(String(b))
+    );
     byes = ranked.slice(0, byeCount);
-    const preliminary = shuffled(ranked.slice(byeCount), random);
-    for (let i = 0; i < preliminary.length; i += 2) {
-      pairings.push([preliminary[i], preliminary[i + 1]]);
+    const preliminaryDraw = shuffled(ranked.slice(byeCount), random);
+    for (let i = 0; i < preliminaryDraw.length; i += 2) {
+      pairings.push([preliminaryDraw[i], preliminaryDraw[i + 1]]);
     }
-    tournament.roundName = "Preliminary Round";
-    tournament.targetNextRound = target;
+    roundName = "Preliminary Round";
   } else {
+    // All later rounds are open draws: no Elo seeding, country protection,
+    // bracket protection, or alphabetical ordering.
     const draw = shuffled(entrants, random);
-    for (let i = 0; i < draw.length; i += 2) pairings.push([draw[i], draw[i + 1]]);
-    tournament.roundName = stageName(count);
-    tournament.targetNextRound = count / 2;
+    for (let i = 0; i < draw.length; i += 2) {
+      pairings.push([draw[i], draw[i + 1]]);
+    }
+    roundName = stageName(count);
+    targetNextRound = count / 2;
   }
 
+  return { byes, pairings, roundName, targetNextRound };
+}
+function scheduleRound(world, tournament, entrants) {
+  const seed = hashSeed(
+    world.id + ":" + tournament.number + ":" + (tournament.roundNo + 1) +
+    ":" + world.matchHistory.length + ":" + entrants.join("|")
+  );
+  const draw = createRoundDraw(
+    entrants,
+    Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, team.elo])),
+    seed
+  );
+
   tournament.roundNo += 1;
-  tournament.entrants = [...entrants];
-  tournament.byes = byes;
-  tournament.roundMatches = pairings.map(([homeId, awayId], index) => ({
+  tournament.currentEntrants = [...entrants];
+  tournament.byes = draw.byes;
+  tournament.roundName = draw.roundName;
+  tournament.targetNextRound = draw.targetNextRound;
+  tournament.roundMatches = draw.pairings.map(([homeId, awayId], index) => ({
     id: tournament.id + "-R" + tournament.roundNo + "-M" + (index + 1),
-    homeId, awayId, status: "scheduled"
+    homeId,
+    awayId,
+    status: "scheduled"
   }));
 }
 export function startTournament(inputWorld) {
@@ -163,6 +190,7 @@ export function startTournament(inputWorld) {
     id: world.id + "-cup-" + number,
     number,
     entrants: CLUBS.map((club) => club.id),
+    currentEntrants: CLUBS.map((club) => club.id),
     roundNo: 0,
     roundName: "Preparing draw",
     roundMatches: [],
@@ -335,13 +363,16 @@ function finishMatch(world, match) {
 
 function completeRound(world) {
   const tournament = world.currentTournament;
+  if (!tournament) return;
   const winners = [...tournament.byes];
   const losers = [];
+
   for (const fixture of tournament.roundMatches) {
     if (fixture.status !== "played") return;
     winners.push(fixture.winnerId);
     losers.push(fixture.homeId === fixture.winnerId ? fixture.awayId : fixture.homeId);
   }
+
   const remaining = winners.length;
   for (const id of losers) {
     tournament.eliminated[id] = {
@@ -350,32 +381,46 @@ function completeRound(world) {
       eliminatedAt: new Date().toISOString()
     };
   }
+
   if (winners.length === 1) {
     const championId = winners[0];
     const finalFixture = tournament.roundMatches[0];
     const runnerUpId = finalFixture.homeId === championId ? finalFixture.awayId : finalFixture.homeId;
     tournament.championId = championId;
     tournament.completedAt = new Date().toISOString();
+
     const placements = {};
+    // entrants is the immutable full tournament field. It is never replaced
+    // by the current round's survivors, so every club receives a final record.
     for (const id of tournament.entrants) {
       const eliminated = tournament.eliminated[id];
-      placements[id] = id === championId ? { place: 1, result: "Champion", roundName: "Winner" }
-        : id === runnerUpId ? { place: 2, result: "Runner-up", roundName: "Final" }
-        : { place: (eliminated?.remainingTeams ?? 2) + 1, result: "Eliminated", roundName: eliminated?.roundName ?? "Unknown" };
+      const placement = id === championId
+        ? { place: 1, result: "Champion", roundName: "Winner" }
+        : id === runnerUpId
+          ? { place: 2, result: "Runner-up", roundName: "Final" }
+          : {
+              place: (eliminated?.remainingTeams ?? 2) + 1,
+              result: "Eliminated",
+              roundName: eliminated?.roundName ?? "Unknown"
+            };
+      placements[id] = placement;
+
       const team = world.teams[id];
+      if (!team) continue;
       team.stats.tournaments += 1;
       if (id === championId) team.stats.titles += 1;
       if (id === championId || id === runnerUpId) team.stats.finals += 1;
       (world.teamTournamentHistory[id] ??= []).unshift({
         tournamentNo: tournament.number,
         worldNo: world.number,
-        place: placements[id].place,
-        result: placements[id].result,
-        roundName: placements[id].roundName,
+        place: placement.place,
+        result: placement.result,
+        roundName: placement.roundName,
         championId,
         completedAt: tournament.completedAt
       });
     }
+
     world.completedTournaments.unshift({
       id: tournament.id,
       number: tournament.number,
@@ -383,53 +428,69 @@ function completeRound(world) {
       runnerUpId,
       startedAt: tournament.startedAt,
       completedAt: tournament.completedAt,
-      matchCount: tournament.roundMatches.length + world.matchHistory.filter((m) => m.tournamentNo === tournament.number).length - tournament.roundMatches.length,
+      matchCount: world.matchHistory.filter((m) => m.tournamentNo === tournament.number).length,
       teamCount: tournament.entrants.length,
       placements
     });
     return;
   }
+
   scheduleRound(world, tournament, winners);
 }
 export function stepMatch(inputWorld) {
   const world = clone(inputWorld);
   const match = world.liveMatch;
   if (!match) return { world, finished: false, record: null };
+
   const home = world.teams[match.homeId];
   const away = world.teams[match.awayId];
   if (match.minute === 0) emit(match, "commentary", "Both sides settle into their shape.");
   match.minute += 1;
-  const strengthEdge = clamp((home.elo - away.elo) / 600, -0.35, 0.35);
-  const homeHasBall = randomNext(match) < clamp(0.5 + strengthEdge * 0.16 + 0.025, 0.34, 0.68);
+
+  const eloDifference = home.elo - away.elo;
+  const homePossessionShare = clamp(
+    1 / (1 + 10 ** (-eloDifference / 700)) + 0.025,
+    0.30,
+    0.70
+  );
+  const homeHasBall = randomNext(match) < homePossessionShare;
+  const attackingId = homeHasBall ? match.homeId : match.awayId;
+  const defendingId = homeHasBall ? match.awayId : match.homeId;
+  const attackingTeam = world.teams[attackingId];
+  const defendingTeam = world.teams[defendingId];
+  const attackingClub = CLUB_BY_ID[attackingId];
   const attackStats = homeHasBall ? match.homeStats : match.awayStats;
   const defenceStats = homeHasBall ? match.awayStats : match.homeStats;
-  const attackingClub = CLUB_BY_ID[homeHasBall ? match.homeId : match.awayId];
+  const attackEdge = clamp((attackingTeam.elo - defendingTeam.elo) / 900, -0.45, 0.45);
+
   attackStats.possessionTicks += 1;
-  const passes = 1 + Math.floor(randomNext(match) * 5);
+  const passes = 2 + Math.floor(randomNext(match) * 6);
   attackStats.passes += passes;
-  attackStats.accuratePasses += Math.round(passes * (0.75 + randomNext(match) * 0.19));
-  if (randomNext(match) < 0.15) defenceStats.tackles += 1;
-  if (randomNext(match) < 0.11) defenceStats.fouls += 1;
-  if (randomNext(match) < 0.03) attackStats.corners += 1;
-  if (randomNext(match) < 0.027) {
+  attackStats.accuratePasses += Math.round(passes * clamp(0.76 + attackEdge * 0.06 + randomNext(match) * 0.16, 0.62, 0.96));
+  if (randomNext(match) < 0.16) defenceStats.tackles += 1;
+  if (randomNext(match) < 0.085) defenceStats.fouls += 1;
+  if (randomNext(match) < 0.035) attackStats.corners += 1;
+
+  if (randomNext(match) < 0.026) {
     defenceStats.yellowCards += 1;
     emit(match, "card", "A yellow card is shown after a late challenge.");
   }
-  if (randomNext(match) < 0.0016) {
+  if (randomNext(match) < 0.0013) {
     defenceStats.redCards += 1;
     emit(match, "card", "Red card! The defending side will finish with ten.");
   }
 
-  const minuteInHalf = match.minute <= 45 ? match.minute : match.minute - 45;
-  const stoppage = match.minute === 45 || match.minute === 90;
-  const shotChance = clamp(0.18 + strengthEdge * (homeHasBall ? 0.025 : -0.025), 0.13, 0.23);
+  // A stronger side sees more of the ball and creates better chances, but
+  // single-match variance remains large enough for genuine giant-killings.
+  const shotChance = clamp(0.235 + attackEdge * 0.055, 0.16, 0.27);
   if (randomNext(match) < shotChance) {
     attackStats.shots += 1;
-    const xg = 0.025 + randomNext(match) * 0.24;
+    const xg = clamp(0.02 + randomNext(match) * 0.14 + attackEdge * 0.018, 0.012, 0.25);
     attackStats.xg += xg;
-    const onTarget = randomNext(match) < clamp(0.34 + strengthEdge * 0.07, 0.27, 0.43);
+    const onTarget = randomNext(match) < clamp(0.33 + attackEdge * 0.09, 0.24, 0.47);
     if (onTarget) attackStats.shotsOnTarget += 1;
-    const goalChance = clamp(xg * 1.45 + (homeHasBall ? strengthEdge : -strengthEdge) * 0.025, 0.015, 0.43);
+    const goalChance = clamp(xg * (0.98 + attackEdge * 0.12), 0.008, 0.34);
+
     if (randomNext(match) < goalChance) {
       if (homeHasBall) match.homeScore += 1;
       else match.awayScore += 1;
@@ -439,8 +500,14 @@ export function stepMatch(inputWorld) {
     } else {
       emit(match, "chance", attackingClub.name + " fire narrowly wide.");
     }
-  } else if (randomNext(match) < 0.055) {
-    emit(match, "commentary", attackingClub.name + " build patiently, looking for a gap.");
+  } else if (randomNext(match) < 0.065) {
+    const lines = [
+      attackingClub.name + " work the ball patiently through midfield.",
+      attackingClub.name + " look to stretch the defence down the flank.",
+      attackingClub.name + " are pressing high and forcing the issue.",
+      attackingClub.name + " recycle possession and try to find a passing lane."
+    ];
+    emit(match, "commentary", lines[Math.floor(randomNext(match) * lines.length)]);
   }
 
   if (match.minute === 45) {
@@ -449,36 +516,35 @@ export function stepMatch(inputWorld) {
   } else if (match.minute === 46) {
     emit(match, "commentary", "The second half is under way.");
     match.phase = "second-half";
-  } else if (match.minute === 90) {
-    emit(match, "commentary", "Ninety minutes are up. The referee checks the watch.");
-    match.phase = match.homeScore === match.awayScore ? "extra-time" : "full-time";
   }
 
-  if (match.minute >= 90 && match.homeScore !== match.awayScore) {
-    emit(match, "fulltime", "Full-time: " + match.homeScore + "–" + match.awayScore + ". " + attackingClub.name + " progress.");
-    const record = finishMatch(world, match);
-    completeRound(world);
-    return { world, finished: true, record };
-  }
-  if (match.minute === 90 && match.homeScore === match.awayScore) {
+  // A level score after 90 minutes triggers the full 30 minutes of extra time.
+  // Scoring during extra time does not prematurely terminate the match.
+  if (match.minute === 90) {
+    if (match.homeScore !== match.awayScore) {
+      emit(match, "fulltime", "Full-time: " + match.homeScore + "–" + match.awayScore + ".");
+      const record = finishMatch(world, match);
+      completeRound(world);
+      return { world, finished: true, record };
+    }
     emit(match, "commentary", "The tie is level. We are going to extra time.");
     match.phase = "extra-time";
-  }
-  if (match.minute >= 120) {
-    if (match.homeScore === match.awayScore) {
-      simulatePenalties(match);
-    }
-    emit(match, "fulltime", "The match is over: " + match.homeScore + "–" + match.awayScore +
-      (match.penaltyScore ? " (penalties " + match.penaltyScore.home + "–" + match.penaltyScore.away + ")." : "."));
-    const record = finishMatch(world, match);
-    completeRound(world);
-    return { world, finished: true, record };
   }
   if (match.minute === 105) {
     emit(match, "commentary", "Half-time in extra time.");
     match.phase = "extra-time-second-half";
   }
   if (match.minute === 106) emit(match, "commentary", "The final period of extra time begins.");
+
+  if (match.minute >= 120) {
+    if (match.homeScore === match.awayScore) simulatePenalties(match);
+    emit(match, "fulltime", "The match is over: " + match.homeScore + "–" + match.awayScore +
+      (match.penaltyScore ? " (penalties " + match.penaltyScore.home + "–" + match.penaltyScore.away + ")." : "."));
+    const record = finishMatch(world, match);
+    completeRound(world);
+    return { world, finished: true, record };
+  }
+
   return { world, finished: false, record: null };
 }
 export function simulateRest(inputWorld) {
