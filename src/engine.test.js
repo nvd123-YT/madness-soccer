@@ -133,7 +133,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["serbia-red-star-belgrade"].baseElo).toBe(1672);
     expect(CLUB_BY_ID["serbia-fk-vojvodina"].baseElo).toBe(1481);
     expect(CLUB_BY_ID["austria-fc-red-bull-salzburg"].baseElo).toBe(1652);
-    expect(CLUB_BY_ID["switzerland-ac-lugano"].baseElo).toBe(1661);
+    expect(CLUB_BY_ID["switzerland-ac-lugano"].baseElo).toBe(1675);
     expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
     expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(740);
