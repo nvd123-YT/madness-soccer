@@ -22021,7 +22021,7 @@
       "baseRating": 36,
       "baseElo": 1279,
       "initialElo": 1279,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/floriana.fd4545db.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1256,
       "ratingConfidence": "individual",
@@ -22029,7 +22029,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
       "powerTeamsInDivision": 12,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/floriana/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "andorra-penya-encarnada",
@@ -22547,14 +22550,17 @@
       "baseRating": 34,
       "baseElo": 1256,
       "initialElo": 1256,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/balzan.f615841d.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1256,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 12
+      "powerTeamsInDivision": 12,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/balzan/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "luxembourg-us-mondorf-les-bains",
@@ -22646,7 +22652,7 @@
       "baseRating": 33,
       "baseElo": 1251,
       "initialElo": 1251,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/marsaxlokk.257c657a.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1256,
       "ratingConfidence": "individual",
@@ -22654,7 +22660,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
       "powerTeamsInDivision": 12,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/marsaxlokk/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "montenegro-fk-bokelj",
@@ -22721,14 +22730,17 @@
       "baseRating": 33,
       "baseElo": 1248,
       "initialElo": 1248,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/gzira.273b4890.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1256,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 12
+      "powerTeamsInDivision": 12,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/gzira/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "malta-sliema-wanderers-fc",
@@ -22745,14 +22757,17 @@
       "baseRating": 33,
       "baseElo": 1248,
       "initialElo": 1248,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/sliema.ba9136f4.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1256,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 12
+      "powerTeamsInDivision": 12,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/sliema/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "malta-mosta-fc",
@@ -22769,14 +22784,17 @@
       "baseRating": 33,
       "baseElo": 1247,
       "initialElo": 1247,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/mosta.fd35bb3b.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1256,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
-      "powerTeamsInDivision": 12
+      "powerTeamsInDivision": 12,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/mosta/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "malta-birkirkara-fc",
@@ -22793,7 +22811,7 @@
       "baseRating": 33,
       "baseElo": 1244,
       "initialElo": 1244,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/birkirkara.b9029d86.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1256,
       "ratingConfidence": "individual",
@@ -22801,7 +22819,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 12,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/birkirkara/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "northern-ireland-carrick-rangers",
@@ -23094,7 +23115,7 @@
       "baseRating": 30,
       "baseElo": 1213,
       "initialElo": 1213,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/hibernians.bd471f35.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1256,
       "ratingConfidence": "individual",
@@ -23102,7 +23123,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 11,
       "powerTeamsInDivision": 12,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/hibernians/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "gibraltar-lynx-fc",
@@ -23618,7 +23642,7 @@
       "baseRating": 28,
       "baseElo": 1186,
       "initialElo": 1186,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/malta/700x700/valletta.f624c6f9.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1256,
       "ratingConfidence": "individual",
@@ -23626,7 +23650,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
       "powerTeamsInDivision": 12,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/malta/valletta/",
+      "logoMatch": "Exact club identity shown on source page"
     },
     {
       "id": "northern-ireland-cliftonville-fc",
