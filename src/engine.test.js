@@ -496,12 +496,34 @@ describe("Elo gap match dominance", () => {
 
 
 describe("underdog blowout control", () => {
-  it("does not interfere with one- or two-goal underdog leads", () => {
-    expect(getComebackPressure(1998, 1448, 0, 1)).toBe(0);
-    expect(getComebackPressure(1998, 1448, 0, 2)).toBe(0);
+  it("applies one-goal underdog pressure from the 80th minute through regulation full-time", () => {
+    expect(getComebackPressure(1998, 1448, 0, 1, 79)).toBe(0);
+    expect(getComebackPressure(1998, 1448, 0, 1, 80)).toBe(87);
+    expect(getComebackPressure(1998, 1448, 0, 1, 90)).toBe(87);
+    expect(getComebackPressure(1998, 1448, 0, 1, 91)).toBe(0);
   });
 
-  it("adds stronger-team comeback pressure only after a major underdog lead", () => {
+  it("resets one-goal pressure during extra time and restores it at minute 115", () => {
+    expect(getComebackPressure(1998, 1448, 0, 1, 91)).toBe(0);
+    expect(getComebackPressure(1998, 1448, 0, 1, 105)).toBe(0);
+    expect(getComebackPressure(1998, 1448, 0, 1, 114)).toBe(0);
+    expect(getComebackPressure(1998, 1448, 0, 1, 115)).toBe(87);
+    expect(getComebackPressure(1998, 1448, 0, 1, 120)).toBe(87);
+  });
+
+  it("applies the same late pressure when the home club is the underdog", () => {
+    expect(getComebackPressure(1448, 1998, 1, 0, 79)).toBe(0);
+    expect(getComebackPressure(1448, 1998, 1, 0, 80)).toBe(87);
+    expect(getComebackPressure(1448, 1998, 1, 0, 114)).toBe(0);
+    expect(getComebackPressure(1448, 1998, 1, 0, 115)).toBe(87);
+  });
+
+  it("does not apply one-goal late pressure to a two-goal underdog lead", () => {
+    expect(getComebackPressure(1998, 1448, 0, 2, 80)).toBe(0);
+    expect(getComebackPressure(1998, 1448, 0, 2, 115)).toBe(0);
+  });
+
+  it("adds stronger-team comeback pressure to a three-goal underdog lead at any minute", () => {
     expect(getComebackPressure(1998, 1448, 0, 3)).toBeGreaterThan(0);
     expect(getComebackPressure(1998, 1448, 0, 5)).toBeGreaterThan(
       getComebackPressure(1998, 1448, 0, 3)
