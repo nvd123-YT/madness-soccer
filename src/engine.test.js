@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CLUBS,
+  CLUB_BY_ID,
   TOTAL_CLUBS,
   calculateEloChange,
   createRoundDraw,
@@ -23,6 +24,26 @@ describe("club field and ranking", () => {
     expect(ranking[0].rank).toBe(1);
     expect(ranking.at(-1).rank).toBe(TOTAL_CLUBS);
     expect(ranking.every((row, index) => row.rank === index + 1)).toBe(true);
+  });
+});
+
+describe("starting Elo calibration", () => {
+  it("keeps elite, strong second-tier and microstate club strength separated", () => {
+    expect(CLUB_BY_ID["spain-real-madrid"].baseElo).toBe(1998);
+    expect(CLUB_BY_ID["germany-bayern-munich"].baseElo).toBe(2027);
+    expect(CLUB_BY_ID["denmark-br-ndby-if"].baseElo).toBe(1575);
+    expect(CLUB_BY_ID["gibraltar-lincoln-red-imps-fc"].baseElo).toBe(1349);
+    expect(CLUB_BY_ID["san-marino-ss-virtus"].baseElo).toBe(1131);
+    expect(CLUB_BY_ID["san-marino-sp-tre-fiori"].baseElo).toBe(964);
+  });
+
+  it("allows strong Championship clubs to sit in the same band as Belgium and Türkiye top-flight clubs", () => {
+    const championship = CLUBS.find((club) => club.associationId === "england" && club.competition === "Championship");
+    const belgianTopFlight = CLUBS.find((club) => club.associationId === "belgium" && club.tier === 1);
+    const turkishTopFlight = CLUBS.find((club) => club.associationId === "turkiye" && club.tier === 1);
+    expect(championship.leagueAverageElo).toBe(1613);
+    expect(belgianTopFlight.leagueAverageElo).toBe(1614);
+    expect(turkishTopFlight.leagueAverageElo).toBe(1606);
   });
 });
 
