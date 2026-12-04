@@ -454,7 +454,7 @@ describe("tournament variety", () => {
     }
     expect(finalists.size).toBeGreaterThanOrEqual(5);
     expect(finalPairs.some(([home, away]) =>
-      !([home, away].includes("spain-barcelona") && [home, away].includes("spain-real-madrid"))
+      !([home, away].includes("spain-fc-barcelona") && [home, away].includes("spain-real-madrid"))
     )).toBe(true);
   }, 30000);
 
