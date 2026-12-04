@@ -138,7 +138,8 @@ export function createRoundDraw(entrants, eloById, seed) {
     targetNextRound = 2 ** Math.floor(Math.log2(count));
     const byeCount = 2 * targetNextRound - count;
     const ranked = [...entrants].sort((a, b) =>
-      (Number(eloById[b]) - Number(eloById[a])) || String(a).localeCompare(String(b))
+      (Number(eloById[b]) - Number(eloById[a])) ||
+      String(CLUB_BY_ID[a]?.name ?? a).localeCompare(String(CLUB_BY_ID[b]?.name ?? b))
     );
     byes = ranked.slice(0, byeCount);
     const preliminaryDraw = shuffled(ranked.slice(byeCount), random);
