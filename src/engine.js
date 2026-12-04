@@ -463,6 +463,24 @@ export function predictMatchOutcome(homeElo, awayElo) {
   };
 }
 
+export function getUpsetLeaderboard(records = []) {
+  return records
+    .map((record) => {
+      const severity = Number.isFinite(record.upsetProbability)
+        ? Number(record.upsetProbability)
+        : Number.isFinite(record.winnerWinProbability)
+          ? 100 - Number(record.winnerWinProbability)
+          : null;
+      return severity === null ? null : { ...record, upsetProbability: severity };
+    })
+    .filter((record) => record && record.upsetProbability >= 50)
+    .sort((a, b) =>
+      (b.upsetProbability - a.upsetProbability) ||
+      (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
+      (new Date(b.playedAt).getTime() - new Date(a.playedAt).getTime())
+    );
+}
+
 function finishMatch(world, match) {
   const homeTeam = world.teams[match.homeId];
   const awayTeam = world.teams[match.awayId];
