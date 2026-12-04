@@ -520,3 +520,41 @@ describe("match forecast odds", () => {
     expect(madridAgainstSanMarino.homeWinProbability).toBeGreaterThan(0.999);
   });
 });
+
+
+describe("expanded dated ClubElo coverage", () => {
+  it("uses the 4 December 2026 ratings across more European leagues", () => {
+    const samples = {
+      "russia-fc-rodina-moscow":1520, "finland-fc-inter":1510,
+      "latvia-riga-fc":1484, "bosnia-herzegovina-fk-velez-mostar":1280,
+      "kazakhstan-kairat-almaty":1462, "armenia-fc-noah":1466,
+      "albania-fk-egnatia":1438, "north-macedonia-fk-skendija-79":1429,
+      "republic-of-ireland-shamrock-rovers-fc":1424, "kosovo-kf-drita":1412,
+      "faroe-islands-ki-klaksvik":1410, "lithuania-kauno-zalgiris":1393,
+      "georgia-fc-iberia-1999":1393, "moldova-fc-sheriff":1389,
+      "estonia-tallinna-fci-levadia":1374, "malta-hamrun-spartans":1364,
+      "wales-the-new-saints":1360, "gibraltar-lincoln-red-imps-fc":1349,
+      "luxembourg-fc-atert-bissen":1333, "montenegro-fk-sutjeska-niksic":1264,
+      "romania-fc-arges":1435, "bulgaria-pfc-levski-sofia":1579,
+      "ukraine-fc-shakhtar-donetsk":1670, "denmark-fc-k-benhavn":1671,
+      "czechia-ac-sparta-praha":1635, "croatia-dinamo-zagreb":1672,
+      "serbia-red-star-belgrade":1672, "poland-lech-poznan":1670,
+      "austria-fc-red-bull-salzburg":1652, "sweden-hammarby-if":1638,
+      "norway-fk-bod-glimt":1786, "greece-olympiakos-cfp":1743
+    };
+    for (const [id, elo] of Object.entries(samples)) {
+      expect(CLUB_BY_ID[id]).toMatchObject({
+        baseElo:elo, ratingConfidence:"individual",
+        ratingSource:"ClubElo 2026-12-04", ratingDate:"2026-12-04"
+      });
+    }
+  });
+
+  it("includes source-matched crests from three additional associations", () => {
+    const added = [
+      "estonia-tallinna-fc-flora", "cyprus-eny-digenis-ypsonas", "slovenia-nk-olimpija"
+    ];
+    expect(added.every(id => CLUB_BY_ID[id].logoSource === "JoseArroyave/football-logos (MIT)")).toBe(true);
+    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(922);
+  });
+});
