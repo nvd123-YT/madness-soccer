@@ -16525,7 +16525,7 @@
       "baseRating": 45,
       "baseElo": 1384,
       "initialElo": 1384,
-      "logoUrl": null,
+      "logoUrl": "https://raw.githubusercontent.com/JoseArroyave/football-logos/refs/heads/main/logos/belgium/RSC_Anderlecht.svg",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate and a small sourced league-table-position adjustment",
       "leaguePosition": 12,
       "tableSnapshot": "2026-11-29",
@@ -16535,7 +16535,10 @@
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": -4,
       "powerRankInDivision": 13,
-      "powerTeamsInDivision": 15
+      "powerTeamsInDivision": 15,
+      "logoSource": "JoseArroyave/football-logos (MIT; shared parent-club identity)",
+      "logoSourceUrl": "https://github.com/JoseArroyave/football-logos/blob/main/logos/belgium/RSC_Anderlecht.svg",
+      "logoMatch": "RSCA Futures uses the parent RSC Anderlecht crest; no separate badge was found"
     },
     {
       "id": "romania-steaua-bucuresti",
@@ -16578,14 +16581,17 @@
       "baseRating": 45,
       "baseElo": 1384,
       "initialElo": 1384,
-      "logoUrl": null,
+      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/8/82/Fk_vora_2.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1387,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "Wikimedia Commons (CC0 1.0)",
+      "logoSourceUrl": "https://commons.wikimedia.org/wiki/File:Fk_vora_2.png",
+      "logoMatch": "FK Vora crest; file is explicitly marked CC0 1.0 on Wikimedia Commons"
     },
     {
       "id": "albania-af-elbasani",
