@@ -366,13 +366,16 @@ function finishMatch(world, match) {
     fixture.recordId = record.id;
   }
   world.liveMatch = null;
-  addRankSnapshots(world, [match.homeId, match.awayId], "After " + match.roundName);
   return record;
 }
 
 function completeRound(world) {
   const tournament = world.currentTournament;
   if (!tournament) return;
+  if (!tournament.roundMatches.every((fixture) => fixture.status === "played")) return;
+  // Store a complete global ranking snapshot once per finished round, not
+  // hundreds of noisy half-round snapshots for teams that did not play.
+  addRankSnapshots(world, tournament.entrants, "After " + tournament.roundName);
   const winners = [...tournament.byes];
   const losers = [];
 
