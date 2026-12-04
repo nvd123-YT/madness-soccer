@@ -620,3 +620,14 @@ a { color: var(--lime); }
   .upset-main { grid-column:2; }
   .upset-details { grid-column:2; }
 }
+
+
+/* Tournament round archive */
+.round-history-tabs { display:flex; gap:7px; overflow-x:auto; padding:2px 0 12px; margin:0 0 10px; scrollbar-width:thin; }
+.round-history-tabs button { flex:0 0 auto; min-width:132px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--text-soft); padding:9px 11px; cursor:pointer; text-align:left; }
+.round-history-tabs button span { font:8px var(--mono); letter-spacing:.08em; color:var(--muted); }
+.round-history-tabs button strong { font:600 11px var(--display); white-space:nowrap; }
+.round-history-tabs button small { font:8px var(--mono); color:var(--muted); }
+.round-history-tabs button.active { border-color:var(--lime); background:rgba(190,239,100,.08); color:var(--text); }
+.round-history-tabs button.active span { color:var(--lime); }
+.round-history-tabs button:hover { border-color:var(--lime); }
