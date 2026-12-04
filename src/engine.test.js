@@ -139,6 +139,20 @@ describe("club field and ranking", () => {
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(740);
   });
 
+
+  it("verifies the latest Slovak, Latvian, Czech, Italian, German and Croatian country tables", () => {
+    expect(CLUB_BY_ID["slovakia-sk-slovan-bratislava"].baseElo).toBe(1543);
+    expect(CLUB_BY_ID["slovakia-msk-zilina"].baseElo).toBe(1467);
+    expect(CLUB_BY_ID["latvia-riga-fc"].baseElo).toBe(1499);
+    expect(CLUB_BY_ID["latvia-fc-rfs"].baseElo).toBe(1453);
+    expect(CLUB_BY_ID["czechia-fc-brno"].baseElo).toBe(1542);
+    expect(CLUB_BY_ID["italy-benevento"].baseElo).toBe(1558);
+    expect(CLUB_BY_ID["germany-karlsruher-sc"].baseElo).toBe(1551);
+    expect(CLUB_BY_ID["germany-spvgg-greuther-furth"].baseElo).toBe(1519);
+    expect(CLUB_BY_ID["croatia-nk-slaven-koprivnica"].baseElo).toBe(1415);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(775);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
