@@ -76,6 +76,8 @@ export default function App() {
   const [saveStatus, setSaveStatus] = useState("loading");
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedClubId, setSelectedClubId] = useState(null);
+  const [selectedAssociation, setSelectedAssociation] = useState(null);
+  const [leaguePageTab, setLeaguePageTab] = useState("teams");
   const [rankSearch, setRankSearch] = useState("");
   const [clubSearch, setClubSearch] = useState("");
   const [matchSearch, setMatchSearch] = useState("");
@@ -162,7 +164,17 @@ export default function App() {
     return CLUBS.filter((club) => club.name.toLowerCase().includes(q) || countryName(club).toLowerCase().includes(q) || club.competition.toLowerCase().includes(q));
   }, [clubSearch]);
 
-  const openClub = (id) => setSelectedClubId(id);
+  const openClub = (id) => {
+    setSelectedMatchId(null);
+    setSelectedClubId(id);
+  };
+  const openLeague = (association) => {
+    setSelectedClubId(null);
+    setSelectedMatchId(null);
+    setSelectedAssociation(association);
+    setLeaguePageTab("teams");
+    setActiveTab("league-rankings");
+  };
   const openMatch = (id) => { if (id) setSelectedMatchId(id); };
   const playFixture = (fixtureId) => {
     setWorld((current) => startMatch(current, fixtureId));
@@ -209,7 +221,7 @@ export default function App() {
     setMatchLimit(48);
     setMatchSearch("");
     setActiveTab("tournament");
-    setToast("The draw is ready. The 555 lowest-Elo clubs enter the preliminary round; the 421 highest-Elo clubs enter directly in Qualifying Round 2.");
+    setToast("The draw is ready. The 555 lowest-Elo clubs enter the preliminary round; the " + (TOTAL_CLUBS - 555) + " highest-Elo clubs enter directly in Qualifying Round 2.");
   };
   const beginNewWorld = () => {
     if (!window.confirm("Start a new world? This archives the current world's results and resets every club to its original base Elo.")) return;
@@ -218,6 +230,7 @@ export default function App() {
     setArchives(result.archives);
     setAutoPlay(false);
     setSelectedClubId(null);
+    setSelectedAssociation(null);
     setSelectedMatchId(null);
     setActiveTab("overview");
     setToast("New world created. Previous rankings and tournament history are archived.");
@@ -234,6 +247,7 @@ export default function App() {
       setWorld(freshWorld);
       setArchives([]);
       setSelectedClubId(null);
+      setSelectedAssociation(null);
       setSelectedMatchId(null);
       setRankSearch("");
       setClubSearch("");
@@ -272,6 +286,7 @@ export default function App() {
       setArchives(data.archives ?? []);
       setAutoPlay(false);
       setSelectedClubId(null);
+      setSelectedAssociation(null);
       setToast("World backup imported.");
     } catch {
       setToast("That file is not a valid Madness Soccer Simulator backup.");
@@ -283,12 +298,12 @@ export default function App() {
   return <div className="app-shell">
     <div className="noise-overlay" />
     <header className="topbar">
-      <button className="brand" onClick={() => setActiveTab("overview")} aria-label="Madness Soccer Simulator home">
+      <button className="brand" onClick={() => { setSelectedClubId(null); setSelectedAssociation(null); setActiveTab("overview"); }} aria-label="Madness Soccer Simulator home">
         <span className="brand-mark">M<span>⚽</span></span>
         <span className="brand-copy"><strong>THE MADNESS</strong><small>SOCCER SIMULATOR</small></span>
       </button>
       <nav className="main-nav" aria-label="Main navigation">
-        {NAV.map((item) => <button key={item.id} className={activeTab === item.id ? "active" : ""} onClick={() => setActiveTab(item.id)}>
+        {NAV.map((item) => <button key={item.id} className={activeTab === item.id ? "active" : ""} onClick={() => { setSelectedClubId(null); setSelectedAssociation(null); setActiveTab(item.id); }}>
           <span>{item.icon}</span>{item.label}
         </button>)}
       </nav>
@@ -301,30 +316,40 @@ export default function App() {
     </header>
 
     <main className="page-shell">
-      {activeTab === "overview" && <Overview
-        world={world} ranking={ranking} currentLeader={currentLeader} allCompleted={allCompleted}
-        highlights={highlights} onTab={setActiveTab} onClub={openClub} onStart={beginTournament}
-      />}
-      {activeTab === "tournament" && <TournamentPage
-        world={world} fixtures={fixtures} allFixtureCount={fixtures.length}
-        playedFixtures={playedFixtures} scheduledFixture={scheduledFixture}
-        matchSearch={matchSearch} setMatchSearch={setMatchSearch}
-        matchLimit={matchLimit} setMatchLimit={setMatchLimit}
-        autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed}
-        onStart={beginTournament} onPlay={playFixture}
-        onStep={advanceMinute} onSimulate={simulateMatchRest}
-        onSimulateFixture={simulateOneFixture} onSimulateRound={simulateCurrentRound}
-        onReset={resetCurrentTournament} onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
-      />}
-      {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
-      {activeTab === "league-rankings" && <LeagueRankingsPage ranking={leagueRanking} />}
-      {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} onClub={openClub} />}
-      {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} allCompleted={allCompleted} highlights={highlights} clubRecords={clubRecords} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
-      {activeTab === "biggest-wins" && <BiggestWinsPage records={allRecords} onClub={openClub} onOpenMatch={openMatch} />}
-      {activeTab === "upsets" && <UpsetsPage upsets={allUpsets} onClub={openClub} onOpenMatch={openMatch} />}
-      {activeTab === "settings" && <SettingsPage world={world} onDynamicElo={setDynamicElo} />}
+      {selectedClub
+        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
+        : selectedAssociation
+          ? <LeagueProfilePage
+              association={selectedAssociation} clubs={CLUBS} world={world} ranking={ranking}
+              allRecords={allRecords} leagueRanking={leagueRanking} tab={leaguePageTab}
+              setTab={setLeaguePageTab} onBack={() => setSelectedAssociation(null)}
+              onClub={openClub} onLeague={openLeague} onOpenMatch={openMatch}
+            />
+          : <>
+              {activeTab === "overview" && <Overview
+                world={world} ranking={ranking} currentLeader={currentLeader} allCompleted={allCompleted}
+                highlights={highlights} onTab={setActiveTab} onClub={openClub} onStart={beginTournament}
+              />}
+              {activeTab === "tournament" && <TournamentPage
+                world={world} fixtures={fixtures} allFixtureCount={fixtures.length}
+                playedFixtures={playedFixtures} scheduledFixture={scheduledFixture}
+                matchSearch={matchSearch} setMatchSearch={setMatchSearch}
+                matchLimit={matchLimit} setMatchLimit={setMatchLimit}
+                autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed}
+                onStart={beginTournament} onPlay={playFixture}
+                onStep={advanceMinute} onSimulate={simulateMatchRest}
+                onSimulateFixture={simulateOneFixture} onSimulateRound={simulateCurrentRound}
+                onReset={resetCurrentTournament} onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
+              />}
+              {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
+              {activeTab === "league-rankings" && <LeagueRankingsPage ranking={leagueRanking} onLeague={openLeague} />}
+              {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} onClub={openClub} />}
+              {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} allCompleted={allCompleted} highlights={highlights} clubRecords={clubRecords} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
+              {activeTab === "biggest-wins" && <BiggestWinsPage records={allRecords} onClub={openClub} onOpenMatch={openMatch} />}
+              {activeTab === "upsets" && <UpsetsPage upsets={allUpsets} onClub={openClub} onOpenMatch={openMatch} />}
+              {activeTab === "settings" && <SettingsPage world={world} onDynamicElo={setDynamicElo} />}
+            </>}
     </main>
-
     <footer className="footer">
       <div><span className="footer-emblem">M</span><span>THE MADNESS SOCCER SIMULATOR</span></div>
       <span>{TOTAL_CLUBS.toLocaleString()} CLUBS · ONE TROPHY · INFINITE POSSIBILITIES</span>
@@ -335,7 +360,6 @@ export default function App() {
       </div>
     </footer>
 
-    {selectedClub && <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} onOpenMatch={openMatch} onClose={() => setSelectedClubId(null)} />}
     {selectedMatch && <MatchDetailsModal record={selectedMatch} onClose={() => setSelectedMatchId(null)} onClub={openClub} />}
     {toast && <div className="toast"><span>✳</span>{toast}</div>}
   </div>;
@@ -579,7 +603,7 @@ function RankingsPage({ ranking, search, setSearch, onClub }) {
   </div>;
 }
 
-function LeagueRankingsPage({ ranking }) {
+function LeagueRankingsPage({ ranking, onLeague }) {
   const [search,setSearch] = useState("");
   const filtered = ranking.filter(row => row.association.toLowerCase().includes(search.trim().toLowerCase()));
   const top = ranking.slice(0,5);
@@ -599,7 +623,7 @@ function LeagueRankingsPage({ ranking }) {
       <div className="ranking-table-wrap"><table className="ranking-table coefficient-table"><thead><tr><th>RANK</th><th>ASSOCIATION</th><th>STAR TIER</th><th>CLUBS</th><th>UEFA 5-YEAR BASE</th><th>MADNESS · 5 CUPS</th><th>COMBINED</th></tr></thead><tbody>
         {filtered.map(row=><tr key={row.association}>
           <td className="rank-cell"><strong>#{row.rank}</strong></td>
-          <td><strong>{row.association}</strong></td>
+          <td><button className="association-link" onClick={() => onLeague(row.association)}>{row.association}<span>↗</span></button></td>
           <td><span className="coefficient-stars" title={row.starRating+" star tier"}>{row.stars}</span></td>
           <td className="base-cell">{fmt(row.clubCount)}</td>
           <td className="elo-cell">{row.baseCoefficient.toFixed(3)}</td>
@@ -617,6 +641,117 @@ function LeagueRankingsPage({ ranking }) {
       <p><strong>Progression:</strong> clubs that reach the Round of 16, quarter-finals, semi-finals and final receive a 1.5-point bonus at each stage (the UEFA Champions League bonus scale). Each tournament counts as one simulator season; the overlay adds the five most recent cups. Season coefficients are truncated, not rounded, to three decimal places.</p>
       <p className="quiet-note">The combined column is an illustrative game ranking: fixed UEFA baseline + Madness results. It is not used by UEFA for competition access or seeding.</p>
     </section>
+  </div>;
+}
+
+function LeagueProfilePage({ association, clubs, world, ranking, allRecords, leagueRanking, tab, setTab, onBack, onClub, onLeague, onOpenMatch }) {
+  const [resultSearch,setResultSearch] = useState("");
+  const teams = useMemo(() => clubs.filter(club => club.association === association), [clubs, association]);
+  const rankingById = useMemo(() => new Map(ranking.map(row => [row.club.id,row])), [ranking]);
+  const teamRows = teams.map(club => ({
+    club,
+    state:world.teams[club.id] ?? {elo:club.baseElo,stats:{matches:0,wins:0}},
+    global:rankingById.get(club.id)
+  }));
+  const teamRankRows = [...teamRows].sort((a,b)=>
+    (b.state.elo-a.state.elo) || a.club.name.localeCompare(b.club.name)
+  );
+  const associationRow = leagueRanking.find(row => row.association === association);
+  const ids = new Set(teams.map(club => club.id));
+  const allTeamResults = allRecords.filter(record => ids.has(record.homeId) || ids.has(record.awayId));
+  const results = allTeamResults.filter(record => {
+      const query = resultSearch.trim().toLowerCase();
+      if (!query) return true;
+      return [clubName(record.homeId),clubName(record.awayId),record.roundName,String(record.worldNo),String(record.tournamentNo)]
+        .join(" ").toLowerCase().includes(query);
+    })
+    .sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt));
+  const isLiechtenstein = association === "Liechtenstein";
+  const tabs = [
+    ["teams","Teams"],
+    ["team-rankings","Team rankings"],
+    ["league-ranking","League ranking"],
+    ["results","All results"]
+  ];
+  return <div className="page-stack league-profile-page">
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow">{isLiechtenstein ? "55TH UEFA ASSOCIATION · SWISS LEAGUE SYSTEM" : "UEFA ASSOCIATION · LEAGUE PROFILE"}</div>
+        <h1>{association} <em>football</em></h1>
+        <p>{isLiechtenstein
+          ? "Seven senior clubs. No domestic league: first teams compete in the Swiss pyramid, and the Liechtenstein Cup winner represents the association in Europe."
+          : "Every modeled senior club, current Elo standing, association coefficient and match result in one league hub."}</p>
+      </div>
+      <div className="heading-actions">
+        <span className="world-chip">{teams.length} modeled teams</span>
+        <button className="button-outline" onClick={onBack}>← All league rankings</button>
+      </div>
+    </div>
+    <div className="league-overview-metrics">
+      <Metric label="UEFA coefficient rank" value={associationRow ? "#"+associationRow.rank : "—"} detail="Among 55 associations"/>
+      <Metric label="Official five-year base" value={associationRow?.baseCoefficient.toFixed(3) ?? "—"} detail="UEFA 2026/27 snapshot"/>
+      <Metric label="Madness overlay" value={associationRow?.madnessCoefficient.toFixed(3) ?? "—"} detail="Five most recent simulator cups"/>
+      <Metric label="All-time team results" value={fmt(allTeamResults.length)} detail="Across current and archived worlds"/>
+    </div>
+    <nav className="league-page-tabs" aria-label={association+" page sections"}>
+      {tabs.map(([id,label])=><button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}>{label}</button>)}
+    </nav>
+    {tab === "teams" && <section className="panel league-section-panel">
+      <SectionTitle eyebrow="ALL REGISTERED FIRST TEAMS" title={isLiechtenstein?"Seven Liechtenstein senior clubs":"Clubs in the simulator field"} aside={<span className="muted-counter">{teams.length} teams</span>}/>
+      {isLiechtenstein && <div className="league-context-note"><strong>No Liechtenstein domestic league exists.</strong><span>These are the seven LFV senior member clubs and their actual Swiss competition levels for 2026/27. Reserve, youth and women's teams are intentionally not listed.</span></div>}
+      <div className="league-team-grid">
+        {teamRows.sort((a,b)=>a.club.name.localeCompare(b.club.name)).map(({club,state,global})=><button className="league-team-card" key={club.id} onClick={()=>onClub(club.id)}>
+          <ClubMark club={club} size="lg"/>
+          <span className="league-team-main"><strong>{club.name}</strong><small>{club.competition} · Tier {club.tier}</small><small>{club.ratingConfidence==="individual"?"Verified individual Elo":"Competition-tier Elo estimate"}</small></span>
+          <span className="league-team-rating"><strong>{fmt(state.elo)}</strong><small>ELO</small><small>WORLD #{global?.rank??"—"}</small></span>
+        </button>)}
+      </div>
+      {!teams.length && <EmptyState title="No clubs in this association" text="This association is included in the UEFA coefficient table but has no clubs in the current simulator field."/>}
+    </section>}
+    {tab === "team-rankings" && <section className="panel league-section-panel">
+      <SectionTitle eyebrow="CURRENT WORLD ELO" title={association+" team rankings"} aside={<span className="muted-counter">Sorted by current Elo</span>}/>
+      <div className="league-ranking-table-wrap"><table className="ranking-table league-team-ranking-table"><thead><tr><th>LEAGUE RANK</th><th>CLUB</th><th>COMPETITION</th><th>WORLD RANK</th><th>CURRENT ELO</th><th>START ELO</th><th>RATING SOURCE</th></tr></thead><tbody>
+        {teamRankRows.map(({club,state,global},index)=><tr key={club.id}>
+          <td className="rank-cell"><strong>#{index+1}</strong></td>
+          <td><button className="association-link" onClick={()=>onClub(club.id)}>{club.name}<span>↗</span></button></td>
+          <td className="base-cell">{club.competition}</td>
+          <td className="base-cell">#{global?.rank??"—"}</td>
+          <td className="elo-cell">{fmt(state.elo)}</td>
+          <td className="base-cell">{fmt(state.baseElo??club.baseElo)}</td>
+          <td className="base-cell">{club.ratingConfidence==="individual"?"ClubElo":"Tier estimate"}</td>
+        </tr>)}
+      </tbody></table></div>
+      {!teams.length && <EmptyState title="No team rankings available" text="This association has no clubs in the simulator field."/>}
+    </section>}
+    {tab === "league-ranking" && <section className="panel league-section-panel">
+      <SectionTitle eyebrow="UEFA FIVE-YEAR COEFFICIENT" title={association+" association ranking"} aside={<span className="muted-counter">2026/27 table</span>}/>
+      {associationRow ? <div className="league-coefficient-highlight">
+        <div className="league-coefficient-rank"><span>UEFA POSITION</span><strong>#{associationRow.rank}</strong><small>{associationRow.stars}</small></div>
+        <div className="league-coefficient-values">
+          <div><span>Official UEFA five-year coefficient</span><strong>{associationRow.baseCoefficient.toFixed(3)}</strong></div>
+          <div><span>Madness competition overlay</span><strong>{associationRow.madnessCoefficient.toFixed(3)}</strong></div>
+          <div><span>Combined in-app coefficient</span><strong>{associationRow.projectedCoefficient.toFixed(3)}</strong></div>
+        </div>
+      </div> : <EmptyState title="No coefficient row found" text="This association is not included in the current coefficient data."/>}
+      <p className="quiet-note">{isLiechtenstein
+        ? "FC Vaduz is Liechtenstein's European representative in the current season, but the association's UEFA entry is determined by the Liechtenstein Cup, not by a domestic league position. The other six senior clubs remain part of the senior-club field."
+        : "The official UEFA baseline is kept separate from the Madness simulator overlay. The combined value is an in-app ranking, not an official UEFA table."}</p>
+      <SectionTitle eyebrow="ALL ASSOCIATIONS" title="Full coefficient ladder"/>
+      <div className="league-mini-ranking">{leagueRanking.map(row=><button key={row.association} className={row.association===association?"selected":""} onClick={()=>onLeague(row.association)}>
+        <span>#{row.rank}</span><strong>{row.association}</strong><small>{row.stars}</small><b>{row.projectedCoefficient.toFixed(3)}</b>
+      </button>)}</div>
+    </section>}
+    {tab === "results" && <section className="panel league-section-panel">
+      <div className="ranking-toolbar"><div><div className="eyebrow">EVERY MATCH FEATURING A {association.toUpperCase()} CLUB</div><h2>All team results</h2></div>
+        <div className="search-box"><span>⌕</span><input value={resultSearch} onChange={event=>setResultSearch(event.target.value)} placeholder="Search club, opponent, world or round…"/></div>
+      </div>
+      {results.length ? <div className="league-results-list">{results.map(record=><div className="league-result-row" key={(record.worldId??record.worldNo)+"-"+record.id}>
+        <div className="league-result-meta"><strong>WORLD {record.worldNo??"—"} · CUP {record.tournamentNo??"—"}</strong><small>{record.roundName} · {dateFmt(record.playedAt)}</small></div>
+        <MatchScore record={record} compact onClub={onClub}/>
+        <button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Full stats ↗</button>
+      </div>)}</div> : <EmptyState title="No results yet" text="Completed matches involving these teams will appear here. Results from every world are included."/>}
+      {results.length>0 && <div className="table-footer"><span>{results.length} matching results</span><span>Current and archived worlds</span></div>}
+    </section>}
   </div>;
 }
 
@@ -847,7 +982,7 @@ function MatchDetailsModal({ record, onClose, onClub }) {
   </div>;
 }
 
-function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, onClose }) {
+function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, onLeague, onBack }) {
   const row=ranking.find(item=>item.club.id===club.id);
   const state=world.teams[club.id];
   const history=(world.teamTournamentHistory[club.id]??[]);
@@ -861,9 +996,12 @@ function ClubProfile({ club, world, archives, ranking, allRecords, onOpenMatch, 
   ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,12);
   const matches=allRecords.filter(record=>record.homeId===club.id||record.awayId===club.id).sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt)).slice(0,12);
   const winRate=state?.stats.matches?Math.round(state.stats.wins/state.stats.matches*100):0;
-  return <div className="modal-backdrop" onClick={onClose}>
-    <section className="club-profile" onClick={(event)=>event.stopPropagation()}>
-      <button className="modal-close" onClick={onClose} aria-label="Close club profile">×</button>
+  return <div className="page-stack club-profile-page">
+    <div className="page-heading">
+      <div><div className="eyebrow">FULL CLUB PROFILE · {club.association}</div><h1>{club.name}</h1><p>{club.competition} · {club.season} · {club.ratingConfidence==="individual"?"Individually rated club":"Competition-tier Elo estimate"}</p></div>
+      <div className="heading-actions"><button className="button-outline" onClick={onBack}>← Back</button><button className="button-primary" onClick={onLeague}>View {club.association} league ↗</button></div>
+    </div>
+    <section className="club-profile panel">
       <div className="profile-hero"><div className="profile-mark-wrap"><ClubMark club={club} size="xxl"/></div><div className="profile-intro"><span className="eyebrow">{club.association} · {club.competition}</span><h2>{club.name}</h2><p>{club.tier===1?"Top flight":"Tier "+club.tier} · {club.season} · {club.status.replaceAll("-"," ")}</p></div><div className="profile-rank"><span>WORLD RANK</span><strong>#{row?.rank??"—"}</strong><small>{fmt(state?.elo)} ELO</small></div></div>
       <div className="profile-grid">
         <Metric label="Current world rank" value={"#"+(row?.rank??"—")} detail={"World #"+world.number}/>
