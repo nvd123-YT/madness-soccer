@@ -556,14 +556,17 @@ export function getAssociationCoefficientRankings(records = [], clubs = CLUBS) {
       const away = clubById.get(record.awayId);
       if (!home || !away) continue;
       const qualifying = /preliminary|qualifying|play[ -]?off/i.test(record.roundName ?? "");
-      const winPoints = qualifying ? 1 : 2;
-      const drawPoints = qualifying ? 0.5 : 1;
+      // UEFA Annex D.7 adapts points for single-leg ties: 3/2/1
+      // for win/draw/loss, halved for qualifying and play-off matches.
+      const winPoints = qualifying ? 1.5 : 3;
+      const drawPoints = qualifying ? 1 : 2;
+      const lossPoints = qualifying ? 0.5 : 1;
       let homePoints = drawPoints;
       let awayPoints = drawPoints;
       if (record.homeScore > record.awayScore) {
-        homePoints = winPoints; awayPoints = 0;
+        homePoints = winPoints; awayPoints = lossPoints;
       } else if (record.awayScore > record.homeScore) {
-        homePoints = 0; awayPoints = winPoints;
+        homePoints = lossPoints; awayPoints = winPoints;
       }
       points.set(home.association, (points.get(home.association) ?? 0) + homePoints);
       points.set(away.association, (points.get(away.association) ?? 0) + awayPoints);
