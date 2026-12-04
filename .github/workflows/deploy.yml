@@ -5,18 +5,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: pages
+  group: madness-soccer-pages
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,25 +23,29 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Install dependencies
         run: npm install
       - name: Run simulator tests
         run: npm test
       - name: Build website
         run: npm run build
-      - name: Upload Pages artifact
+      - name: Configure Pages (optional)
+        if: vars.ENABLE_GH_PAGES == 'true'
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact (optional)
+        if: vars.ENABLE_GH_PAGES == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    if: vars.ENABLE_GH_PAGES == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     needs: build
     steps:
