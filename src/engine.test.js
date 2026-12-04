@@ -14,6 +14,7 @@ import {
   stepMatch,
   getTournamentRoundHistory,
   predictMatchOutcome,
+  getComebackPressure,
   startTournament,
   simulateRound,
   simulateFixture,
@@ -493,6 +494,32 @@ describe("Elo gap match dominance", () => {
   });
 });
 
+
+describe("underdog blowout control", () => {
+  it("does not interfere with one- or two-goal underdog leads", () => {
+    expect(getComebackPressure(1998, 1448, 0, 1)).toBe(0);
+    expect(getComebackPressure(1998, 1448, 0, 2)).toBe(0);
+  });
+
+  it("adds stronger-team comeback pressure only after a major underdog lead", () => {
+    expect(getComebackPressure(1998, 1448, 0, 3)).toBeGreaterThan(0);
+    expect(getComebackPressure(1998, 1448, 0, 5)).toBeGreaterThan(
+      getComebackPressure(1998, 1448, 0, 3)
+    );
+    expect(getComebackPressure(1448, 1998, 3, 0)).toBeGreaterThan(0);
+  });
+
+  it("does not dampen blowouts by the higher-rated club", () => {
+    expect(getComebackPressure(1998, 1448, 5, 0)).toBe(0);
+    expect(getComebackPressure(1448, 1998, 0, 5)).toBe(0);
+  });
+
+  it("preserves the underdog's pre-match win probability", () => {
+    const forecast = predictMatchOutcome(1998, 1448);
+    expect(forecast.awayWinProbability).toBeGreaterThan(0.08);
+    expect(forecast.awayWinProbability).toBeLessThan(0.13);
+  });
+});
 
 describe("moderate-gap scoring calibration", () => {
   it("reduces Glacis-v-Haverfordwest goal pressure while keeping the underdog upset chance high", () => {
