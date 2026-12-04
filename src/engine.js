@@ -35,6 +35,15 @@ export function makeRandom(seed) {
 }
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
+// Compress ordinary club-strength gaps so a 150–400 Elo favourite is still
+// favoured but not virtually guaranteed to win. The curve converges towards
+// the real Elo gap for extreme mismatches, preserving huge blowouts.
+const effectiveMatchDifference = (difference) => {
+  const magnitude = Math.abs(difference);
+  const scaled = magnitude * (0.66 + 0.30 * (1 - Math.exp(-magnitude / 650)));
+  return Math.sign(difference) * scaled;
+};
+
 export function rankTeams(world) {
   return Object.entries(world.teams)
     .map(([id, state]) => ({ club: CLUB_BY_ID[id], state, rank: 0 }))
@@ -363,7 +372,7 @@ function poissonDistribution(mean, maxGoals = 60) {
 // as the minute-by-minute engine, so displayed winner odds describe the actual
 // scoring model rather than a generic Elo-only win estimate.
 export function predictMatchOutcome(homeElo, awayElo) {
-  const eloDifference = homeElo + HOME_ADVANTAGE_ELO - awayElo;
+  const eloDifference = effectiveMatchDifference(homeElo - awayElo) + HOME_ADVANTAGE_ELO;
   const homePossession = clamp(
     1 / (1 + 10 ** (-eloDifference / 700)),
     0.08,
@@ -564,7 +573,7 @@ function completeRound(world) {
   tournament.phase = "main";
   scheduleRound(world, tournament, winners);
 }
-const HOME_ADVANTAGE_ELO = 25;
+const HOME_ADVANTAGE_ELO = 15;
 
 function stepMatchMutable(world) {
   const match = world.liveMatch;
@@ -575,9 +584,9 @@ function stepMatchMutable(world) {
   if (match.minute === 0) emit(match, "commentary", "Both sides settle into their shape.");
   match.minute += 1;
 
-  // A small 25-Elo home edge models crowd, familiarity and travel effects.
-  // Apply it consistently to possession, creation, defending, forecasts and Elo expectation.
-  const eloDifference = home.elo + HOME_ADVANTAGE_ELO - away.elo;
+  // A small 15-Elo home edge models crowd, familiarity and travel effects.
+  // Ordinary Elo gaps are softened for cup variance; huge gaps remain dominant.
+  const eloDifference = effectiveMatchDifference(home.elo - away.elo) + HOME_ADVANTAGE_ELO;
   // A 600–1,000 Elo gap must create a very visible on-pitch mismatch.
   // The old model capped every advantage at 0.45 and possession at 70%,
   // making PSG/Real Madrid play like only modest favourites against minnows.
@@ -594,9 +603,7 @@ function stepMatchMutable(world) {
   const attackingClub = CLUB_BY_ID[attackingId];
   const attackStats = homeHasBall ? match.homeStats : match.awayStats;
   const defenceStats = homeHasBall ? match.awayStats : match.homeStats;
-  const attackEdge = homeHasBall
-    ? attackingTeam.elo + HOME_ADVANTAGE_ELO - defendingTeam.elo
-    : attackingTeam.elo - (defendingTeam.elo + HOME_ADVANTAGE_ELO);
+  const attackEdge = homeHasBall ? eloDifference : -eloDifference;
   const qualityEdge = Math.tanh(attackEdge / 600);
   const shotVolumeMultiplier = 2 ** clamp(attackEdge / 700, -2, 2);
   const shotQualityMultiplier = 2 ** clamp(attackEdge / 850, -1.5, 1.5);
