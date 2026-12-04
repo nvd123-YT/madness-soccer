@@ -940,7 +940,7 @@ describe("expanded verified crest coverage", () => {
       "greece-zakynthos-fc": ["https://images.seeklogo.com/logo-png/27/1/aps-zakynthos-fc-logo-png_seeklogo-271455.png", "https://seeklogo.com/vector-logo/271455/aps-zakynthos-fc"],
       "greece-pas-pyrgos": ["https://www.pyrgosafc.com/api/media/file/PYRGOS%20AFC%202026%20OFFICIAL%20LOGO-04%20%281%29.png", "https://www.pyrgosafc.com/en"],
       "andorra-sporting-club-d-escaldes": ["https://scescaldes.com/wp-content/uploads/2025/05/sporting-club-escaldes-escudo-2025.png", "https://scescaldes.com/fr/notre-bouclier/"],
-      "malta-birzebbuga-st-peter-s": ["https://www.dsg-images.com/sport_entity/200x200/7054.png", "https://globalsportsarchive.com/en/soccer/team/birzebbuga-st-peters-fc/15674/"],
+      "malta-birzebbuga-st-peter-s": ["https://upload.wikimedia.org/wikipedia/commons/4/41/Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png", "https://commons.wikimedia.org/wiki/File:Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png"],
       "malta-zabbar-st-patrick-fc": ["https://ips.gov.mt/NR/image/3539347", "https://ips.gov.mt/NR/TM63039"],
       "montenegro-ofk-mladost-donja-gorica": ["https://r2.thesportsdb.com/images/media/team/badge/kg05i01732939898.png", "https://www.thesportsdb.com/team/147480-Mladost-Donja-Gorica"],
       "montenegro-fk-otrant-olympic": ["https://www.logotypes101.com/logos/535/E7D476399AE2383462F8DC20D5777C3A/fk_otrant-olympic_ulcinj-ulqin.png", "https://www.logotypes101.com/logo/fk-otrant-olympic-ulcinj-ulqin"]
