@@ -1037,6 +1037,11 @@ export function simulateRound(inputWorld) {
     guard += 1;
   }
 
+  // A whole-round simulation produces many results at once. Do not leave
+  // the final fixture as a seemingly random live-match report; the complete
+  // batch remains available in the match archive and history records.
+  if (simulated > 0) world.completedLiveMatch = null;
+
   return {
     world,
     records,
