@@ -590,3 +590,12 @@ describe("football-logos.cc Gibraltar, Kosovo and Andorra crests", () => {
     expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(950);
   });
 });
+
+
+describe("Liechtenstein crest coverage", () => {
+  it("maps FC Vaduz to the exact Liechtenstein club crest and its source page", () => {
+    expect(CLUB_BY_ID["switzerland-fc-vaduz"].logoUrl).toBe("https://assets.football-logos.cc/logos/liechtenstein/700x700/vaduz.49fa78ff.png");
+    expect(CLUB_BY_ID["switzerland-fc-vaduz"].logoSourceUrl).toBe("https://football-logos.cc/liechtenstein/vaduz/");
+    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(951);
+  });
+});
