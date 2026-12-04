@@ -873,6 +873,22 @@ function completeRound(world) {
 }
 const HOME_ADVANTAGE_ELO = 15;
 
+// When a lower-rated team builds a three-goal lead, the stronger side tends
+// to take more risks and push higher. This is deliberately a scoreline-only
+// correction: it does not prevent an underdog from winning a close match, and
+// it does not weaken a favourite that is already dominating.
+export function getComebackPressure(homeElo, awayElo, homeScore, awayScore) {
+  const baseGap = homeElo - awayElo;
+  const underdogLeading = (baseGap > 0 && awayScore > homeScore)
+    || (baseGap < 0 && homeScore > awayScore);
+  if (!underdogLeading) return 0;
+  const margin = Math.abs(homeScore - awayScore);
+  const steps = Math.min(4, Math.max(0, margin - 2));
+  if (steps === 0) return 0;
+  const gapScale = clamp(Math.abs(baseGap) / 600, 0.25, 1.25);
+  return Math.min(300, Math.round(steps * 95 * gapScale));
+}
+
 function stepMatchMutable(world) {
   const match = world.liveMatch;
   if (!match) return { world, finished: false, record: null };
@@ -884,8 +900,14 @@ function stepMatchMutable(world) {
 
   // A small 15-Elo home edge models crowd, familiarity and travel effects.
   // Ordinary Elo gaps are softened for cup variance; huge gaps remain dominant.
-  const eloDifference = effectiveMatchDifference(home.elo - away.elo) +
-    match.homeFormElo - match.awayFormElo + HOME_ADVANTAGE_ELO;
+  const rawBaseDifference = home.elo - away.elo;
+  const comebackPressure = getComebackPressure(
+    home.elo, away.elo, match.homeScore, match.awayScore
+  );
+  const comebackDirection = match.homeScore < match.awayScore ? 1 : -1;
+  const eloDifference = effectiveMatchDifference(rawBaseDifference) +
+    match.homeFormElo - match.awayFormElo + HOME_ADVANTAGE_ELO +
+    comebackDirection * comebackPressure;
   // A 600–1,000 Elo gap must create a very visible on-pitch mismatch.
   // The old model capped every advantage at 0.45 and possession at 70%,
   // making PSG/Real Madrid play like only modest favourites against minnows.
