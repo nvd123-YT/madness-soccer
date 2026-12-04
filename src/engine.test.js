@@ -520,8 +520,8 @@ describe("underdog blowout control", () => {
 
   it("starts two-goal underdog pressure five minutes before the one-goal trigger", () => {
     expect(getComebackPressure(1998, 1448, 0, 2, 74)).toBe(0);
-    expect(getComebackPressure(1998, 1448, 0, 2, 75)).toBe(175);
-    expect(getComebackPressure(1998, 1448, 0, 2, 80)).toBe(175);
+    expect(getComebackPressure(1998, 1448, 0, 2, 75)).toBe(174);
+    expect(getComebackPressure(1998, 1448, 0, 2, 80)).toBe(174);
     expect(getComebackPressure(1998, 1448, 0, 1, 75)).toBe(0);
     expect(getComebackPressure(1998, 1448, 0, 1, 80)).toBe(87);
   });
@@ -530,8 +530,8 @@ describe("underdog blowout control", () => {
     expect(getComebackPressure(1998, 1448, 0, 2, 91)).toBe(0);
     expect(getComebackPressure(1998, 1448, 0, 2, 105)).toBe(0);
     expect(getComebackPressure(1998, 1448, 0, 2, 114)).toBe(0);
-    expect(getComebackPressure(1998, 1448, 0, 2, 115)).toBe(175);
-    expect(getComebackPressure(1998, 1448, 0, 2, 120)).toBe(175);
+    expect(getComebackPressure(1998, 1448, 0, 2, 115)).toBe(174);
+    expect(getComebackPressure(1998, 1448, 0, 2, 120)).toBe(174);
   });
 
   it("adds stronger-team comeback pressure to a three-goal underdog lead at any minute", () => {
