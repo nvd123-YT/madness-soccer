@@ -1181,3 +1181,28 @@ describe("five-cup coefficient transition", () => {
     expect(england.madnessCoefficient).toBe(0);
   });
 });
+
+
+describe("penalty shoot-out score in fixture history", () => {
+  it("persists the penalty score on completed fixtures and archived rounds", () => {
+    let penaltyResult = null;
+    for (let seed = 120; seed < 160 && !penaltyResult; seed += 1) {
+      const started = startTournament(createWorld(seed));
+      const fixture = started.currentTournament.roundMatches[0];
+      const live = startMatch(started,fixture.id);
+      live.liveMatch.minute = 119;
+      live.liveMatch.homeScore = 0;
+      live.liveMatch.awayScore = 0;
+      const result = stepMatch(live);
+      if (result.record?.penaltyScore) penaltyResult = {result,fixtureId:fixture.id};
+    }
+    expect(penaltyResult).not.toBeNull();
+    const {result,fixtureId} = penaltyResult;
+    const fixture = result.world.currentTournament.roundMatches.find(item=>item.id===fixtureId);
+    expect(fixture.winnerBy).toBe("penalties");
+    expect(fixture.penaltyScore).toEqual(result.record.penaltyScore);
+    const archived = getTournamentRoundHistory(result.world,result.record.tournamentNo);
+    const historicFixture = archived.flatMap(round=>round.fixtures).find(item=>item.id===fixtureId);
+    expect(historicFixture.penaltyScore).toEqual(result.record.penaltyScore);
+  });
+});
