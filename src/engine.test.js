@@ -72,6 +72,16 @@ describe("club field and ranking", () => {
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(575);
   });
 
+
+  it("uses the latest published country-table ratings for Israel, Ireland, Finland and Iceland", () => {
+    expect(CLUB_BY_ID["israel-hapoel-beer-sheva"].baseElo).toBe(1585);
+    expect(CLUB_BY_ID["israel-maccabi-haifa"].baseElo).toBe(1512);
+    expect(CLUB_BY_ID["republic-of-ireland-shamrock-rovers-fc"].baseElo).toBe(1416);
+    expect(CLUB_BY_ID["finland-hjk"].baseElo).toBe(1428);
+    expect(CLUB_BY_ID["iceland-vikingur-reykjavik"].baseElo).toBe(1522);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(590);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
