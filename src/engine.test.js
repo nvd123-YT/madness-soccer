@@ -78,7 +78,7 @@ describe("open tournament draws", () => {
 describe("Elo upset weighting", () => {
   it("rewards a smaller club more for beating an elite club than a small club", () => {
     const brondbyOverMadrid = calculateEloChange(1575, 1998, 1);
-    const brondbyOverLincoln = calculateEloChange(1575, 1191, 1);
+    const brondbyOverLincoln = calculateEloChange(1575, 1349, 1);
     expect(brondbyOverMadrid.deltaHome).toBeGreaterThan(brondbyOverLincoln.deltaHome);
     expect(brondbyOverMadrid.deltaAway).toBeLessThan(brondbyOverLincoln.deltaAway);
   });
