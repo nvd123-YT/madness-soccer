@@ -96,6 +96,21 @@ describe("club field and ranking", () => {
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(650);
   });
 
+
+  it("verifies additional Balkan, Baltic and micro-league ClubElo country tables", () => {
+    expect(CLUB_BY_ID["faroe-islands-ki-klaksvik"].baseElo).toBe(1410);
+    expect(CLUB_BY_ID["georgia-fc-iberia-1999"].baseElo).toBe(1393);
+    expect(CLUB_BY_ID["moldova-fc-sheriff"].baseElo).toBe(1389);
+    expect(CLUB_BY_ID["estonia-tallinna-fci-levadia"].baseElo).toBe(1374);
+    expect(CLUB_BY_ID["slovenia-nk-celje"].baseElo).toBe(1532);
+    expect(CLUB_BY_ID["lithuania-kauno-zalgiris"].baseElo).toBe(1384);
+    expect(CLUB_BY_ID["north-macedonia-fk-skendija-79"].baseElo).toBe(1442);
+    expect(CLUB_BY_ID["kosovo-kf-drita"].baseElo).toBe(1410);
+    expect(CLUB_BY_ID["albania-fk-egnatia"].baseElo).toBe(1432);
+    expect(CLUB_BY_ID["bosnia-herzegovina-hsk-zrinjski-mostar"].baseElo).toBe(1498);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(700);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
