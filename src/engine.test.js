@@ -230,6 +230,18 @@ describe("club field and ranking", () => {
   });
 });
 
+describe("current ClubElo coverage and estimate labels", () => {
+  it("keeps more 2026-12-04 Turkish individual ratings source-labelled and leaves unlisted Bursaspor estimated", () => {
+    expect(CLUB_BY_ID["turkiye-amedspor"]).toMatchObject({baseElo:1689,ratingConfidence:"individual",ratingSource:"ClubElo 2026-12-04"});
+    expect(CLUB_BY_ID["turkiye-goztepe-as"]).toMatchObject({baseElo:1628,ratingConfidence:"individual",ratingSource:"ClubElo 2026-12-04"});
+    expect(CLUB_BY_ID["turkiye-istanbul-basaksehir-fk"]).toMatchObject({baseElo:1654,ratingConfidence:"individual",ratingSource:"ClubElo 2026-12-04"});
+    expect(CLUB_BY_ID["turkiye-bandirmaspor"]).toMatchObject({baseElo:1573,ratingConfidence:"individual",ratingSource:"ClubElo 2026-12-04"});
+    expect(CLUB_BY_ID["turkiye-bursaspor"].ratingConfidence).toBe("division-average");
+    expect(CLUBS.filter(club => club.ratingConfidence === "individual")).toHaveLength(780);
+    expect(CLUBS.filter(club => club.ratingConfidence === "division-average")).toHaveLength(183);
+  });
+});
+
 describe("starting Elo calibration", () => {
   it("keeps elite, strong second-tier and microstate club strength separated", () => {
     expect(CLUB_BY_ID["spain-real-madrid"].baseElo).toBe(1998);
