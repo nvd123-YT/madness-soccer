@@ -22132,14 +22132,16 @@
       "baseRating": 36,
       "baseElo": 1278,
       "initialElo": 1278,
-      "logoUrl": null,
+      "logoUrl": "https://associacions.andorralavella.ad/sites/default/files/nou%20logo%20Club%20Esportiu%20CP.JPG",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1282,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "Andorra la Vella municipal association registry",
+      "logoSourceUrl": "https://associacions.andorralavella.ad/cdcp"
     },
     {
       "id": "luxembourg-fc-victoria-rosport",
