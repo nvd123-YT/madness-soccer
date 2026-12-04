@@ -167,9 +167,9 @@ export function createSmallLeaguePreliminaryDraw(entrants, eloById, seed) {
     (Number(eloById[b]) - Number(eloById[a])) ||
     String(CLUB_BY_ID[a]?.name ?? a).localeCompare(String(CLUB_BY_ID[b]?.name ?? b))
   );
-  // Only clubs outside the top ten UEFA associations enter this stage.
-  // The one odd-team bye goes to the strongest club in this pool; pairings
-  // among all other clubs are completely random.
+  // The preliminary pool is the lowest-ranked global Elo segment.
+  // The one odd-team bye goes to its strongest club; all other pairings
+  // are completely random. The seed only makes the draw replayable.
   const byeCount = ranked.length % 2;
   const byes = ranked.slice(0, byeCount);
   const draw = shuffled(ranked.slice(byeCount), random);
@@ -224,8 +224,16 @@ export function startTournament(inputWorld) {
   if (world.liveMatch || (world.currentTournament && !world.currentTournament.championId)) return world;
   const number = world.completedTournaments.length + 1;
   const allEntrants = CLUBS.map((club) => club.id);
-  const preliminaryEntrants = CLUBS.filter((club) => Number(club.associationRank ?? 99) > 10).map((club) => club.id);
-  const directEntrants = allEntrants.filter((id) => !preliminaryEntrants.includes(id));
+  // The 555 lowest-rated clubs enter the preliminary round. Entry is based on
+  // the live global Elo ladder, not association membership or league tier.
+  // The highest-rated club within this bottom group receives the mathematical bye.
+  const rankedEntrants = [...allEntrants].sort((a, b) =>
+    (world.teams[b].elo - world.teams[a].elo) ||
+    String(CLUB_BY_ID[a]?.name ?? a).localeCompare(String(CLUB_BY_ID[b]?.name ?? b))
+  );
+  const preliminaryEntrantCount = Math.min(555, Math.max(0, rankedEntrants.length - 1));
+  const preliminaryEntrants = rankedEntrants.slice(-preliminaryEntrantCount);
+  const directEntrants = rankedEntrants.slice(0, rankedEntrants.length - preliminaryEntrantCount);
   const eloById = Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, team.elo]));
   const attempt = Number(world.tournamentAttempt ?? 0);
   const tournament = {
