@@ -628,3 +628,17 @@ describe("Montenegro crest coverage", () => {
     expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(959);
   });
 });
+
+
+describe("reserve-team and CC0 crest handling", () => {
+  it("uses the parent Anderlecht crest for RSCA Futures and the CC0 Vora badge", () => {
+    expect(CLUB_BY_ID["belgium-rsca-futures"].logoUrl).toBe(CLUB_BY_ID["belgium-rsc-anderlecht"].logoUrl);
+    expect(CLUB_BY_ID["belgium-rsca-futures"].logoSource).toContain("shared parent-club identity");
+    expect(CLUB_BY_ID["albania-vora-fk"]).toMatchObject({
+      logoUrl:"https://upload.wikimedia.org/wikipedia/commons/8/82/Fk_vora_2.png",
+      logoSource:"Wikimedia Commons (CC0 1.0)",
+      logoSourceUrl:"https://commons.wikimedia.org/wiki/File:Fk_vora_2.png"
+    });
+    expect(CLUBS.filter(club => club.logoUrl).length).toBeGreaterThanOrEqual(961);
+  });
+});
