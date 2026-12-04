@@ -434,6 +434,41 @@ describe("Elo gap match dominance", () => {
 });
 
 
+describe("tournament variety", () => {
+  it("does not make the same two superclubs finalists in every seeded world", () => {
+    const finalists = new Set();
+    const finalPairs = [];
+    for (let seed = 20261220; seed < 20261225; seed += 1) {
+      let world = startTournament(createWorld(seed));
+      let guard = 0;
+      while (world.currentTournament && world.currentTournament.roundName !== "Final" && guard < 12) {
+        world = simulateRound(world).world;
+        guard += 1;
+      }
+      expect(world.currentTournament?.roundName).toBe("Final");
+      const finalFixture = world.currentTournament.roundMatches.find((fixture) => fixture.status === "scheduled");
+      expect(finalFixture).toBeTruthy();
+      finalists.add(finalFixture.homeId);
+      finalists.add(finalFixture.awayId);
+      finalPairs.push([finalFixture.homeId, finalFixture.awayId]);
+    }
+    expect(finalists.size).toBeGreaterThanOrEqual(5);
+    expect(finalPairs.some(([home, away]) =>
+      !([home, away].includes("spain-barcelona") && [home, away].includes("spain-real-madrid"))
+    )).toBe(true);
+  }, 30000);
+
+  it("keeps a 1,000-Elo mismatch dominant while making mid-sized gaps less deterministic", () => {
+    const midGap = predictMatchOutcome(1900, 1600);
+    const hugeGap = predictMatchOutcome(1998, 960);
+    expect(midGap.awayWinProbability).toBeGreaterThan(0.05);
+    expect(midGap.homeWinProbability).toBeLessThan(0.95);
+    expect(hugeGap.homeExpectedGoals).toBeGreaterThan(10);
+    expect(hugeGap.awayExpectedGoals).toBeLessThan(0.1);
+    expect(hugeGap.homeWinProbability).toBeGreaterThan(0.999);
+  });
+});
+
 describe("home advantage", () => {
   it("gives the home side a small edge in the forecast without overwhelming equal teams", () => {
     const equalStrength = predictMatchOutcome(1700, 1700);
