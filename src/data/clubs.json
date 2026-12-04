@@ -22455,7 +22455,7 @@
       "baseRating": 35,
       "baseElo": 1264,
       "initialElo": 1264,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/sutjeska.89bf0a21.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1244,
       "ratingConfidence": "individual",
@@ -22463,7 +22463,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/sutjeska/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "luxembourg-fc-wiltz-71",
@@ -22658,14 +22661,17 @@
       "baseRating": 34,
       "baseElo": 1253,
       "initialElo": 1253,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/jezero.49690a96.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1244,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 2,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/jezero/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "malta-marsaxlokk-fc",
@@ -22710,14 +22716,17 @@
       "baseRating": 33,
       "baseElo": 1249,
       "initialElo": 1249,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/bokelj.1bce4606.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1244,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/bokelj/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "northern-ireland-crusaders-fc",
@@ -23048,14 +23057,17 @@
       "baseRating": 32,
       "baseElo": 1236,
       "initialElo": 1236,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/buducnost-podgorica.f0f49f87.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1244,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 5,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/buducnost-podgorica/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "montenegro-fk-otrant-olympic",
@@ -23096,14 +23108,17 @@
       "baseRating": 32,
       "baseElo": 1235,
       "initialElo": 1235,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/arsenal-tivat.525338e0.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1244,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 7,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/arsenal-tivat/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "montenegro-fk-mornar",
@@ -23120,7 +23135,7 @@
       "baseRating": 32,
       "baseElo": 1232,
       "initialElo": 1232,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/mornar.cca49be8.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1244,
       "ratingConfidence": "individual",
@@ -23128,7 +23143,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/mornar/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "malta-hibernians-fc",
@@ -23200,7 +23218,7 @@
       "baseRating": 30,
       "baseElo": 1207,
       "initialElo": 1207,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/decic.57f7f566.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1244,
       "ratingConfidence": "individual",
@@ -23208,7 +23226,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/decic/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "gibraltar-glacis-united-fc",
@@ -23547,7 +23568,7 @@
       "baseRating": 29,
       "baseElo": 1193,
       "initialElo": 1193,
-      "logoUrl": null,
+      "logoUrl": "https://assets.football-logos.cc/logos/montenegro/700x700/petrovac.d0ece8b0.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1244,
       "ratingConfidence": "individual",
@@ -23555,7 +23576,10 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
       "powerTeamsInDivision": 10,
-      "ratingDate": "2026-12-04"
+      "ratingDate": "2026-12-04",
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/montenegro/petrovac/",
+      "logoMatch": "Exact Montenegrin club identity shown on source page"
     },
     {
       "id": "moldova-csf-balti",
