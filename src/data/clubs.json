@@ -14655,14 +14655,16 @@
       "baseRating": 46,
       "baseElo": 1404,
       "initialElo": 1404,
-      "logoUrl": null,
+      "logoUrl": "https://api.qjl.kz/storage/club-images/Altw.webp",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1408,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 12,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "QJ League official club profile",
+      "logoSourceUrl": "https://qjl.kz/ru/clubs/altay"
     },
     {
       "id": "croatia-hnk-gorica",
@@ -16108,14 +16110,16 @@
       "baseRating": 45,
       "baseElo": 1385,
       "initialElo": 1385,
-      "logoUrl": null,
+      "logoUrl": "https://r2.thesportsdb.com/images/media/team/badge/vizs2e1689326848.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1383,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "TheSportsDB (club badge)",
+      "logoSourceUrl": "https://www.thesportsdb.com/team/147518-BSK-Banja-Luka"
     },
     {
       "id": "england-crawley-town",
@@ -19578,14 +19582,16 @@
       "baseRating": 42,
       "baseElo": 1357,
       "initialElo": 1357,
-      "logoUrl": null,
+      "logoUrl": "https://pbs.twimg.com/profile_images/1422262181261975556/Y39m0dAl_400x400.jpg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1282,
       "ratingConfidence": "individual",
       "ratingSource": "ClubElo 2026-12-04",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "Atlètic Club d'Escaldes official profile",
+      "logoSourceUrl": "https://x.com/ACEscaldes"
     },
     {
       "id": "greece-apollon-pontus-fc",
@@ -19602,14 +19608,16 @@
       "baseRating": 42,
       "baseElo": 1357,
       "initialElo": 1357,
-      "logoUrl": null,
+      "logoUrl": "https://tmssl.akamaized.net/images/wappen/head/3392.png?lm=1720444658",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1353,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "Transfermarkt (official club name: Apollon Pontou)",
+      "logoSourceUrl": "https://www.transfermarkt.com/apollon-pontou/datenfakten/verein/3392"
     },
     {
       "id": "greece-kallithea-fc",
@@ -19942,14 +19950,16 @@
       "baseRating": 42,
       "baseElo": 1350,
       "initialElo": 1350,
-      "logoUrl": null,
+      "logoUrl": "https://images.seeklogo.com/logo-png/27/1/aps-zakynthos-fc-logo-png_seeklogo-271455.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1353,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 10,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "Seeklogo (APS Zakynthos)",
+      "logoSourceUrl": "https://seeklogo.com/vector-logo/271455/aps-zakynthos-fc"
     },
     {
       "id": "gibraltar-lincoln-red-imps-fc",
@@ -20279,14 +20289,16 @@
       "baseRating": 41,
       "baseElo": 1343,
       "initialElo": 1343,
-      "logoUrl": null,
+      "logoUrl": "https://www.pyrgosafc.com/api/media/file/PYRGOS%20AFC%202026%20OFFICIAL%20LOGO-04%20%281%29.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1353,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 15,
-      "powerTeamsInDivision": 16
+      "powerTeamsInDivision": 16,
+      "logoSource": "Pyrgos AFC official website",
+      "logoSourceUrl": "https://www.pyrgosafc.com/en"
     },
     {
       "id": "greece-ael-1964",
@@ -21776,14 +21788,16 @@
       "baseRating": 37,
       "baseElo": 1293,
       "initialElo": 1293,
-      "logoUrl": null,
+      "logoUrl": "https://scescaldes.com/wp-content/uploads/2025/05/sporting-club-escaldes-escudo-2025.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1282,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "Sporting Club d'Escaldes official website",
+      "logoSourceUrl": "https://scescaldes.com/fr/notre-bouclier/"
     },
     {
       "id": "estonia-jk-narva-trans",
@@ -22446,14 +22460,16 @@
       "baseRating": 35,
       "baseElo": 1265,
       "initialElo": 1265,
-      "logoUrl": null,
+      "logoUrl": "https://www.dsg-images.com/sport_entity/200x200/7054.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1256,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 3,
-      "powerTeamsInDivision": 12
+      "powerTeamsInDivision": 12,
+      "logoSource": "Global Sports Archive (current club badge)",
+      "logoSourceUrl": "https://globalsportsarchive.com/en/soccer/team/birzebbuga-st-peters-fc/15674/"
     },
     {
       "id": "montenegro-fk-sutjeska-niksic",
@@ -22549,14 +22565,16 @@
       "baseRating": 34,
       "baseElo": 1258,
       "initialElo": 1258,
-      "logoUrl": null,
+      "logoUrl": "https://ips.gov.mt/NR/image/3539347",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1256,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 12
+      "powerTeamsInDivision": 12,
+      "logoSource": "Government of Malta Intellectual Property Register",
+      "logoSourceUrl": "https://ips.gov.mt/NR/TM63039"
     },
     {
       "id": "northern-ireland-ballymena-united",
@@ -22945,14 +22963,16 @@
       "baseRating": 33,
       "baseElo": 1243,
       "initialElo": 1243,
-      "logoUrl": null,
+      "logoUrl": "https://r2.thesportsdb.com/images/media/team/badge/kg05i01732939898.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1244,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "TheSportsDB (club badge)",
+      "logoSourceUrl": "https://www.thesportsdb.com/team/147480-Mladost-Donja-Gorica"
     },
     {
       "id": "luxembourg-f91-dudelange",
@@ -23100,14 +23120,16 @@
       "baseRating": 32,
       "baseElo": 1236,
       "initialElo": 1236,
-      "logoUrl": null,
+      "logoUrl": "https://www.logotypes101.com/logos/535/E7D476399AE2383462F8DC20D5777C3A/fk_otrant-olympic_ulcinj-ulqin.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1244,
       "ratingConfidence": "division-average",
       "ratingSource": "ClubElo division average + stable club estimate",
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 6,
-      "powerTeamsInDivision": 10
+      "powerTeamsInDivision": 10,
+      "logoSource": "Logotypes101 (club crest)",
+      "logoSourceUrl": "https://www.logotypes101.com/logo/fk-otrant-olympic-ulcinj-ulqin"
     },
     {
       "id": "montenegro-fk-arsenal-tivat",
