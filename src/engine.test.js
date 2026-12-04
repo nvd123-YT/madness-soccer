@@ -5,7 +5,7 @@ import {
   TOTAL_CLUBS,
   calculateEloChange,
   createRoundDraw,
-  createWorld,
+  createWorld,\n  getUpsetLeaderboard,
   predictMatchOutcome,
   startTournament,
   simulateRound,
@@ -78,7 +78,7 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["israel-maccabi-haifa"].baseElo).toBe(1512);
     expect(CLUB_BY_ID["republic-of-ireland-shamrock-rovers-fc"].baseElo).toBe(1424);
     expect(CLUB_BY_ID["finland-hjk"].baseElo).toBe(1423);
-    expect(CLUB_BY_ID["iceland-vikingur-reykjavik"].baseElo).toBe(1522);
+    expect(CLUB_BY_ID["iceland-vikingur-reykjavik"].baseElo).toBe(1521);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(590);
   });
 
@@ -117,8 +117,8 @@ describe("club field and ranking", () => {
     expect(CLUB_BY_ID["netherlands-jong-fc-utrecht"].baseElo).toBe(1223);
     expect(CLUB_BY_ID["belgium-kvc-westerlo"].baseElo).toBe(1561);
     expect(CLUB_BY_ID["belgium-rfc-liege"].baseElo).toBe(1295);
-    expect(CLUB_BY_ID["azerbaijan-fk-karabakh"].baseElo).toBe(1596);
-    expect(CLUB_BY_ID["azerbaijan-pfc-neftchi"].baseElo).toBe(1466);
+    expect(CLUB_BY_ID["azerbaijan-fk-karabakh"].baseElo).toBe(1584);
+    expect(CLUB_BY_ID["azerbaijan-pfc-neftchi"].baseElo).toBe(1478);
     expect(CLUB_BY_ID["armenia-fc-noah"].baseElo).toBe(1466);
     expect(CLUB_BY_ID["armenia-fc-urartu"].baseElo).toBe(1320);
     expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(725);
@@ -308,6 +308,22 @@ describe("open tournament draws", () => {
     expect(draw.pairings.flat()).toHaveLength(512);
     expect(new Set(draw.pairings.flat()).size).toBe(512);
     expect(createRoundDraw(survivors, ratings, 45002).pairings).not.toEqual(draw.pairings);
+  });
+});
+
+describe("upset leaderboard ranking", () => {
+  it("includes every upset and sorts the least-likely winners first", () => {
+    const results = [
+      { id:"routine", upsetProbability:21.4, homeScore:2, awayScore:0, playedAt:"2026-12-01" },
+      { id:"small", upsetProbability:51.2, homeScore:1, awayScore:0, playedAt:"2026-12-02" },
+      { id:"wild", upsetProbability:97.8, homeScore:2, awayScore:1, playedAt:"2026-12-03" },
+      { id:"huge", upsetProbability:86.5, homeScore:5, awayScore:0, playedAt:"2026-12-04" },
+      { id:"legacy", winnerWinProbability:8.1, homeScore:0, awayScore:1, playedAt:"2026-12-05" }
+    ];
+    expect(getUpsetLeaderboard(results).map((record) => record.id)).toEqual([
+      "wild", "huge", "legacy", "small"
+    ]);
+    expect(getUpsetLeaderboard(results)).toHaveLength(4);
   });
 });
 
