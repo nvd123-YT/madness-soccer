@@ -607,26 +607,28 @@ function LeagueRankingsPage({ ranking, onLeague }) {
   const [search,setSearch] = useState("");
   const filtered = ranking.filter(row => row.association.toLowerCase().includes(search.trim().toLowerCase()));
   const top = ranking.slice(0,5);
+  const completedCupCount = ranking[0]?.completedCupCount ?? 0;
+  const madnessOnly = completedCupCount >= 5;
   return <div className="page-stack">
-    <div className="page-heading"><div><div className="eyebrow">ASSOCIATION COEFFICIENTS</div><h1>League <em>rankings</em></h1><p>UEFA's five-year association baseline, with a separate Madness performance coefficient layered on top.</p></div><div className="rank-total"><strong>{ranking.length}</strong><span>ASSOCIATIONS</span></div></div>
+    <div className="page-heading"><div><div className="eyebrow">ASSOCIATION COEFFICIENTS</div><h1>League <em>rankings</em></h1><p>The official UEFA table seeds the first five completed cups; after Cup 5, league strength is determined entirely by Madness results.</p></div><div className="rank-total"><strong>{ranking.length}</strong><span>ASSOCIATIONS</span></div></div>
     <div className="coefficient-summary-grid">
-      <Metric label="Current official leader" value={top[0]?.association??"—"} detail={(top[0]?.baseCoefficient??0).toFixed(3)+" UEFA points"} accent="metric-leader"/>
-      <Metric label="UEFA baseline snapshot" value="26 Nov 2026" detail="2026/27 five-year table"/>
-      <Metric label="Madness form window" value="5 cups" detail="Most recent completed simulator tournaments"/>
+      <Metric label={madnessOnly ? "Current Madness leader" : "Current starting-table leader"} value={top[0]?.association??"—"} detail={madnessOnly ? (top[0]?.projectedCoefficient??0).toFixed(3)+" Madness points" : (top[0]?.uefaStartingBaseline??top[0]?.baseCoefficient??0).toFixed(3)+" UEFA points"} accent="metric-leader"/>
+      <Metric label="UEFA starting baseline" value={madnessOnly ? "RETIRED" : "26 Nov 2026"} detail={madnessOnly ? "No longer affects rankings" : "2026/27 five-year table"}/>
+      <Metric label="Completed Madness cups" value={completedCupCount+"/5"} detail={madnessOnly ? "Madness-only coefficient active" : "UEFA baseline transitions out after Cup 5"}/>
     </div>
     <div className="ranking-explainer coefficient-explainer">
       <div><span className="ranking-symbol">★</span><div><strong>Stars follow coefficient rank</strong><p>Five stars for the top five associations, four for 6–10, three for 11–20, two for 21–35, and one for the rest. Stars are an in-app tier, not a UEFA award.</p></div></div>
-      <div className="ranking-formula"><span>COMBINED TABLE</span><strong>UEFA baseline + Madness</strong><small>Simulator overlay is not an official UEFA ranking.</small></div>
+      <div className="ranking-formula"><span>COEFFICIENT SYSTEM</span><strong>{madnessOnly ? "Madness only" : "UEFA base → Madness"}</strong><small>{madnessOnly ? "Five completed cups; UEFA baseline retired." : "UEFA baseline expires after five completed cups."}</small></div>
     </div>
     <section className="panel ranking-panel coefficient-panel">
       <div className="ranking-toolbar"><div><div className="eyebrow">ASSOCIATION ORDER</div><h2>All leagues</h2></div><div className="search-box"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search association…"/></div></div>
-      <div className="ranking-table-wrap"><table className="ranking-table coefficient-table"><thead><tr><th>RANK</th><th>ASSOCIATION</th><th>STAR TIER</th><th>CLUBS</th><th>UEFA 5-YEAR BASE</th><th>MADNESS · 5 CUPS</th><th>COMBINED</th></tr></thead><tbody>
+      <div className="ranking-table-wrap"><table className="ranking-table coefficient-table"><thead><tr><th>RANK</th><th>ASSOCIATION</th><th>STAR TIER</th><th>CLUBS</th><th>UEFA CONTRIBUTION</th><th>MADNESS · LATEST 5 CUPS</th><th>ACTIVE COEFFICIENT</th></tr></thead><tbody>
         {filtered.map(row=><tr key={row.association}>
           <td className="rank-cell"><strong>#{row.rank}</strong></td>
           <td><button className="association-link" onClick={() => onLeague(row.association)}>{row.association}<span>↗</span></button></td>
           <td><span className="coefficient-stars" title={row.starRating+" star tier"}>{row.stars}</span></td>
           <td className="base-cell">{fmt(row.clubCount)}</td>
-          <td className="elo-cell">{row.baseCoefficient.toFixed(3)}</td>
+          <td className="elo-cell" title={madnessOnly ? "Official UEFA baseline retired after five cups" : "Temporary starting coefficient"}>{row.baseCoefficient.toFixed(3)}</td>
           <td className="base-cell">{row.madnessCoefficient.toFixed(3)}</td>
           <td className="elo-cell coefficient-total">{row.projectedCoefficient.toFixed(3)}</td>
         </tr>)}
@@ -636,10 +638,10 @@ function LeagueRankingsPage({ ranking, onLeague }) {
     </section>
     <section className="panel coefficient-method">
       <SectionTitle eyebrow="CALCULATION METHOD" title="How association coefficients work"/>
-      <p><strong>Official baseline:</strong> the published UEFA men's association five-year coefficient snapshot, last updated 26 November 2026. The official base is kept fixed so the in-game results do not rewrite UEFA's real-world table.</p>
-      <p><strong>Madness overlay:</strong> simulator match points are aggregated by association and divided by that association's number of clubs in the 976-club field. Every listed club enters the Madness cup. Because Madness uses single-leg ties, it applies UEFA's single-leg adjustment: 3 points for a win, 2 for a draw and 1 for a defeat. Preliminary and qualifying-round points are halved. Penalty shoot-outs do not change a drawn match's coefficient points.</p>
-      <p><strong>Progression:</strong> clubs that reach the Round of 16, quarter-finals, semi-finals and final receive a 1.5-point bonus at each stage (the UEFA Champions League bonus scale). Each tournament counts as one simulator season; the overlay adds the five most recent cups. Season coefficients are truncated, not rounded, to three decimal places.</p>
-      <p className="quiet-note">The combined column is an illustrative game ranking: fixed UEFA baseline + Madness results. It is not used by UEFA for competition access or seeding.</p>
+      <p><strong>Starting point:</strong> the published UEFA men's association five-year coefficient snapshot, last updated 26 November 2026. It seeds the table initially, but is retired once five complete Madness cups have been played.</p>
+      <p><strong>Madness seasons:</strong> simulator match points are aggregated by association and divided by that association's number of clubs in the 982-club field. Every modeled senior club enters each Madness cup. The simulator uses single-leg scoring: 3 points for a win, 2 for a draw and 1 for a defeat; preliminary and qualifying-round points are halved. Penalty shoot-outs do not turn a drawn score into a coefficient win.</p>
+      <p><strong>Progression and five-cup handover:</strong> clubs reaching the Round of 16, quarter-finals, semi-finals and final receive a 1.5-point bonus at each stage. Before five cups are complete, the temporary UEFA starting baseline is added to the accumulated Madness season coefficients. Once Cup 5 is complete, the UEFA contribution becomes zero and the ranking uses only the sum of the five most recent Madness season coefficients. Later cups roll that five-cup window forward. Season coefficients are truncated, not rounded, to three decimal places.</p>
+      <p className="quiet-note">{madnessOnly ? "The UEFA starting baseline has been fully retired. The active ranking now consists only of the five most recent completed Madness cups." : "The active ranking temporarily combines the UEFA starting baseline with Madness results. The UEFA contribution is removed after Cup 5. This is an in-app game coefficient, not an official UEFA ranking."}</p>
     </section>
   </div>;
 }
@@ -689,7 +691,7 @@ function LeagueProfilePage({ association, clubs, world, ranking, allRecords, lea
     </div>
     <div className="league-overview-metrics">
       <Metric label="UEFA coefficient rank" value={associationRow ? "#"+associationRow.rank : "—"} detail="Among 55 associations"/>
-      <Metric label="Official five-year base" value={associationRow?.baseCoefficient.toFixed(3) ?? "—"} detail="UEFA 2026/27 snapshot"/>
+      <Metric label="UEFA starting baseline" value={associationRow?.uefaStartingBaseline.toFixed(3) ?? "—"} detail={associationRow?.coefficientMode==="madness-only" ? "Historical reference · retired after Cup 5" : "Temporary 2026/27 starting point"}/>
       <Metric label="Madness overlay" value={associationRow?.madnessCoefficient.toFixed(3) ?? "—"} detail="Five most recent simulator cups"/>
       <Metric label="All-time team results" value={fmt(allTeamResults.length)} detail="Across current and archived worlds"/>
     </div>
@@ -728,14 +730,13 @@ function LeagueProfilePage({ association, clubs, world, ranking, allRecords, lea
       {associationRow ? <div className="league-coefficient-highlight">
         <div className="league-coefficient-rank"><span>UEFA POSITION</span><strong>#{associationRow.rank}</strong><small>{associationRow.stars}</small></div>
         <div className="league-coefficient-values">
-          <div><span>Official UEFA five-year coefficient</span><strong>{associationRow.baseCoefficient.toFixed(3)}</strong></div>
-          <div><span>Madness competition overlay</span><strong>{associationRow.madnessCoefficient.toFixed(3)}</strong></div>
-          <div><span>Combined in-app coefficient</span><strong>{associationRow.projectedCoefficient.toFixed(3)}</strong></div>
+          <div><span>UEFA starting baseline (historical)</span><strong>{associationRow.uefaStartingBaseline.toFixed(3)}</strong></div>
+          <div><span>Madness · latest five completed cups</span><strong>{associationRow.madnessCoefficient.toFixed(3)}</strong></div>
+          <div><span>{associationRow.coefficientMode==="madness-only"?"Madness-only active coefficient":"Temporary combined coefficient"}</span><strong>{associationRow.projectedCoefficient.toFixed(3)}</strong></div>
         </div>
       </div> : <EmptyState title="No coefficient row found" text="This association is not included in the current coefficient data."/>}
-      <p className="quiet-note">{isLiechtenstein
-        ? "FC Vaduz is Liechtenstein's European representative in the current season, but the association's UEFA entry is determined by the Liechtenstein Cup, not by a domestic league position. The other six senior clubs remain part of the senior-club field."
-        : "The official UEFA baseline is kept separate from the Madness simulator overlay. The combined value is an in-app ranking, not an official UEFA table."}</p>
+      <p className="quiet-note">{associationRow?.coefficientMode==="madness-only" ? "Five completed Madness cups have been recorded, so the official UEFA starting baseline no longer contributes. The ranking now depends entirely on the latest five cups." : "The official UEFA baseline is a temporary starting point and is removed after the fifth completed Madness cup."}</p>
+      {isLiechtenstein && <p className="quiet-note">FC Vaduz is Liechtenstein's current European representative, but the association's UEFA entry is determined by the Liechtenstein Cup, not by a domestic league position. The other six senior clubs remain in the senior-club field.</p>}
       <SectionTitle eyebrow="ALL ASSOCIATIONS" title="Full coefficient ladder"/>
       <div className="league-mini-ranking">{leagueRanking.map(row=><button key={row.association} className={row.association===association?"selected":""} onClick={()=>onLeague(row.association)}>
         <span>#{row.rank}</span><strong>{row.association}</strong><small>{row.stars}</small><b>{row.projectedCoefficient.toFixed(3)}</b>
