@@ -623,7 +623,7 @@ function LeagueRankingsPage({ ranking }) {
 function BiggestWinsPage({ records, onClub, onOpenMatch }) {
   const [query,setQuery] = useState("");
   const [limit,setLimit] = useState(50);
-  const sorted = useMemo(() => [...records].sort((a,b) =>
+  const sorted = useMemo(() => records.filter(record => record.homeScore !== record.awayScore).sort((a,b) =>
     (Math.abs(b.homeScore-b.awayScore)-Math.abs(a.homeScore-a.awayScore)) ||
     ((b.homeScore+b.awayScore)-(a.homeScore+a.awayScore)) ||
     (new Date(b.playedAt)-new Date(a.playedAt))
@@ -786,9 +786,7 @@ function AllTimeClubLeaderboard({ title, rows, value, onClub }) {
 function RecordCard({title,subtitle,record,type,onClub}) {
   if(!record) return <div className="record-card"><span className="eyebrow">{title}</span><h3>—</h3><p>{subtitle}. Waiting for the first match.</p></div>;
   const total=(key)=>Number(record.homeStats?.[key]??0)+Number(record.awayStats?.[key]??0);
-  const winnerId=type==="teamGoals"
-    ? (record.homeScore>=record.awayScore?record.homeId:record.awayId)
-    : record.winnerId;
+  const winnerId=record.winnerId;
   const detail=type==="upset"?winnerWinChance(record)+"% pre-match winner odds"
     :type==="win"||type==="homeWin"||type==="awayWin"?Math.abs(record.homeScore-record.awayScore)+"-goal margin"
     :type==="goals"?(record.homeScore+record.awayScore)+" goals in one match"
