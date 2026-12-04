@@ -755,6 +755,7 @@ function finishMatch(world, match) {
     fixture.awayScore = match.awayScore;
     fixture.winnerId = winnerId;
     fixture.winnerBy = record.winnerBy;
+    fixture.penaltyScore = clone(match.penaltyScore);
     fixture.recordId = record.id;
   }
   world.completedLiveMatch = {
