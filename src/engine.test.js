@@ -1129,3 +1129,55 @@ describe("Liechtenstein senior-club field and UEFA representation", () => {
     expect(Object.keys(restored.active.teams)).toHaveLength(982);
   });
 });
+
+
+describe("five-cup coefficient transition", () => {
+  it("removes the UEFA starting baseline after five completed cups and then uses only Madness coefficients", () => {
+    const englandId = CLUBS.find(club => club.association === "England").id;
+    const scotlandId = CLUBS.find(club => club.association === "Scotland").id;
+    const records = Array.from({length:5},(_,index)=>({
+      id:"mature-coefficient-"+(index+1),
+      worldId:"coefficient-maturity-world",
+      worldNo:1,
+      tournamentNo:index+1,
+      homeId:englandId,
+      awayId:scotlandId,
+      homeScore:2,
+      awayScore:1,
+      roundName:"Final",
+      playedAt:"2026-12-"+String(5+index).padStart(2,"0")+"T12:00:00.000Z"
+    }));
+    const table = getAssociationCoefficientRankings(records);
+    expect(table).toHaveLength(55);
+    const england = table.find(row => row.association === "England");
+    expect(england.completedCupCount).toBe(5);
+    expect(england.coefficientMode).toBe("madness-only");
+    expect(england.uefaStartingBaseline).toBe(109.019);
+    expect(england.baseCoefficient).toBe(0);
+    expect(england.projectedCoefficient).toBe(england.madnessCoefficient);
+    expect(england.madnessCoefficient).toBeGreaterThan(0);
+  });
+
+  it("does not count an unfinished tournament toward the five-cup handover", () => {
+    const englandId = CLUBS.find(club => club.association === "England").id;
+    const scotlandId = CLUBS.find(club => club.association === "Scotland").id;
+    const records = Array.from({length:5},(_,index)=>({
+      id:"unfinished-coefficient-"+(index+1),
+      worldId:"unfinished-coefficient-world",
+      worldNo:1,
+      tournamentNo:index+1,
+      homeId:englandId,
+      awayId:scotlandId,
+      homeScore:2,
+      awayScore:1,
+      roundName:"Semi-finals",
+      playedAt:"2026-12-"+String(5+index).padStart(2,"0")+"T12:00:00.000Z"
+    }));
+    const table = getAssociationCoefficientRankings(records);
+    const england = table.find(row => row.association === "England");
+    expect(england.completedCupCount).toBe(0);
+    expect(england.coefficientMode).toBe("uefa-transition");
+    expect(england.baseCoefficient).toBe(109.019);
+    expect(england.madnessCoefficient).toBe(0);
+  });
+});
