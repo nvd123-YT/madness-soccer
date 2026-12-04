@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CLUBS, CLUB_BY_ID, TOTAL_CLUBS, createWorld, startTournament, startMatch,
-  nextScheduledFixture, stepMatch, simulateRest, rankTeams, getHistoryHighlights,
+  nextScheduledFixture, stepMatch, simulateRest, simulateRound, rankTeams, getHistoryHighlights,
   createNewWorldFrom, serializeSave, hydrateSave
 } from "./engine";
 import { loadSave, saveSave } from "./storage";
@@ -162,6 +162,14 @@ export default function App() {
     setAutoPlay(false);
     setWorld((current) => simulateRest(current).world);
   };
+  const simulateCurrentRound = () => {
+    setAutoPlay(false);
+    const result = simulateRound(world);
+    setWorld(result.world);
+    setToast(result.simulated
+      ? result.roundName + " simulated: " + result.simulated + " matches completed."
+      : "There are no remaining matches to simulate in this round.");
+  };
   const beginTournament = () => {
     setWorld((current) => startTournament(current));
     setMatchLimit(48);
@@ -241,7 +249,8 @@ export default function App() {
         matchLimit={matchLimit} setMatchLimit={setMatchLimit}
         autoPlay={autoPlay} setAutoPlay={setAutoPlay}
         onStart={beginTournament} onPlay={playFixture}
-        onStep={advanceMinute} onSimulate={simulateMatchRest} onClub={openClub}
+        onStep={advanceMinute} onSimulate={simulateMatchRest}
+        onSimulateRound={simulateCurrentRound} onClub={openClub}
       />}
       {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
       {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} onClub={openClub} />}
@@ -342,7 +351,7 @@ function RecordFeature({ label, record, mode, onClub }) {
   return <div className="record-feature"><span>{label}</span><button onClick={()=>onClub(winner)}><strong>{clubName(winner)}</strong></button><small>{clubName(record.homeId)} {record.homeScore}–{record.awayScore} {clubName(record.awayId)} · {detail}</small></div>;
 }
 
-function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, scheduledFixture, matchSearch, setMatchSearch, matchLimit, setMatchLimit, autoPlay, setAutoPlay, onStart, onPlay, onStep, onSimulate, onClub }) {
+function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, scheduledFixture, matchSearch, setMatchSearch, matchLimit, setMatchLimit, autoPlay, setAutoPlay, onStart, onPlay, onStep, onSimulate, onSimulateRound, onClub }) {
   const tournament = world.currentTournament;
   const live = world.liveMatch;
   const champion = tournament?.championId ? CLUB_BY_ID[tournament.championId] : null;
@@ -360,7 +369,7 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
         {live && <LiveMatchPanel world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} onStep={onStep} onSimulate={onSimulate} />}
         {!champion && <section className="panel fixture-panel">
           <SectionTitle eyebrow="OFFICIAL DRAW" title="Match list" aside={<span className="muted-counter">{fmt(allFixtureCount)} total ties · {fmt(remaining)} yet to play</span>} />
-          <div className="fixture-toolbar"><div className="search-box"><span>⌕</span><input value={matchSearch} onChange={(e)=>{setMatchSearch(e.target.value);setMatchLimit(48);}} placeholder="Find a club or filter by status…" /></div><button className="button-outline" disabled={!scheduledFixture || !!live} onClick={()=>onPlay(scheduledFixture?.id)}>Play next fixture →</button></div>
+          <div className="fixture-toolbar"><div className="search-box"><span>⌕</span><input value={matchSearch} onChange={(e)=>{setMatchSearch(e.target.value);setMatchLimit(48);}} placeholder="Find a club or filter by status…" /></div><div className="fixture-actions"><button className="button-outline" disabled={!scheduledFixture || !!live} onClick={()=>onPlay(scheduledFixture?.id)}>Play next fixture →</button><button className="button-primary" disabled={!scheduledFixture || !!live} onClick={onSimulateRound}>Simulate entire round ↗</button></div></div>
           {tournament.byes.length>0 && <div className="bye-list"><span>SEEDED BYES</span><p>{tournament.byes.slice(0,12).map(id=>clubName(id)).join(" · ")}{tournament.byes.length>12 ? " · +" + (tournament.byes.length-12) + " more" : ""}</p></div>}
           <div className="fixture-list">{fixtures.slice(0,0).length ? null : tournament.roundMatches.filter((fixture)=>fixtures.includes(fixture)).slice(0,matchLimit).map((fixture,index)=><FixtureRow key={fixture.id} fixture={fixture} index={index} roundName={tournament.roundName} onPlay={()=>onPlay(fixture.id)} onClub={onClub} />)}</div>
           {tournament.roundMatches.length>matchLimit && <button className="load-more" onClick={()=>setMatchLimit((n)=>Math.min(n+60,tournament.roundMatches.length))}>Show {Math.min(60,tournament.roundMatches.length-matchLimit)} more fixtures ({fmt(tournament.roundMatches.length-matchLimit)} remaining) ↓</button>}
