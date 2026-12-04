@@ -12,6 +12,7 @@ const NAV = [
   { id: "overview", label: "Overview", icon: "◫" },
   { id: "tournament", label: "Tournament", icon: "⚽" },
   { id: "rankings", label: "World rankings", icon: "↗" },
+  { id: "leagues", label: "Leagues", icon: "▤" },
   { id: "league-rankings", label: "League rankings", icon: "★" },
   { id: "clubs", label: "Club directory", icon: "♜" },
   { id: "history", label: "History & records", icon: "◷" },
@@ -342,6 +343,7 @@ export default function App() {
                 onReset={resetCurrentTournament} onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
               />}
               {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
+              {activeTab === "leagues" && <LeaguesPage clubs={CLUBS} world={world} leagueRanking={leagueRanking} onLeague={openLeague} />}
               {activeTab === "league-rankings" && <LeagueRankingsPage ranking={leagueRanking} onLeague={openLeague} />}
               {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} onClub={openClub} />}
               {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} allCompleted={allCompleted} highlights={highlights} clubRecords={clubRecords} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
@@ -523,7 +525,7 @@ function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, on
   return <div className={"fixture-row "+(played?"played":"")}>
     <span className="fixture-number">{String(index+1).padStart(3,"0")}</span>
     <button className="fixture-club home" onClick={()=>onClub(fixture.homeId)}><ClubMark club={home} size="sm"/><span>{home?.name}</span></button>
-    <div className="fixture-result">{played?<><strong>{fixture.homeScore} – {fixture.awayScore}</strong><small>{fixture.winnerBy==="penalties"?"PENALTIES":"FULL-TIME"}</small></>:<><strong>{live?"LIVE":"VS"}</strong><small>{roundShort(roundName)}</small></>}</div>
+    <div className="fixture-result">{played?<><strong>{fixture.homeScore} – {fixture.awayScore}</strong>{fixture.winnerBy==="penalties" ? <small className="fixture-penalty-score">PEN {fixture.penaltyScore?.home ?? "—"}–{fixture.penaltyScore?.away ?? "—"}</small> : <small>FULL-TIME</small>}</>:<><strong>{live?"LIVE":"VS"}</strong><small>{roundShort(roundName)}</small></>}</div>
     <button className="fixture-club away" onClick={()=>onClub(fixture.awayId)}><span>{away?.name}</span><ClubMark club={away} size="sm"/></button>
     {played?<button className="fixture-stats" onClick={onStats}>View stats ↗</button>:
       <div className="fixture-row-actions"><button className="fixture-play" onClick={onPlay} disabled={busy||live}>Watch ↗</button><button className="fixture-simulate" onClick={onSimulate} disabled={busy||live}>Simulate</button></div>}
@@ -600,6 +602,69 @@ function RankingsPage({ ranking, search, setSearch, onClub }) {
       <div className="table-footer"><span>Showing {fmt(ranking.length)} of {fmt(TOTAL_CLUBS)} clubs · ranks are numerical and global</span><span>Sorted by current Elo ↓</span></div>
     </section>
     <p className="quiet-note">Base Elo is the starting point for a new world. Current Elo changes after every tournament match and is never recalculated from a club's division or reputation.</p>
+  </div>;
+}
+
+function LeaguesPage({ clubs, world, leagueRanking, onLeague }) {
+  const [search,setSearch] = useState("");
+  const [sort,setSort] = useState("coefficient");
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const all = leagueRanking.map(association => {
+      const teams = clubs.filter(club => club.association === association.association);
+      const topTeams = [...teams].sort((a,b) =>
+        ((world.teams[b.id]?.elo ?? b.baseElo) - (world.teams[a.id]?.elo ?? a.baseElo))
+      ).slice(0,3);
+      return { ...association, teams, topTeams };
+    }).filter(row => !q || row.association.toLowerCase().includes(q) ||
+      row.teams.some(club => club.name.toLowerCase().includes(q)));
+    if (sort === "alphabetical") return all.sort((a,b)=>a.association.localeCompare(b.association));
+    if (sort === "clubs") return all.sort((a,b)=>(b.clubCount-a.clubCount)||a.association.localeCompare(b.association));
+    return all.sort((a,b)=>(a.rank-b.rank));
+  },[clubs,world,leagueRanking,search,sort]);
+  const clubCount = clubs.length;
+  const coveredAssociations = leagueRanking.filter(row=>row.clubCount>0).length;
+  return <div className="page-stack leagues-directory-page">
+    <div className="page-heading">
+      <div><div className="eyebrow">EUROPEAN FOOTBALL DIRECTORY</div><h1>All <em>leagues</em></h1><p>Browse all 55 UEFA associations, explore their senior clubs, rankings and full match histories.</p></div>
+      <div className="rank-total"><strong>{leagueRanking.length}</strong><span>ASSOCIATIONS</span></div>
+    </div>
+    <div className="leagues-directory-metrics">
+      <Metric label="UEFA associations" value={fmt(leagueRanking.length)} detail="Complete 2026/27 membership"/>
+      <Metric label="Clubs in the simulator" value={fmt(clubCount)} detail="Senior club field"/>
+      <Metric label="Associations with clubs" value={fmt(coveredAssociations)} detail="Represented in the loaded field"/>
+      <Metric label="Association without a league" value="Liechtenstein" detail="Clubs compete in the Swiss pyramid"/>
+    </div>
+    <section className="panel leagues-directory-panel">
+      <div className="leagues-directory-toolbar">
+        <div><div className="eyebrow">SELECT AN ASSOCIATION</div><h2>Explore leagues</h2></div>
+        <div className="leagues-directory-controls">
+          <div className="search-box"><span>⌕</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search leagues or clubs…"/></div>
+          <select value={sort} onChange={event=>setSort(event.target.value)} aria-label="Sort leagues">
+            <option value="coefficient">UEFA rank</option>
+            <option value="alphabetical">A–Z</option>
+            <option value="clubs">Most clubs</option>
+          </select>
+        </div>
+      </div>
+      <div className="leagues-directory-grid">
+        {rows.map(row=><button key={row.association} className="league-directory-card" onClick={()=>onLeague(row.association)}>
+          <div className="league-directory-card-head">
+            <span className="league-directory-rank">#{row.rank}</span>
+            <span className="league-directory-stars">{row.stars}</span>
+            <span className="league-directory-arrow">↗</span>
+          </div>
+          <strong className="league-directory-name">{row.association}</strong>
+          <div className="league-directory-meta"><span>{row.clubCount} {row.clubCount===1?"club":"clubs"}</span><b>{row.projectedCoefficient.toFixed(3)}</b></div>
+          <div className="league-directory-teams">
+            {row.topTeams.length ? row.topTeams.map(club=><span key={club.id}><ClubMark club={club} size="xs"/>{club.name}</span>)
+              : <small>No senior clubs in the current simulator field</small>}
+          </div>
+        </button>)}
+      </div>
+      {!rows.length && <EmptyState title="No leagues found" text="Try another association or club name."/>}
+      <div className="table-footer"><span>Showing {rows.length} of {leagueRanking.length} UEFA associations</span><span>Click a league to open its full profile ↗</span></div>
+    </section>
   </div>;
 }
 
@@ -816,7 +881,7 @@ function ClubDirectory({ clubs, search, setSearch, onClub }) {
     return sorted;
   },[clubs]);
   return <div className="page-stack">
-    <div className="page-heading"><div><div className="eyebrow">THE CLUB ENCYCLOPEDIA</div><h1>Club <em>directory</em></h1><p>Explore the 976 clubs that make up the Madness field.</p></div><div className="rank-total"><strong>{fmt(clubs.length)}</strong><span>RESULTS</span></div></div>
+    <div className="page-heading"><div><div className="eyebrow">THE CLUB ENCYCLOPEDIA</div><h1>Club <em>directory</em></h1><p>Explore all {fmt(clubs.length)} clubs across the {new Set(clubs.map(club=>club.association)).size} represented associations in the Madness field.</p></div><div className="rank-total"><strong>{fmt(clubs.length)}</strong><span>RESULTS</span></div></div>
     <div className="directory-toolbar"><div className="search-box"><span>⌕</span><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search every club, country or competition…" /></div><span className="muted-counter">Profiles include ranking, Elo and tournament history</span></div>
     <div className="directory-grid">{groups.map((club)=> {
       const rank = undefined;
