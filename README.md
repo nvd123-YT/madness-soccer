@@ -83,3 +83,6 @@ The San Marino 2025/26 final league table and championship are reflected in the 
 - Turkish second-tier table: [Turkish Football Federation league table](https://www.tff.org/?pageID=142), snapshot 4 December 2026.
 - The source URLs, confidence flag, division average, and table-position snapshot are retained on each club record in `src/data/clubs.json`.
 - The CF Esperança d'Andorra PNG is sourced from [FootyLogos.com](https://www.footylogos.com/logos/cf-esperanca-dandorra); its source is credited in the app footer and the club profile. FootyLogos notes that the club retains trademark rights and that downloading does not grant a licence.
+
+
+The 421 highest-ranked teams enter at Qualifying Round 2, including Manchester City and Chelsea. They are part of the same 699-team open cut as the preliminary survivors; 325 random byes and 187 random ties reduce that field to 512.
