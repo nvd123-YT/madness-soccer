@@ -50,6 +50,16 @@ describe("club field and ranking", () => {
     expect(redStarRank).toBeLessThan(200);
   });
 
+
+  it("verifies additional top-flight ratings against the dated country tables", () => {
+    expect(CLUB_BY_ID["turkiye-goztepe-as"].baseElo).toBe(1628);
+    expect(CLUB_BY_ID["turkiye-istanbul-basaksehir-fk"].baseElo).toBe(1654);
+    expect(CLUB_BY_ID["austria-wsg-tirol"].baseElo).toBe(1449);
+    expect(CLUB_BY_ID["switzerland-grasshopper-club-zurich"].baseElo).toBe(1440);
+    expect(CLUB_BY_ID["switzerland-fc-zurich"].baseElo).toBe(1495);
+    expect(CLUBS.filter((club) => club.ratingConfidence === "individual").length).toBeGreaterThanOrEqual(570);
+  });
+
   it("adds only logos matched to verified club identities", () => {
     expect(CLUB_BY_ID["germany-tsg-hoffenheim"].logoUrl).toContain("/germany/Hoffenheim.svg");
     expect(CLUB_BY_ID["russia-dinamo-moscow"].logoUrl).toContain("/russia/Dynamo_Moscow.svg");
