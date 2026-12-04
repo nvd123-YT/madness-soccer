@@ -387,9 +387,15 @@ describe("small-association preliminary and open qualifying rounds", () => {
     const result=simulateRound(started);
     const tournament=result.world.currentTournament;
     expect(result.simulated).toBe(277);
-    expect(tournament.roundName).toBe("Qualifying Round");
+    expect(tournament.roundName).toBe("Qualifying Round 2");
     expect(tournament.phase).toBe("qualifying");
     expect(tournament.currentEntrants).toHaveLength(699);
+    expect(started.currentTournament.directEntrants).toContain("england-manchester-city");
+    expect(started.currentTournament.directEntrants).toContain("england-chelsea");
+    expect(started.currentTournament.currentEntrants).not.toContain("england-manchester-city");
+    expect(started.currentTournament.currentEntrants).not.toContain("england-chelsea");
+    expect(tournament.currentEntrants).toContain("england-manchester-city");
+    expect(tournament.currentEntrants).toContain("england-chelsea");
     expect(tournament.byes).toHaveLength(325);
     expect(tournament.roundMatches).toHaveLength(187);
     const previousRounds = getTournamentRoundHistory(result.world, tournament.number);
