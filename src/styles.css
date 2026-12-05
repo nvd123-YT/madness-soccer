@@ -114,7 +114,7 @@ a { color: var(--lime); }
 .leader-row:hover .leader-name strong { color: var(--lime); }
 .rank-number { width: 28px; color: #8295b3; font: 500 11px var(--mono); }
 .rank-number.first { color: var(--lime); }
-.club-mark { flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: 10px; object-fit: contain; background: #e6edfa; color: #14223a; border: 1px solid rgba(0,0,0,.06); font: 700 10px var(--display); letter-spacing: -.04em; }
+.club-mark { flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: 10px; object-fit: contain; color: #14223a; font: 700 10px var(--display); letter-spacing: -.04em; }
 .club-mark.sm { width: 29px; height: 29px; border-radius: 8px; font-size: 9px; }
 .club-mark.md { width: 34px; height: 34px; }
 .club-mark.lg { width: 47px; height: 47px; font-size: 13px; }
