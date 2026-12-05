@@ -19038,7 +19038,7 @@
       "baseRating": 36,
       "baseElo": 1282,
       "initialElo": 1282,
-      "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Sumqayit_logo_purple.png",
+      "logoUrl": "https://assets.football-logos.cc/logos/azerbaijan/700x700/sumqayit.33ac21d2.png",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1375,
       "ratingConfidence": "individual",
@@ -19047,9 +19047,9 @@
       "powerRankInDivision": 9,
       "powerTeamsInDivision": 13,
       "ratingDate": "2026-12-04",
-      "logoSource": "Wikimedia Commons · Fərhad Bayramov · CC BY-SA 4.0",
-      "logoSourceUrl": "https://commons.wikimedia.org/wiki/File:Sumqayit_logo_purple.png",
-      "logoMatch": "Exact Sumqayıt FK current purple crest; high-resolution transparent PNG"
+      "logoSource": "football-logos.cc (credit required; club owns trademark)",
+      "logoSourceUrl": "https://football-logos.cc/azerbaijan/sumqayit/",
+      "logoMatch": "Exact Sumqayıt FK purple crest; transparent PNG"
     },
     {
       "id": "israel-hapoel-ironi-kiryat-shmona",
@@ -19591,7 +19591,7 @@
       "baseRating": 42,
       "baseElo": 1357,
       "initialElo": 1357,
-      "logoUrl": "https://pbs.twimg.com/profile_images/1422262181261975556/Y39m0dAl_400x400.jpg",
+      "logoUrl": "https://assets.footylogos.com/logos/atletic-club-descaldes/atletic-club-descaldes-logo-footylogos.svg",
       "ratingMethod": "ClubElo individual rating (2026-12-04)",
       "leagueAverageElo": 1282,
       "ratingConfidence": "individual",
@@ -19599,8 +19599,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 1,
       "powerTeamsInDivision": 10,
-      "logoSource": "Atlètic Club d'Escaldes official profile",
-      "logoSourceUrl": "https://x.com/ACEscaldes"
+      "logoSource": "FootyLogos.com (transparent crest)",
+      "logoSourceUrl": "https://www.footylogos.com/logos/atletic-club-descaldes"
     },
     {
       "id": "greece-apollon-pontus-fc",
@@ -22141,7 +22141,7 @@
       "baseRating": 36,
       "baseElo": 1278,
       "initialElo": 1278,
-      "logoUrl": "https://associacions.andorralavella.ad/sites/default/files/nou%20logo%20Club%20Esportiu%20CP.JPG",
+      "logoUrl": "https://cdn.prognosticos.pt/images/team/team-ce-casa-de-portugal-26888-logo.webp",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1282,
       "ratingConfidence": "division-average",
@@ -22149,8 +22149,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 8,
       "powerTeamsInDivision": 10,
-      "logoSource": "Andorra la Vella municipal association registry",
-      "logoSourceUrl": "https://associacions.andorralavella.ad/cdcp"
+      "logoSource": "Prognosticos team profile (isolated crest image)",
+      "logoSourceUrl": "https://www.prognosticos.pt/equipas/ce-casa-de-portugal"
     },
     {
       "id": "luxembourg-fc-victoria-rosport",
@@ -22975,7 +22975,7 @@
       "baseRating": 33,
       "baseElo": 1243,
       "initialElo": 1243,
-      "logoUrl": "https://r2.thesportsdb.com/images/media/team/badge/kg05i01732939898.png",
+      "logoUrl": "https://images.seeklogo.com/logo-png/49/1/ofk-mladost-donja-gorica-logo-png_seeklogo-492300.png",
       "ratingMethod": "ClubElo division average plus a stable club-specific estimate",
       "leagueAverageElo": 1244,
       "ratingConfidence": "division-average",
@@ -22983,8 +22983,8 @@
       "positionAdjustmentElo": 0,
       "powerRankInDivision": 4,
       "powerTeamsInDivision": 10,
-      "logoSource": "TheSportsDB (club badge)",
-      "logoSourceUrl": "https://www.thesportsdb.com/team/147480-Mladost-Donja-Gorica"
+      "logoSource": "SeekLogo · Dmitry Lukyanchuk (transparent PNG)",
+      "logoSourceUrl": "https://seeklogo.com/vector-logo/492300/ofk-mladost-donja-gorica"
     },
     {
       "id": "luxembourg-f91-dudelange",
