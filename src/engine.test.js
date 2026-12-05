@@ -1343,3 +1343,13 @@ describe("penalty shoot-out score in fixture history", () => {
     expect(historicFixture.penaltyScore).toEqual(result.record.penaltyScore);
   });
 });
+
+
+describe("transparent crest asset corrections", () => {
+  it("keeps background-free crest assets for the corrected smaller-league clubs", () => {
+    expect(CLUB_BY_ID["andorra-ac-d-escaldes"].logoUrl).toBe("https://assets.footylogos.com/logos/atletic-club-descaldes/atletic-club-descaldes-logo-footylogos.svg");
+    expect(CLUB_BY_ID["andorra-ce-casa-de-portugal"].logoUrl).toBe("https://cdn.prognosticos.pt/images/team/team-ce-casa-de-portugal-26888-logo.webp");
+    expect(CLUB_BY_ID["montenegro-ofk-mladost-donja-gorica"].logoUrl).toBe("https://images.seeklogo.com/logo-png/49/1/ofk-mladost-donja-gorica-logo-png_seeklogo-492300.png");
+    expect(CLUB_BY_ID["azerbaijan-sumqayit-fk"].logoUrl).toBe("https://assets.football-logos.cc/logos/azerbaijan/700x700/sumqayit.33ac21d2.png");
+  });
+});
