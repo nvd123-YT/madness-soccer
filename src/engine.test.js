@@ -10,6 +10,8 @@ import {
   getHistoryHighlights,
   getAssociationCoefficientRankings,
   getAllTimeClubRecords,
+  getBestTournamentRun,
+  getMadnessNews,
   startMatch,
   stepMatch,
   getTournamentRoundHistory,
@@ -1351,5 +1353,52 @@ describe("transparent crest asset corrections", () => {
     expect(CLUB_BY_ID["andorra-ce-casa-de-portugal"].logoUrl).toBe("https://cdn.prognosticos.pt/images/team/team-ce-casa-de-portugal-26888-logo.webp");
     expect(CLUB_BY_ID["montenegro-ofk-mladost-donja-gorica"].logoUrl).toBe("https://images.seeklogo.com/logo-png/49/1/ofk-mladost-donja-gorica-logo-png_seeklogo-492300.png");
     expect(CLUB_BY_ID["azerbaijan-sumqayit-fk"].logoUrl).toBe("https://assets.football-logos.cc/logos/azerbaijan/700x700/sumqayit.33ac21d2.png");
+  });
+});
+
+
+describe("best tournament run and Madness news feed", () => {
+  it("chooses the furthest completed cup stage across all saved appearances", () => {
+    const history = [
+      { worldNo: 1, tournamentNo: 1, place: 257, result: "Eliminated", roundName: "Round of 512" },
+      { worldNo: 1, tournamentNo: 2, place: 17, result: "Eliminated", roundName: "Quarter-finals" },
+      { worldNo: 2, tournamentNo: 1, place: 2, result: "Runner-up", roundName: "Final" },
+      { worldNo: 2, tournamentNo: 2, place: 9, result: "Eliminated", roundName: "Round of 16" }
+    ];
+    expect(getBestTournamentRun(history)).toMatchObject({
+      worldNo: 2, tournamentNo: 1, place: 2, result: "Runner-up", roundName: "Final"
+    });
+    expect(getBestTournamentRun([])).toBeNull();
+  });
+
+  it("builds current-world stories from actual results and tournament state", () => {
+    const homeId = CLUBS.find(club => club.association === "England").id;
+    const awayId = CLUBS.find(club => club.association === "San Marino").id;
+    const home = CLUB_BY_ID[homeId];
+    const away = CLUB_BY_ID[awayId];
+    const record = {
+      id: "news-upset-result", worldId: "news-world", worldNo: 3, tournamentNo: 2,
+      homeId, awayId, winnerId: awayId, homeScore: 0, awayScore: 2,
+      roundName: "Round of 64", upsetProbability: 91, playedAt: "2026-12-08T12:00:00.000Z"
+    };
+    const finalRecord = {
+      ...record, id: "news-final", winnerId: homeId, homeScore: 2, awayScore: 1,
+      roundName: "Final", upsetProbability: 0, playedAt: "2026-12-08T13:00:00.000Z"
+    };
+    const news = getMadnessNews(
+      [record, finalRecord],
+      [{
+        id: "news-cup", worldId: "news-world", worldNo: 3, number: 2,
+        championId: homeId, runnerUpId: awayId, completedAt: "2026-12-08T13:00:00.000Z"
+      }],
+      {
+        id: "active-cup", worldId: "active-world", worldNo: 4, number: 1,
+        roundName: "Preliminary Round", startedAt: "2026-12-08T11:00:00.000Z",
+        roundMatches: [{ status: "played" }, { status: "scheduled" }]
+      }
+    );
+    expect(news.some(story => story.category === "upsets" && story.headline.includes(away.name))).toBe(true);
+    expect(news.some(story => story.category === "tournaments" && story.headline.includes(home.name))).toBe(true);
+    expect(news.some(story => story.id === "draw-active-world-active-cup" && story.summary.includes("1 completed"))).toBe(true);
   });
 });
