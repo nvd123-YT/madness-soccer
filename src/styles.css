@@ -1185,3 +1185,5 @@ a { color: var(--lime); }
   .honours-final > span { margin-top:4px; }
   .upset-minor-toggle { width:100%; }
 }
+
+:root { --text: var(--white); --text-soft: var(--soft); }
