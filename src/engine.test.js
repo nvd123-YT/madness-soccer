@@ -1046,7 +1046,7 @@ describe("expanded verified crest coverage", () => {
     const expected = {
       "kazakhstan-fc-altai": ["https://api.qjl.kz/storage/club-images/Altw.webp", "https://qjl.kz/ru/clubs/altay"],
       "bosnia-herzegovina-bsk-banja-luka": ["https://r2.thesportsdb.com/images/media/team/badge/vizs2e1689326848.png", "https://www.thesportsdb.com/team/147518-BSK-Banja-Luka"],
-      "andorra-ac-d-escaldes": ["https://pbs.twimg.com/profile_images/1422262181261975556/Y39m0dAl_400x400.jpg", "https://x.com/ACEscaldes"],
+      "andorra-ac-d-escaldes": ["https://assets.footylogos.com/logos/atletic-club-descaldes/atletic-club-descaldes-logo-footylogos.svg", "https://www.footylogos.com/logos/atletic-club-descaldes"],
       "greece-apollon-pontus-fc": ["https://tmssl.akamaized.net/images/wappen/head/3392.png?lm=1720444658", "https://www.transfermarkt.com/apollon-pontou/datenfakten/verein/3392"],
       "greece-zakynthos-fc": ["https://images.seeklogo.com/logo-png/27/1/aps-zakynthos-fc-logo-png_seeklogo-271455.png", "https://seeklogo.com/vector-logo/271455/aps-zakynthos-fc"],
       "greece-pas-pyrgos": ["https://www.pyrgosafc.com/api/media/file/PYRGOS%20AFC%202026%20OFFICIAL%20LOGO-04%20%281%29.png", "https://www.pyrgosafc.com/en"],
@@ -1066,9 +1066,9 @@ describe("expanded verified crest coverage", () => {
 
   it("uses the Andorra municipal register crest for CE Casa de Portugal", () => {
     expect(CLUB_BY_ID["andorra-ce-casa-de-portugal"]).toMatchObject({
-      logoUrl:"https://associacions.andorralavella.ad/sites/default/files/nou%20logo%20Club%20Esportiu%20CP.JPG",
-      logoSource:"Andorra la Vella municipal association registry",
-      logoSourceUrl:"https://associacions.andorralavella.ad/cdcp"
+      logoUrl:"https://cdn.prognosticos.pt/images/team/team-ce-casa-de-portugal-26888-logo.webp",
+      logoSource:"Prognosticos team profile (isolated crest image)",
+      logoSourceUrl:"https://www.prognosticos.pt/equipas/ce-casa-de-portugal"
     });
   });
 });
@@ -1234,7 +1234,7 @@ describe("Liechtenstein senior-club field and UEFA representation", () => {
   it("uses the current Sumqayıt FK identity, 2026-12-04 ClubElo value and correct crest", () => {
     expect(CLUB_BY_ID["azerbaijan-sumqayit-fk"]).toMatchObject({
       name:"Sumqayıt FK",baseElo:1282,ratingConfidence:"individual",
-      logoUrl:"https://upload.wikimedia.org/wikipedia/commons/7/7b/Sumqayit_logo_purple.png"
+      logoUrl:"https://assets.football-logos.cc/logos/azerbaijan/700x700/sumqayit.33ac21d2.png"
     });
     expect(CLUB_BY_ID["azerbaijan-fk-standard-sumgayit"]).toBeUndefined();
   });
