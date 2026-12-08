@@ -1088,3 +1088,100 @@ a { color: var(--lime); }
   .news-story-meta { flex-wrap: wrap; }
   .club-best-run strong { font-size: 18px; }
 }
+
+
+/* Standalone tournament honours archive and the major-upset threshold switch. */
+.honours-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.honours-panel { overflow:hidden; }
+.honours-list { display:flex; flex-direction:column; }
+.honours-row {
+  display:grid;
+  grid-template-columns:minmax(170px,1.05fr) minmax(150px,1.2fr) 82px minmax(150px,1.2fr);
+  align-items:center;
+  gap:16px;
+  padding:17px 4px;
+  border-top:1px solid var(--line);
+}
+.honours-edition { display:flex; align-items:center; gap:11px; min-width:0; }
+.honours-trophy {
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  width:34px;
+  height:34px;
+  border:1px solid rgba(231,208,154,.22);
+  border-radius:9px;
+  color:#e7d09a;
+  background:rgba(231,208,154,.06);
+  font-size:18px;
+}
+.honours-edition > div { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.honours-edition strong { color:var(--text); font:600 10px var(--mono); letter-spacing:.04em; }
+.honours-edition small { color:var(--muted); font-size:9px; }
+.honours-club { display:flex; flex-direction:column; align-items:flex-start; gap:7px; min-width:0; }
+.honours-club > span,.honours-final > span { color:var(--muted); font:8px var(--mono); letter-spacing:.12em; }
+.honours-club button {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  max-width:100%;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--text);
+  text-align:left;
+}
+.honours-club button strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 11px var(--display); }
+.honours-club button:hover strong { color:var(--lime); }
+.honours-club.champion > span { color:#e7d09a; }
+.honours-final { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; }
+.honours-final > strong { color:var(--white); font:700 19px var(--mono); white-space:nowrap; }
+.honours-final > small { color:var(--muted); font:8px var(--mono); }
+.honours-final > button { border:0; padding:2px 0; background:transparent; color:var(--lime); font-size:8px; font-weight:700; white-space:nowrap; }
+.honours-final > button:hover { color:var(--white); }
+.upset-toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:20px;
+  padding:20px 22px 15px;
+  border-bottom:1px solid var(--line);
+}
+.upset-toolbar .section-title { margin:0; }
+.upset-threshold-note { color:var(--muted); font-size:9px; margin:7px 0 0; }
+.upset-minor-toggle {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:0 0 auto;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.025);
+  border-radius:9px;
+  padding:10px 12px;
+  cursor:pointer;
+}
+.upset-minor-toggle input {
+  width:16px;
+  height:16px;
+  margin:0;
+  accent-color:var(--lime);
+  cursor:pointer;
+}
+.upset-toggle-copy { display:flex; flex-direction:column; gap:3px; }
+.upset-toggle-copy strong { color:var(--text); font-size:10px; }
+.upset-toggle-copy small { color:var(--muted); font-size:8px; }
+@media(max-width:900px) {
+  .honours-row { grid-template-columns:minmax(130px,1fr) minmax(125px,1fr) 72px minmax(125px,1fr); gap:9px; }
+  .honours-edition strong { font-size:8px; }
+  .honours-club button strong { font-size:10px; }
+  .upset-toolbar { flex-direction:column; }
+}
+@media(max-width:700px) {
+  .honours-summary-grid { grid-template-columns:1fr; }
+  .honours-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:13px; padding:15px 3px; }
+  .honours-edition { grid-column:1 / -1; }
+  .honours-final { align-items:flex-start; text-align:left; }
+  .honours-final > span { margin-top:4px; }
+  .upset-minor-toggle { width:100%; }
+}
