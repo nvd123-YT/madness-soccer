@@ -914,8 +914,8 @@ function ClubDirectory({ clubs, search, setSearch, bestRuns, onClub }) {
   const [sortBy, setSortBy] = useState("league");
   const groups = useMemo(() => [...clubs].sort(sortBy === "az"
     ? (a, b) => a.name.localeCompare(b.name) || a.association.localeCompare(b.association)
-    : (a, b) => a.association.localeCompare(b.association) || a.tier - b.tier ||
-      a.competition.localeCompare(b.competition) || a.name.localeCompare(b.name)
+    : (a, b) => a.competition.localeCompare(b.competition) || a.association.localeCompare(b.association) ||
+      a.tier - b.tier || a.name.localeCompare(b.name)
   ), [clubs, sortBy]);
   return <div className="page-stack">
     <div className="page-heading"><div><div className="eyebrow">THE CLUB ENCYCLOPEDIA</div><h1>Club <em>directory</em></h1><p>Explore all {fmt(clubs.length)} clubs across the {new Set(clubs.map(club=>club.association)).size} represented associations in the Madness field.</p></div><div className="rank-total"><strong>{fmt(clubs.length)}</strong><span>RESULTS</span></div></div>
