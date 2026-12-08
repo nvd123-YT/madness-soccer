@@ -7,9 +7,12 @@ import {
   createRoundDraw,
   createWorld,
   getUpsetLeaderboard,
+  filterUpsetsByWinChance,
   getHistoryHighlights,
   getAssociationCoefficientRankings,
   getAllTimeClubRecords,
+  getBestTournamentRun,
+  getMadnessNews,
   startMatch,
   stepMatch,
   getTournamentRoundHistory,
@@ -1044,14 +1047,14 @@ describe("expanded verified crest coverage", () => {
     const expected = {
       "kazakhstan-fc-altai": ["https://api.qjl.kz/storage/club-images/Altw.webp", "https://qjl.kz/ru/clubs/altay"],
       "bosnia-herzegovina-bsk-banja-luka": ["https://r2.thesportsdb.com/images/media/team/badge/vizs2e1689326848.png", "https://www.thesportsdb.com/team/147518-BSK-Banja-Luka"],
-      "andorra-ac-d-escaldes": ["https://pbs.twimg.com/profile_images/1422262181261975556/Y39m0dAl_400x400.jpg", "https://x.com/ACEscaldes"],
+      "andorra-ac-d-escaldes": ["https://assets.footylogos.com/logos/atletic-club-descaldes/atletic-club-descaldes-logo-footylogos.svg", "https://www.footylogos.com/logos/atletic-club-descaldes"],
       "greece-apollon-pontus-fc": ["https://tmssl.akamaized.net/images/wappen/head/3392.png?lm=1720444658", "https://www.transfermarkt.com/apollon-pontou/datenfakten/verein/3392"],
       "greece-zakynthos-fc": ["https://images.seeklogo.com/logo-png/27/1/aps-zakynthos-fc-logo-png_seeklogo-271455.png", "https://seeklogo.com/vector-logo/271455/aps-zakynthos-fc"],
       "greece-pas-pyrgos": ["https://www.pyrgosafc.com/api/media/file/PYRGOS%20AFC%202026%20OFFICIAL%20LOGO-04%20%281%29.png", "https://www.pyrgosafc.com/en"],
       "andorra-sporting-club-d-escaldes": ["https://scescaldes.com/wp-content/uploads/2025/05/sporting-club-escaldes-escudo-2025.png", "https://scescaldes.com/fr/notre-bouclier/"],
       "malta-birzebbuga-st-peter-s": ["https://upload.wikimedia.org/wikipedia/commons/4/41/Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png", "https://commons.wikimedia.org/wiki/File:Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png"],
       "malta-zabbar-st-patrick-fc": ["https://ips.gov.mt/NR/image/3539347", "https://ips.gov.mt/NR/TM63039"],
-      "montenegro-ofk-mladost-donja-gorica": ["https://r2.thesportsdb.com/images/media/team/badge/kg05i01732939898.png", "https://www.thesportsdb.com/team/147480-Mladost-Donja-Gorica"],
+      "montenegro-ofk-mladost-donja-gorica": ["https://images.seeklogo.com/logo-png/49/1/ofk-mladost-donja-gorica-logo-png_seeklogo-492300.png", "https://seeklogo.com/vector-logo/492300/ofk-mladost-donja-gorica"],
       "montenegro-fk-otrant-olympic": ["https://www.logotypes101.com/logos/535/E7D476399AE2383462F8DC20D5777C3A/fk_otrant-olympic_ulcinj-ulqin.png", "https://www.logotypes101.com/logo/fk-otrant-olympic-ulcinj-ulqin"]
     };
     for (const [id,[logoUrl,sourceUrl]] of Object.entries(expected)) {
@@ -1064,9 +1067,9 @@ describe("expanded verified crest coverage", () => {
 
   it("uses the Andorra municipal register crest for CE Casa de Portugal", () => {
     expect(CLUB_BY_ID["andorra-ce-casa-de-portugal"]).toMatchObject({
-      logoUrl:"https://associacions.andorralavella.ad/sites/default/files/nou%20logo%20Club%20Esportiu%20CP.JPG",
-      logoSource:"Andorra la Vella municipal association registry",
-      logoSourceUrl:"https://associacions.andorralavella.ad/cdcp"
+      logoUrl:"https://cdn.prognosticos.pt/images/team/team-ce-casa-de-portugal-26888-logo.webp",
+      logoSource:"Prognosticos team profile (isolated crest image)",
+      logoSourceUrl:"https://www.prognosticos.pt/equipas/ce-casa-de-portugal"
     });
   });
 });
@@ -1232,7 +1235,7 @@ describe("Liechtenstein senior-club field and UEFA representation", () => {
   it("uses the current Sumqayıt FK identity, 2026-12-04 ClubElo value and correct crest", () => {
     expect(CLUB_BY_ID["azerbaijan-sumqayit-fk"]).toMatchObject({
       name:"Sumqayıt FK",baseElo:1282,ratingConfidence:"individual",
-      logoUrl:"https://upload.wikimedia.org/wikipedia/commons/7/7b/Sumqayit_logo_purple.png"
+      logoUrl:"https://assets.football-logos.cc/logos/azerbaijan/700x700/sumqayit.33ac21d2.png"
     });
     expect(CLUB_BY_ID["azerbaijan-fk-standard-sumgayit"]).toBeUndefined();
   });
@@ -1351,5 +1354,73 @@ describe("transparent crest asset corrections", () => {
     expect(CLUB_BY_ID["andorra-ce-casa-de-portugal"].logoUrl).toBe("https://cdn.prognosticos.pt/images/team/team-ce-casa-de-portugal-26888-logo.webp");
     expect(CLUB_BY_ID["montenegro-ofk-mladost-donja-gorica"].logoUrl).toBe("https://images.seeklogo.com/logo-png/49/1/ofk-mladost-donja-gorica-logo-png_seeklogo-492300.png");
     expect(CLUB_BY_ID["azerbaijan-sumqayit-fk"].logoUrl).toBe("https://assets.football-logos.cc/logos/azerbaijan/700x700/sumqayit.33ac21d2.png");
+  });
+});
+
+
+describe("best tournament run and Madness news feed", () => {
+  it("chooses the furthest completed cup stage across all saved appearances", () => {
+    const history = [
+      { worldNo: 1, tournamentNo: 1, place: 257, result: "Eliminated", roundName: "Round of 512" },
+      { worldNo: 1, tournamentNo: 2, place: 17, result: "Eliminated", roundName: "Quarter-finals" },
+      { worldNo: 2, tournamentNo: 1, place: 2, result: "Runner-up", roundName: "Final" },
+      { worldNo: 2, tournamentNo: 2, place: 9, result: "Eliminated", roundName: "Round of 16" }
+    ];
+    expect(getBestTournamentRun(history)).toMatchObject({
+      worldNo: 2, tournamentNo: 1, place: 2, result: "Runner-up", roundName: "Final"
+    });
+    expect(getBestTournamentRun([])).toBeNull();
+  });
+
+  it("builds current-world stories from actual results and tournament state", () => {
+    const homeId = CLUBS.find(club => club.association === "England").id;
+    const awayId = CLUBS.find(club => club.association === "San Marino").id;
+    const home = CLUB_BY_ID[homeId];
+    const away = CLUB_BY_ID[awayId];
+    const record = {
+      id: "news-upset-result", worldId: "news-world", worldNo: 3, tournamentNo: 2,
+      homeId, awayId, winnerId: awayId, homeScore: 0, awayScore: 2,
+      roundName: "Round of 64", upsetProbability: 91, playedAt: "2026-12-08T12:00:00.000Z"
+    };
+    const finalRecord = {
+      ...record, id: "news-final", winnerId: homeId, homeScore: 2, awayScore: 1,
+      roundName: "Final", upsetProbability: 0, playedAt: "2026-12-08T13:00:00.000Z"
+    };
+    const news = getMadnessNews(
+      [record, finalRecord],
+      [{
+        id: "news-cup", worldId: "news-world", worldNo: 3, number: 2,
+        championId: homeId, runnerUpId: awayId, completedAt: "2026-12-08T13:00:00.000Z"
+      }],
+      {
+        id: "active-cup", worldId: "active-world", worldNo: 4, number: 1,
+        roundName: "Preliminary Round", startedAt: "2026-12-08T11:00:00.000Z",
+        roundMatches: [{ status: "played" }, { status: "scheduled" }]
+      }
+    );
+    expect(news.some(story => story.category === "upsets" && story.headline.includes(away.name))).toBe(true);
+    expect(news.some(story => story.category === "tournaments" && story.headline.includes(home.name))).toBe(true);
+    expect(news.some(story => story.id === "draw-active-world-active-cup" && story.summary.includes("1 completed"))).toBe(true);
+  });
+});
+
+
+describe("upset win-chance filters", () => {
+  const sample = [
+    { id:"clear-upset", winnerWinProbability:12.4, upsetProbability:87.6 },
+    { id:"threshold-upset", winnerWinProbability:33.3, upsetProbability:66.7 },
+    { id:"just-over-threshold", winnerWinProbability:33.4, upsetProbability:66.6 },
+    { id:"small-underdog-win", winnerWinProbability:49.9, upsetProbability:50.1 },
+    { id:"even-match", winnerWinProbability:50, upsetProbability:50 }
+  ];
+
+  it("shows only winners with a 33.3% pre-match chance or lower by default", () => {
+    expect(filterUpsetsByWinChance(sample).map(record => record.id))
+      .toEqual(["clear-upset", "threshold-upset"]);
+  });
+
+  it("includes minor underdog wins when the expansion toggle is enabled", () => {
+    expect(filterUpsetsByWinChance(sample, true).map(record => record.id))
+      .toEqual(["clear-upset", "threshold-upset", "just-over-threshold", "small-underdog-win"]);
   });
 });

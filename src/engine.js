@@ -699,6 +699,14 @@ export function getAllTimeClubRecords(records = [], completedTournaments = [], c
   };
 }
 
+/** Filter underdog wins by the winner's pre-match probability. */
+export function filterUpsetsByWinChance(upsets = [], includeMinor = false) {
+  return upsets.filter(record => {
+    const chance = Number(record?.winnerWinProbability ?? (100 - Number(record?.upsetProbability)));
+    return Number.isFinite(chance) && (includeMinor ? chance < 50 : chance <= 33.3);
+  });
+}
+
 export function getUpsetLeaderboard(records = []) {
   return records
     .map((record) => {
@@ -1344,4 +1352,123 @@ export function hydrateSave(value) {
     }
   }
   return { active, archives };
+}
+
+
+const TOURNAMENT_RUN_PROGRESS = Object.freeze({
+  "Preliminary Round": 0,
+  "Qualifying Round 2": 1,
+  "Round of 512": 2,
+  "Round of 256": 3,
+  "Round of 128": 4,
+  "Round of 64": 5,
+  "Round of 32": 6,
+  "Round of 16": 7,
+  "Quarter-finals": 8,
+  "Semi-finals": 9,
+  "Final": 10,
+  "Winner": 11
+});
+
+function tournamentRunProgress(run) {
+  if (run?.result === "Champion" || Number(run?.place) === 1) return 11;
+  if (run?.result === "Runner-up" || Number(run?.place) === 2) return 10;
+  return TOURNAMENT_RUN_PROGRESS[run?.roundName] ?? -1;
+}
+
+/** Return a club's furthest completed Madness cup run across its saved history. */
+export function getBestTournamentRun(history = []) {
+  return [...history].filter(Boolean).sort((a, b) =>
+    (tournamentRunProgress(b) - tournamentRunProgress(a)) ||
+    ((Number(a.place) || Number.MAX_SAFE_INTEGER) - (Number(b.place) || Number.MAX_SAFE_INTEGER)) ||
+    String(b.completedAt ?? "").localeCompare(String(a.completedAt ?? ""))
+  )[0] ?? null;
+}
+
+/**
+ * Build an in-universe news feed from actual Madness simulator events.
+ * No external football headlines or unrelated real-world fixtures are used.
+ */
+export function getMadnessNews(records = [], completedTournaments = [], activeTournament = null) {
+  const stories = [];
+  for (const record of records) {
+    const home = CLUB_BY_ID[record.homeId];
+    const away = CLUB_BY_ID[record.awayId];
+    const winner = CLUB_BY_ID[record.winnerId];
+    if (!home || !away || !winner) continue;
+    const loser = record.winnerId === record.homeId ? away : home;
+    const margin = Math.abs(Number(record.homeScore) - Number(record.awayScore));
+    const totalGoals = Number(record.homeScore) + Number(record.awayScore);
+    const upsetProbability = Number(record.upsetProbability ?? (100 - (record.winnerWinProbability ?? 100)));
+    let category = "results";
+    let headline = winner.name + " progress in " + (record.roundName ?? "the tournament");
+    let summary = home.name + " " + record.homeScore + "–" + record.awayScore + " " + away.name;
+    if (record.winnerBy === "penalties") {
+      summary += " (penalties " + record.penaltyScore?.home + "–" + record.penaltyScore?.away + ")";
+    }
+    summary += " · " + (record.roundName ?? "Knockout round") +
+      " · World " + (record.worldNo ?? "—") + " · Cup " + (record.tournamentNo ?? "—");
+
+    if (upsetProbability >= 70) {
+      category = "upsets";
+      headline = "Giant-killing: " + winner.name + " stun " + loser.name;
+    } else if (margin >= 6 || totalGoals >= 9) {
+      category = "big-wins";
+      headline = "Statement victory: " + winner.name + " run riot";
+    } else if (record.winnerBy === "penalties") {
+      category = "results";
+      headline = "Penalty drama: " + winner.name + " survive against " + loser.name;
+    }
+    stories.push({
+      id: "match-" + (record.worldId ?? record.worldNo ?? "world") + "-" + record.id,
+      date: record.playedAt,
+      category,
+      label: category === "upsets" ? "Giant-killing" : category === "big-wins" ? "Big result" : "Match report",
+      headline,
+      summary,
+      recordId: record.id,
+      winnerId: record.winnerId
+    });
+  }
+
+  for (const tournament of completedTournaments) {
+    const champion = CLUB_BY_ID[tournament.championId];
+    const runnerUp = CLUB_BY_ID[tournament.runnerUpId];
+    if (!champion) continue;
+    const finalRecord = records.find(record =>
+      record.roundName === "Final" &&
+      Number(record.tournamentNo) === Number(tournament.number) &&
+      String(record.worldId ?? record.worldNo ?? "") === String(tournament.worldId ?? tournament.worldNo ?? "")
+    );
+    const resultText = finalRecord
+      ? " The final finished " + finalRecord.homeScore + "–" + finalRecord.awayScore +
+        (finalRecord.penaltyScore ? " (penalties " + finalRecord.penaltyScore.home + "–" + finalRecord.penaltyScore.away + ")" : "") + "."
+      : "";
+    stories.push({
+      id: "champions-" + (tournament.worldId ?? tournament.worldNo ?? "world") + "-" + tournament.id,
+      date: tournament.completedAt,
+      category: "tournaments",
+      label: "Champions",
+      headline: champion.name + " crowned Madness champions",
+      summary: "World " + (tournament.worldNo ?? "—") + " · Cup " + tournament.number +
+        (runnerUp ? " · Runners-up: " + runnerUp.name + "." : ".") + resultText,
+      winnerId: tournament.championId
+    });
+  }
+
+  if (activeTournament && !activeTournament.championId) {
+    const fixtures = activeTournament.roundMatches ?? [];
+    const played = fixtures.filter(fixture => fixture.status === "played").length;
+    stories.push({
+      id: "draw-" + (activeTournament.worldId ?? activeTournament.worldNo ?? "world") + "-" + activeTournament.id,
+      date: activeTournament.startedAt,
+      category: "tournaments",
+      label: "Tournament desk",
+      headline: "World " + (activeTournament.worldNo ?? "—") + " Cup " + activeTournament.number + " is underway",
+      summary: activeTournament.roundName + " · " + fixtures.length + " fixtures in the current round · " +
+        played + " completed so far"
+    });
+  }
+
+  return stories.sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime()).slice(0, 100);
 }

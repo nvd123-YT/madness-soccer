@@ -3,7 +3,7 @@ import {
   CLUBS, CLUB_BY_ID, TOTAL_CLUBS, createWorld, startTournament, startMatch,
   nextScheduledFixture, stepMatch, simulateRest, simulateRound, simulateFixture, resetTournament,
   rankTeams, getHistoryHighlights, getUpsetLeaderboard, getTournamentRoundHistory, getAssociationCoefficientRankings,
-  getAllTimeClubRecords, createNewWorldFrom, serializeSave, hydrateSave
+  getAllTimeClubRecords, getBestTournamentRun, getMadnessNews, filterUpsetsByWinChance, createNewWorldFrom, serializeSave, hydrateSave
 } from "./engine";
 import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
@@ -11,11 +11,13 @@ import "./styles.css";
 const NAV = [
   { id: "overview", label: "Overview", icon: "◫" },
   { id: "tournament", label: "Tournament", icon: "⚽" },
+  { id: "news", label: "Madness news", icon: "▣" },
   { id: "rankings", label: "World rankings", icon: "↗" },
   { id: "leagues", label: "Leagues", icon: "▤" },
   { id: "league-rankings", label: "League rankings", icon: "★" },
   { id: "clubs", label: "Club directory", icon: "♜" },
   { id: "history", label: "History & records", icon: "◷" },
+  { id: "honours", label: "Tournament honours", icon: "♛" },
   { id: "biggest-wins", label: "Biggest wins", icon: "↗" },
   { id: "upsets", label: "Upsets", icon: "↯" },
   { id: "settings", label: "Settings", icon: "⚙" }
@@ -26,6 +28,7 @@ const signed = (value) => (value > 0 ? "+" : "") + fmt(value);
 const clubName = (id) => CLUB_BY_ID[id]?.name ?? "Unknown club";
 const countryName = (club) => club?.association ?? club?.associationId ?? "—";
 const roundShort = (value) => value === "Preliminary Round" ? "PRELIM" : value ?? "—";
+const bestRunLabel = (run) => !run ? "No completed run" : run.result === "Champion" || run.place === 1 ? "Champions" : run.result === "Runner-up" || run.place === 2 ? "Runner-up" : run.roundName ?? run.result ?? "—";
 const winnerWinChance = (record) => Math.round(Number(record?.winnerWinProbability ?? (100-(record?.upsetProbability ?? 0)))*10)/10;
 function getLastRoundMovement(state) {
   const history=state?.rankHistory ?? [];
@@ -144,7 +147,7 @@ export default function App() {
   const scheduledFixture = nextScheduledFixture(world);
   const allWorlds = [...archives, world];
   const allRecords = useMemo(() => allWorlds.flatMap((item) => (item.matchHistory ?? []).map((record) => ({ ...record, worldNo: item.number, worldId: item.id }))), [archives, world]);
-  const allCompleted = useMemo(() => allWorlds.flatMap((item) => (item.completedTournaments ?? []).map((tournament) => ({ ...tournament, worldNo: item.number }))).sort((a, b) => (b.worldNo - a.worldNo) || (b.number - a.number)), [archives, world]);
+  const allCompleted = useMemo(() => allWorlds.flatMap((item) => (item.completedTournaments ?? []).map((tournament) => ({ ...tournament, worldNo: item.number, worldId: item.id }))).sort((a, b) => (b.worldNo - a.worldNo) || (b.number - a.number)), [archives, world]);
   const highlights = useMemo(() => {
     const emptyWorld = { matchHistory: allRecords };
     return getHistoryHighlights(emptyWorld);
@@ -152,6 +155,23 @@ export default function App() {
   const allUpsets = useMemo(() => getUpsetLeaderboard(allRecords), [allRecords]);
   const leagueRanking = useMemo(() => getAssociationCoefficientRankings(allRecords), [allRecords]);
   const clubRecords = useMemo(() => getAllTimeClubRecords(allRecords, allCompleted), [allRecords, allCompleted]);
+  const clubTournamentHistories = useMemo(() => {
+    const histories = {};
+    for (const savedWorld of [...archives, world]) {
+      for (const [clubId, entries] of Object.entries(savedWorld.teamTournamentHistory ?? {})) {
+        (histories[clubId] ??= []).push(...entries);
+      }
+    }
+    return histories;
+  }, [archives, world]);
+  const clubBestRuns = useMemo(() => Object.fromEntries(
+    CLUBS.map(club => [club.id, getBestTournamentRun(clubTournamentHistories[club.id] ?? [])])
+  ), [clubTournamentHistories]);
+  const madnessNews = useMemo(() => getMadnessNews(
+    allRecords,
+    allCompleted,
+    world.currentTournament ? { ...world.currentTournament, worldNo: world.number, worldId: world.id } : null
+  ), [allRecords, allCompleted, world.currentTournament, world.number, world.id]);
   const currentLeader = ranking[0];
   const selectedClub = selectedClubId ? CLUB_BY_ID[selectedClubId] : null;
   const selectedMatch = selectedMatchId ? allRecords.find(record=>record.id===selectedMatchId) : null;
@@ -320,7 +340,7 @@ export default function App() {
 
     <main className="page-shell">
       {selectedClub
-        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} tab={clubPageTab} setTab={setClubPageTab} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
+        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} bestRun={clubBestRuns[selectedClub.id]} tab={clubPageTab} setTab={setClubPageTab} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
         : selectedAssociation
           ? <LeagueProfilePage
               association={selectedAssociation} clubs={CLUBS} world={world} ranking={ranking}
@@ -344,11 +364,13 @@ export default function App() {
                 onSimulateFixture={simulateOneFixture} onSimulateRound={simulateCurrentRound}
                 onReset={resetCurrentTournament} onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
               />}
+              {activeTab === "news" && <NewsPage stories={madnessNews} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
               {activeTab === "leagues" && <LeaguesPage clubs={CLUBS} world={world} leagueRanking={leagueRanking} onLeague={openLeague} />}
               {activeTab === "league-rankings" && <LeagueRankingsPage ranking={leagueRanking} onLeague={openLeague} />}
-              {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} onClub={openClub} />}
-              {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} allCompleted={allCompleted} highlights={highlights} clubRecords={clubRecords} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
+              {activeTab === "clubs" && <ClubDirectory clubs={filteredClubs} search={clubSearch} setSearch={setClubSearch} bestRuns={clubBestRuns} onClub={openClub} />}
+              {activeTab === "history" && <HistoryPage world={world} allRecords={allRecords} highlights={highlights} clubRecords={clubRecords} onClub={openClub} onOpenMatch={openMatch} showAll={showAllHistory} setShowAll={setShowAllHistory} />}
+              {activeTab === "honours" && <TournamentHonoursPage tournaments={allCompleted} records={allRecords} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "biggest-wins" && <BiggestWinsPage records={allRecords} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "upsets" && <UpsetsPage upsets={allUpsets} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "settings" && <SettingsPage world={world} onDynamicElo={setDynamicElo} />}
@@ -459,8 +481,10 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   const matchToDisplay = live ?? completedMatch;
   const champion = tournament?.championId ? CLUB_BY_ID[tournament.championId] : null;
   const [selectedRoundNo, setSelectedRoundNo] = useState(null);
+  const [fixtureLeague, setFixtureLeague] = useState("all");
   useEffect(() => {
     setSelectedRoundNo(tournament?.roundNo ?? null);
+    setFixtureLeague("all");
   }, [tournament?.id, tournament?.roundNo]);
   const archivedRounds = useMemo(
     () => tournament ? getTournamentRoundHistory(world, tournament.number) : [],
@@ -483,11 +507,20 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   const viewingCurrentRound = Boolean(tournament && viewedRound?.roundNo === tournament.roundNo);
   const roundFixtures = viewedRound?.fixtures ?? fixtures;
   const query = matchSearch.trim().toLowerCase();
-  const visibleFixtures = query ? roundFixtures.filter((fixture) =>
-    clubName(fixture.homeId).toLowerCase().includes(query) ||
-    clubName(fixture.awayId).toLowerCase().includes(query) ||
-    fixture.status.includes(query)
-  ) : roundFixtures;
+  const fixtureLeagues = [...new Set(roundFixtures.flatMap(fixture => [
+    CLUB_BY_ID[fixture.homeId]?.competition,
+    CLUB_BY_ID[fixture.awayId]?.competition
+  ]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const visibleFixtures = roundFixtures.filter(fixture => {
+    const home = CLUB_BY_ID[fixture.homeId];
+    const away = CLUB_BY_ID[fixture.awayId];
+    const matchesLeague = fixtureLeague === "all" || home?.competition === fixtureLeague || away?.competition === fixtureLeague;
+    const matchesSearch = !query ||
+      clubName(fixture.homeId).toLowerCase().includes(query) ||
+      clubName(fixture.awayId).toLowerCase().includes(query) ||
+      fixture.status.includes(query);
+    return matchesLeague && matchesSearch;
+  });
   const remaining = (tournament?.roundMatches ?? fixtures).filter((fixture) => fixture.status === "scheduled").length;
   return <div className="page-stack">
     <div className="page-heading">
@@ -504,12 +537,14 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
         <section className="panel fixture-panel">
           <SectionTitle eyebrow="ROUND-BY-ROUND DRAW" title={viewedRound?.roundName ?? "Match list"} aside={<span className="muted-counter">{fmt(roundFixtures.length)} ties · {fmt(roundFixtures.filter((fixture) => fixture.status === "played").length)} played</span>} />
           <div className="round-history-tabs" aria-label="Tournament rounds">
-            {roundViews.map((round) => <button key={round.roundNo} className={round.roundNo === activeRoundNo ? "active" : ""} onClick={() => { setSelectedRoundNo(round.roundNo); setMatchLimit(48); }}>
+            {roundViews.map((round) => <button key={round.roundNo} className={round.roundNo === activeRoundNo ? "active" : ""} onClick={() => { setSelectedRoundNo(round.roundNo); setFixtureLeague("all"); setMatchLimit(48); }}>
               <span>ROUND {round.roundNo}</span><strong>{round.roundName}</strong><small>{fmt(round.fixtures.filter((fixture) => fixture.status === "played").length)} / {fmt(round.fixtures.length)} played</small>
             </button>)}
           </div>
           <div className="fixture-toolbar">
             <div className="search-box"><span>⌕</span><input value={matchSearch} onChange={(e)=>{setMatchSearch(e.target.value);setMatchLimit(48);}} placeholder="Find a club or filter by status…" /></div>
+            <label className="fixture-league-select"><span>LEAGUE</span><select value={fixtureLeague} onChange={event=>{setFixtureLeague(event.target.value);setMatchLimit(48);}}><option value="all">All leagues</option>{fixtureLeagues.map(league=><option key={league} value={league}>{league}</option>)}</select></label>
+            <span className="muted-counter fixture-filter-count">{fmt(visibleFixtures.length)} fixtures</span>
             {viewingCurrentRound && !champion && <div className="fixture-actions"><button className="button-outline" disabled={!scheduledFixture || !!live} onClick={()=>onPlay(scheduledFixture?.id)}>Play next fixture →</button><button className="button-primary" disabled={!scheduledFixture || !!live} onClick={onSimulateRound}>Simulate entire round ↗</button></div>}
             {!viewingCurrentRound && <span className="muted-counter">Completed round · results archived</span>}
           </div>
@@ -877,18 +912,23 @@ function SettingsPage({ world, onDynamicElo }) {
   </div>;
 }
 
-function ClubDirectory({ clubs, search, setSearch, onClub }) {
-  const groups = useMemo(() => {
-    const sorted=[...clubs].sort((a,b)=>a.association.localeCompare(b.association)||a.tier-b.tier||a.name.localeCompare(b.name));
-    return sorted;
-  },[clubs]);
+function ClubDirectory({ clubs, search, setSearch, bestRuns, onClub }) {
+  const [sortBy, setSortBy] = useState("league");
+  const groups = useMemo(() => [...clubs].sort(sortBy === "az"
+    ? (a, b) => a.name.localeCompare(b.name) || a.association.localeCompare(b.association)
+    : (a, b) => a.competition.localeCompare(b.competition) || a.association.localeCompare(b.association) ||
+      a.tier - b.tier || a.name.localeCompare(b.name)
+  ), [clubs, sortBy]);
   return <div className="page-stack">
     <div className="page-heading"><div><div className="eyebrow">THE CLUB ENCYCLOPEDIA</div><h1>Club <em>directory</em></h1><p>Explore all {fmt(clubs.length)} clubs across the {new Set(clubs.map(club=>club.association)).size} represented associations in the Madness field.</p></div><div className="rank-total"><strong>{fmt(clubs.length)}</strong><span>RESULTS</span></div></div>
-    <div className="directory-toolbar"><div className="search-box"><span>⌕</span><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search every club, country or competition…" /></div><span className="muted-counter">Profiles include ranking, Elo and tournament history</span></div>
+    <div className="directory-toolbar">
+      <div className="search-box"><span>⌕</span><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search every club, country or competition…" /></div>
+      <label className="directory-sort-control"><span>SORT CLUBS</span><select value={sortBy} onChange={event=>setSortBy(event.target.value)}><option value="league">By league</option><option value="az">A–Z</option></select></label>
+    </div>
     <div className="directory-grid">{groups.map((club)=> {
-      const rank = undefined;
+      const bestRun = bestRuns?.[club.id];
       return <button className="directory-card" key={club.id} onClick={()=>onClub(club.id)}>
-        <ClubMark club={club} size="lg"/><span className="directory-main"><strong>{club.name}</strong><small>{countryName(club)} · {club.competition}</small></span>
+        <ClubMark club={club} size="lg"/><span className="directory-main"><strong>{club.name}</strong><small>{countryName(club)} · {club.competition}</small><small className="directory-best-run">FURTHEST RUN · {bestRunLabel(bestRun)}</small></span>
         <span className="tier-tag">T{club.tier}</span><span className="directory-arrow">↗</span>
       </button>;
     })}</div>
@@ -896,29 +936,76 @@ function ClubDirectory({ clubs, search, setSearch, onClub }) {
   </div>;
 }
 
+function NewsPage({ stories, onClub, onOpenMatch }) {
+  const [filter, setFilter] = useState("all");
+  const filters = [
+    ["all", "All news"],
+    ["upsets", "Giant-killings"],
+    ["big-wins", "Big results"],
+    ["results", "Match reports"],
+    ["tournaments", "Tournament desk"]
+  ];
+  const visible = filter === "all" ? stories : stories.filter(story => story.category === filter);
+  return <div className="page-stack madness-news-page">
+    <div className="page-heading">
+      <div><div className="eyebrow">THE STORY OF YOUR SIMULATED FOOTBALL WORLD</div><h1>Madness <em>news</em></h1><p>Every headline is generated from your actual tournament draws, results, upsets and champions. No unrelated real-world news.</p></div>
+      <div className="rank-total"><strong>{fmt(stories.length)}</strong><span>IN-GAME STORIES</span></div>
+    </div>
+    <section className="panel news-feed-panel">
+      <div className="news-feed-heading">
+        <div><span className="eyebrow">THE MADNESS PRESS</span><h2>Latest from the tournament</h2></div>
+        <span className="news-live-indicator"><i /> SIMULATOR FEED</span>
+      </div>
+      <div className="news-filters" role="group" aria-label="Filter news stories">
+        {filters.map(([id, label]) => <button key={id} className={filter === id ? "active" : ""} onClick={() => setFilter(id)}>{label}<small>{id === "all" ? stories.length : stories.filter(story => story.category === id).length}</small></button>)}
+      </div>
+      {visible.length ? <div className="news-story-list">
+        {visible.map((story, index) => <article className={"news-story " + (index === 0 ? "featured" : "")} key={story.id}>
+          <div className="news-story-copy">
+            <div className="news-story-meta"><span className={"news-category " + story.category}>{story.label}</span><time>{dateFmt(story.date)}</time></div>
+            <h2>{story.headline}</h2>
+            <p>{story.summary}</p>
+            <div className="news-story-actions">
+              {story.winnerId && <button className="text-link" onClick={() => onClub(story.winnerId)}>View club ↗</button>}
+              {story.recordId && <button className="text-link" onClick={() => onOpenMatch(story.recordId)}>Read match report ↗</button>}
+            </div>
+          </div>
+          <div className="news-story-index"><span>{String(index + 1).padStart(2, "0")}</span><small>{story.category === "upsets" ? "UPSET WATCH" : story.category === "big-wins" ? "BIG RESULT" : story.category === "tournaments" ? "CUP NEWS" : "MATCHDAY"}</small></div>
+        </article>)}
+      </div> : <EmptyState title="No stories in this section yet" text="As your tournament produces results, this feed will publish match reports, giant-killings, big wins and trophy news automatically." />}
+    </section>
+  </div>;
+}
+
 function UpsetsPage({ upsets, onClub, onOpenMatch }) {
-  const leading = upsets[0];
-  const averageOdds = upsets.length
-    ? upsets.reduce((sum, record) => sum + winnerWinChance(record), 0) / upsets.length
+  const [includeMinor, setIncludeMinor] = useState(false);
+  const visibleUpsets = filterUpsetsByWinChance(upsets, includeMinor);
+  const leading = visibleUpsets[0];
+  const averageOdds = visibleUpsets.length
+    ? visibleUpsets.reduce((sum, record) => sum + winnerWinChance(record), 0) / visibleUpsets.length
     : null;
   return <div className="page-stack">
     <div className="page-heading">
       <div>
         <div className="eyebrow">THE UNLIKELIEST RESULTS</div>
         <h1>The <em>upsets</em></h1>
-        <p>Every underdog victory from every saved world, ranked by how unlikely the winner was before kick-off.</p>
+        <p>Major giant-killings only: the winning underdog had a 33.3% pre-match chance or less. Turn on minor upsets to widen the list.</p>
       </div>
-      <div className="rank-total"><strong>{fmt(upsets.length)}</strong><span>UPSETS RECORDED</span></div>
+      <div className="rank-total"><strong>{fmt(visibleUpsets.length)}</strong><span>{includeMinor ? "UNDERDOG WINS" : "MAJOR UPSETS"}</span></div>
     </div>
     <section className="upset-summary-grid">
       <Metric label="Craziest winner" value={leading ? winnerWinChance(leading).toFixed(1) + "%" : "—"} detail={leading ? clubName(leading.winnerId) + " pre-match win chance" : "No upsets recorded yet"} accent="metric-leader" />
       <Metric label="Average winner odds" value={averageOdds === null ? "—" : averageOdds.toFixed(1) + "%"} detail="Across all recorded upsets" />
-      <Metric label="Worlds represented" value={fmt(new Set(upsets.map(record => record.worldNo)).size)} detail="Archived and current worlds" />
+      <Metric label="Worlds represented" value={fmt(new Set(visibleUpsets.map(record => record.worldNo)).size)} detail="Archived and current worlds" />
     </section>
     <section className="panel upset-list-panel">
-      <SectionTitle eyebrow="RANKED BY SURPRISE" title="Every upset" aside={<span className="muted-counter">Lowest winner probability first</span>} />
-      {upsets.length ? <div className="upset-list">
-        {upsets.map((record, index) => {
+      <div className="upset-toolbar">
+        <div><SectionTitle eyebrow="RANKED BY SURPRISE" title={includeMinor ? "Major and minor upsets" : "Major upsets only"} aside={<span className="muted-counter">Lowest winner probability first</span>} />
+          <p className="upset-threshold-note">{includeMinor ? "Showing all underdog wins below 50% pre-match win chance." : "Showing only wins with 33.3% pre-match win chance or lower."}</p></div>
+        <label className="upset-minor-toggle"><input type="checkbox" checked={includeMinor} onChange={event=>setIncludeMinor(event.target.checked)}/><span className="upset-toggle-track"/><span className="upset-toggle-copy"><strong>Include minor upsets</strong><small>Include underdogs with 33.4–49.9% odds</small></span></label>
+      </div>
+      {visibleUpsets.length ? <div className="upset-list">
+        {visibleUpsets.map((record, index) => {
           const winnerOdds = winnerWinChance(record);
           const winner = record.winnerId;
           return <article className="upset-row" key={(record.worldId ?? record.worldNo ?? "world") + "-" + record.id}>
@@ -932,17 +1019,16 @@ function UpsetsPage({ upsets, onClub, onOpenMatch }) {
             <button className="upset-details" onClick={() => onOpenMatch(record.id)}>Full stats ↗</button>
           </article>;
         })}
-      </div> : <EmptyState title="No upsets yet" text="The first underdog victory will appear here. Every later upset will be added automatically and ranked by its pre-match odds." />}
+      </div> : <EmptyState title={includeMinor ? "No underdog wins yet" : "No major upsets yet"} text={includeMinor ? "No saved match has been won by a team with a pre-match chance below 50%." : "No saved match has been won by a team with a pre-match chance of 33.3% or less. Enable minor upsets to include closer underdog victories."} />}
     </section>
   </div>;
 }
 
-function HistoryPage({ world, allRecords, allCompleted, highlights, clubRecords, onClub, onOpenMatch, showAll, setShowAll }) {
-  const winners = allCompleted.slice(0,showAll?allCompleted.length:18);
+function HistoryPage({ world, allRecords, highlights, clubRecords, onClub, onOpenMatch, showAll, setShowAll }) {
   const recent = [...allRecords].sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt)).slice(0,showAll?allRecords.length:30);
   const currentWorldCount = world.matchHistory.length;
   return <div className="page-stack">
-    <div className="page-heading"><div><div className="eyebrow">NOTHING EVER DISAPPEARS</div><h1>History & <em>records</em></h1><p>Match records, club milestones and every cup winner preserved across worlds.</p></div><div className="rank-total"><strong>{fmt(allRecords.length)}</strong><span>HISTORICAL MATCHES</span></div></div>
+    <div className="page-heading"><div><div className="eyebrow">NOTHING EVER DISAPPEARS</div><h1>History & <em>records</em></h1><p>Match records, club milestones and statistical history preserved across worlds. Tournament honours have their own page.</p></div><div className="rank-total"><strong>{fmt(allRecords.length)}</strong><span>HISTORICAL MATCHES</span></div></div>
     <section className="record-grid expanded-record-grid">
       <RecordCard title="BIGGEST UPSET" subtitle="Most unlikely winner" record={highlights.biggestUpset} type="upset" onClub={onClub}/>
       <RecordCard title="BIGGEST WIN" subtitle="Largest goal difference" record={highlights.biggestWin} type="win" onClub={onClub}/>
@@ -967,17 +1053,61 @@ function HistoryPage({ world, allRecords, allCompleted, highlights, clubRecords,
         <AllTimeClubLeaderboard title="Most clean sheets" rows={clubRecords.mostCleanSheets} value={item=>fmt(item.cleanSheets)+" clean sheets"} onClub={onClub}/>
       </div>
     </section>
-    <section className="panel winners-panel"><SectionTitle eyebrow="THE HONOUR ROLL" title="Tournament winners" aside={<span className="muted-counter">{fmt(allCompleted.length)} editions completed</span>}/>
-      {winners.length?<div className="winners-list">{winners.map((item)=><div className="winner-row" key={item.id}><span className="winner-trophy">♛</span><span className="winner-edition"><strong>World {item.worldNo} · Cup {item.number}</strong><small>{dateFmt(item.completedAt)}</small></span><button className="winner-club" onClick={()=>onClub(item.championId)}><ClubMark club={CLUB_BY_ID[item.championId]} size="sm"/><strong>{clubName(item.championId)}</strong></button><span className="runner-up"><small>RUNNER-UP</small>{clubName(item.runnerUpId)}</span><span className="winner-teams">{fmt(item.teamCount)} teams</span></div>)}</div>
-        :<EmptyState title="The trophy cabinet is empty" text="Complete the first tournament to crown a champion."/>}
-    </section>
     <section className="panel archive-panel"><SectionTitle eyebrow="THE COMPLETE RECORD" title="Match archive" aside={<span className="muted-counter">{fmt(allRecords.length)} matches · {fmt(currentWorldCount)} in current world</span>}/>
       {recent.length?<div className="archive-list">{recent.map((record)=><div className="archive-row" key={(record.worldId??record.worldNo)+"-"+record.id}><span className="archive-world">W{record.worldNo}<small>CUP {record.tournamentNo}</small></span><MatchScore record={record} compact onClub={onClub}/><span className="archive-round">{record.roundName}</span><span className="archive-upset">{record.upsetProbability>=50?<b>{winnerWinChance(record)}% WIN ODDS</b>:""}</span><span className="archive-date">{dateFmt(record.playedAt)}</span><button className="archive-details" onClick={()=>onOpenMatch(record.id)}>Stats ↗</button></div>)}</div>
       :<EmptyState title="No historical matches yet" text="Every completed match will appear here."/>}
-      {(allRecords.length>30||allCompleted.length>18)&&<button className="load-more" onClick={()=>setShowAll(!showAll)}>{showAll?"Show less ↑":"Load full archive ↓"}</button>}
+      {allRecords.length>30&&<button className="load-more" onClick={()=>setShowAll(!showAll)}>{showAll?"Show less ↑":"Load full archive ↓"}</button>}
     </section>
   </div>;
 }
+function TournamentHonoursPage({ tournaments, records, onClub, onOpenMatch }) {
+  const [limit, setLimit] = useState(30);
+  const uniqueChampions = new Set(tournaments.map(item => item.championId).filter(Boolean)).size;
+  const uniqueFinalists = new Set(tournaments.flatMap(item => [item.championId, item.runnerUpId]).filter(Boolean)).size;
+  return <div className="page-stack tournament-honours-page">
+    <div className="page-heading">
+      <div><div className="eyebrow">THE MADNESS TROPHY CABINET</div><h1>Tournament <em>honours</em></h1><p>Every champion and runner-up from every completed cup, across all saved worlds.</p></div>
+      <div className="rank-total"><strong>{fmt(tournaments.length)}</strong><span>COMPLETED CUPS</span></div>
+    </div>
+    <section className="honours-summary-grid">
+      <Metric label="Completed tournaments" value={fmt(tournaments.length)} detail="Across current and archived worlds"/>
+      <Metric label="Different champions" value={fmt(uniqueChampions)} detail="Clubs that have lifted the trophy"/>
+      <Metric label="Clubs reaching a final" value={fmt(uniqueFinalists)} detail="Champions and runners-up combined"/>
+    </section>
+    <section className="panel honours-panel">
+      <SectionTitle eyebrow="THE COMPLETE ROLL OF HONOUR" title="Champions & runners-up" aside={<span className="muted-counter">Newest editions first</span>}/>
+      {tournaments.length ? <div className="honours-list">
+        {tournaments.slice(0, limit).map(item => {
+          const finalRecord = records.find(record =>
+            Number(record.worldNo) === Number(item.worldNo) &&
+            Number(record.tournamentNo) === Number(item.number) &&
+            record.roundName === "Final"
+          );
+          return <article className="honours-row" key={(item.worldId ?? item.worldNo) + "-" + item.id}>
+            <div className="honours-edition">
+              <span className="honours-trophy">♛</span>
+              <div><strong>WORLD {item.worldNo ?? "—"} · CUP {item.number}</strong><small>{dateFmt(item.completedAt)} · {fmt(item.teamCount)} clubs</small></div>
+            </div>
+            <div className="honours-club champion">
+              <span>CHAMPIONS</span>
+              <button onClick={() => onClub(item.championId)}><ClubMark club={CLUB_BY_ID[item.championId]} size="sm"/><strong>{clubName(item.championId)}</strong></button>
+            </div>
+            <div className="honours-final">
+              <span>FINAL</span>
+              {finalRecord ? <><strong>{finalRecord.homeScore}–{finalRecord.awayScore}</strong><small>{finalRecord.penaltyScore ? "Pens "+finalRecord.penaltyScore.home+"–"+finalRecord.penaltyScore.away : "Full time"}</small><button onClick={() => onOpenMatch(finalRecord.id)}>Match stats ↗</button></> : <small>Final score not archived</small>}
+            </div>
+            <div className="honours-club runner-up">
+              <span>RUNNERS-UP</span>
+              <button onClick={() => onClub(item.runnerUpId)}><ClubMark club={CLUB_BY_ID[item.runnerUpId]} size="sm"/><strong>{clubName(item.runnerUpId)}</strong></button>
+            </div>
+          </article>;
+        })}
+      </div> : <EmptyState title="The trophy cabinet is empty" text="Complete the first Madness tournament to record its champions and runners-up here."/>}
+      {tournaments.length > limit && <button className="load-more" onClick={() => setLimit(value => Math.min(value + 30, tournaments.length))}>Show {Math.min(30, tournaments.length-limit)} more tournaments ↓</button>}
+    </section>
+  </div>;
+}
+
 function AllTimeClubLeaderboard({ title, rows, value, onClub }) {
   return <div className="club-record-board">
     <h3>{title}</h3>
@@ -1050,7 +1180,7 @@ function MatchDetailsModal({ record, onClose, onClub }) {
   </div>;
 }
 
-function ClubProfile({ club, world, archives, ranking, allRecords, tab, setTab, onOpenMatch, onLeague, onBack }) {
+function ClubProfile({ club, world, archives, ranking, allRecords, bestRun, tab, setTab, onOpenMatch, onLeague, onBack }) {
   const [historyLimit,setHistoryLimit] = useState(30);
   const [matchLimit,setMatchLimit] = useState(30);
   const [matchSearch,setMatchSearch] = useState("");
@@ -1107,6 +1237,7 @@ function ClubProfile({ club, world, archives, ranking, allRecords, tab, setTab, 
         <Metric label="Tournament titles" value={fmt(state?.stats.titles??0)} detail="Current world"/>
         <Metric label="Matches played" value={fmt(state?.stats.matches??0)} detail="Current world"/>
       </div>
+      <div className="club-best-run"><span className="eyebrow">FURTHEST-EVER TOURNAMENT RUN</span><strong>{bestRunLabel(bestRun)}</strong><small>{bestRun ? "World "+bestRun.worldNo+" · Cup "+bestRun.tournamentNo+" · "+dateFmt(bestRun.completedAt) : "No completed Madness cup appearance yet."}</small></div>
       <div className="club-overview-note">
         <div><span className="eyebrow">ASSOCIATION</span><strong>{club.association}</strong><small>{club.competition}</small></div>
         <div><span className="eyebrow">RATING STATUS</span><strong>{club.ratingConfidence==="individual"?"Individual rating":club.ratingConfidence==="competition-tier-estimate"?"Competition-tier estimate":"Division-average estimate"}</strong><small>{club.ratingSource??"Seed estimate"}</small></div>

@@ -3,10 +3,12 @@ name: Build and deploy Madness Soccer Simulator
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
-  group: madness-soccer-pages
+  group: madness-soccer-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,16 +32,16 @@ jobs:
       - name: Build website
         run: npm run build
       - name: Configure Pages (optional)
-        if: vars.ENABLE_GH_PAGES == 'true'
+        if: github.event_name != 'pull_request' && vars.ENABLE_GH_PAGES == 'true'
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact (optional)
-        if: vars.ENABLE_GH_PAGES == 'true'
+        if: github.event_name != 'pull_request' && vars.ENABLE_GH_PAGES == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: vars.ENABLE_GH_PAGES == 'true'
+    if: github.event_name != 'pull_request' && vars.ENABLE_GH_PAGES == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
