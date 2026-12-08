@@ -1054,7 +1054,7 @@ describe("expanded verified crest coverage", () => {
       "andorra-sporting-club-d-escaldes": ["https://scescaldes.com/wp-content/uploads/2025/05/sporting-club-escaldes-escudo-2025.png", "https://scescaldes.com/fr/notre-bouclier/"],
       "malta-birzebbuga-st-peter-s": ["https://upload.wikimedia.org/wikipedia/commons/4/41/Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png", "https://commons.wikimedia.org/wiki/File:Bir%C5%BCebbu%C4%A1a_St._Peter%27s_F.C._badge.png"],
       "malta-zabbar-st-patrick-fc": ["https://ips.gov.mt/NR/image/3539347", "https://ips.gov.mt/NR/TM63039"],
-      "montenegro-ofk-mladost-donja-gorica": ["https://r2.thesportsdb.com/images/media/team/badge/kg05i01732939898.png", "https://www.thesportsdb.com/team/147480-Mladost-Donja-Gorica"],
+      "montenegro-ofk-mladost-donja-gorica": ["https://images.seeklogo.com/logo-png/49/1/ofk-mladost-donja-gorica-logo-png_seeklogo-492300.png", "https://seeklogo.com/vector-logo/492300/ofk-mladost-donja-gorica"],
       "montenegro-fk-otrant-olympic": ["https://www.logotypes101.com/logos/535/E7D476399AE2383462F8DC20D5777C3A/fk_otrant-olympic_ulcinj-ulqin.png", "https://www.logotypes101.com/logo/fk-otrant-olympic-ulcinj-ulqin"]
     };
     for (const [id,[logoUrl,sourceUrl]] of Object.entries(expected)) {
