@@ -7,6 +7,7 @@ import {
   createRoundDraw,
   createWorld,
   getUpsetLeaderboard,
+  filterUpsetsByWinChance,
   getHistoryHighlights,
   getAssociationCoefficientRankings,
   getAllTimeClubRecords,
@@ -1400,5 +1401,26 @@ describe("best tournament run and Madness news feed", () => {
     expect(news.some(story => story.category === "upsets" && story.headline.includes(away.name))).toBe(true);
     expect(news.some(story => story.category === "tournaments" && story.headline.includes(home.name))).toBe(true);
     expect(news.some(story => story.id === "draw-active-world-active-cup" && story.summary.includes("1 completed"))).toBe(true);
+  });
+});
+
+
+describe("upset win-chance filters", () => {
+  const sample = [
+    { id:"clear-upset", winnerWinProbability:12.4, upsetProbability:87.6 },
+    { id:"threshold-upset", winnerWinProbability:33.3, upsetProbability:66.7 },
+    { id:"just-over-threshold", winnerWinProbability:33.4, upsetProbability:66.6 },
+    { id:"small-underdog-win", winnerWinProbability:49.9, upsetProbability:50.1 },
+    { id:"even-match", winnerWinProbability:50, upsetProbability:50 }
+  ];
+
+  it("shows only winners with a 33.3% pre-match chance or lower by default", () => {
+    expect(filterUpsetsByWinChance(sample).map(record => record.id))
+      .toEqual(["clear-upset", "threshold-upset"]);
+  });
+
+  it("includes minor underdog wins when the expansion toggle is enabled", () => {
+    expect(filterUpsetsByWinChance(sample, true).map(record => record.id))
+      .toEqual(["clear-upset", "threshold-upset", "just-over-threshold", "small-underdog-win"]);
   });
 });
