@@ -699,6 +699,14 @@ export function getAllTimeClubRecords(records = [], completedTournaments = [], c
   };
 }
 
+/** Filter underdog wins by the winner's pre-match probability. */
+export function filterUpsetsByWinChance(upsets = [], includeMinor = false) {
+  return upsets.filter(record => {
+    const chance = Number(record?.winnerWinProbability ?? (100 - Number(record?.upsetProbability)));
+    return Number.isFinite(chance) && (includeMinor ? chance < 50 : chance <= 33.3);
+  });
+}
+
 export function getUpsetLeaderboard(records = []) {
   return records
     .map((record) => {
