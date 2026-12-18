@@ -13,7 +13,7 @@ const emptyMatchStats = () => ({
 });
 const emptyTeamStats = () => ({
   tournaments: 0, titles: 0, finals: 0, matches: 0,
-  wins: 0, losses: 0, goalsFor: 0, goalsAgainst: 0
+  wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0
 });
 
 export function hashSeed(value) {
@@ -126,7 +126,7 @@ export function createWorld(number = 1) {
     matchHistory: [],
     liveMatch: null,
     completedLiveMatch: null,
-    settings: { dynamicElo: true },
+    settings: { dynamicElo: true, cupFormat: "knockout" },
     teamTournamentHistory: {},
     tournamentAttempt: 0
   };
@@ -226,6 +226,321 @@ export function createOpenCutDraw(entrants, targetCount, seed, roundName = "Qual
   return {byes, pairings, roundName, targetNextRound:targetCount};
 }
 
+export const LEAGUE_POT_COUNT = 12;
+export const LEAGUE_MATCHDAYS = 12;
+export const LEAGUE_ADVANCING_TEAMS = 512;
+export const LEAGUE_PHASE_TEAMS = 936;
+
+export function normalizeCupFormat(format) {
+  return format === "league" ? "league" : "knockout";
+}
+
+/** Split every club into 12 Elo pots. Pot 1 is strongest; the last pot is weakest. */
+export function createLeaguePots(teamIds, eloById, potCount = LEAGUE_POT_COUNT) {
+  const ranked = [...teamIds].sort((a, b) =>
+    (Number(eloById[b] ?? 0) - Number(eloById[a] ?? 0)) ||
+    String(CLUB_BY_ID[a]?.name ?? a).localeCompare(String(CLUB_BY_ID[b]?.name ?? b))
+  );
+  const base = Math.floor(ranked.length / potCount);
+  const extra = ranked.length % potCount;
+  const pots = [];
+  const potById = {};
+  let cursor = 0;
+  for (let index = 0; index < potCount; index += 1) {
+    const size = base + (index < extra ? 1 : 0);
+    const pot = ranked.slice(cursor, cursor + size);
+    cursor += size;
+    pots.push(pot);
+    for (const id of pot) potById[id] = index + 1;
+  }
+  return { potById, pots };
+}
+
+function potPairingRounds(potCount, random) {
+  let arrangement = Array.from({ length: potCount }, (_, index) => index);
+  const rounds = [];
+  for (let round = 0; round < potCount - 1; round += 1) {
+    const pairs = [];
+    for (let i = 0; i < potCount / 2; i += 1) {
+      pairs.push([arrangement[i], arrangement[potCount - 1 - i]]);
+    }
+    rounds.push(pairs);
+    arrangement = [arrangement[0], arrangement[potCount - 1], ...arrangement.slice(1, potCount - 1)];
+  }
+  return shuffled(rounds, random);
+}
+
+// Pair two pots reciprocally. A fixture between pot A and pot B is both the
+// A club's pot-B opponent and the B club's pot-A opponent.
+function matchPotPair(potA, potB, opponents, random) {
+  const a = shuffled(potA, random);
+  const b = shuffled(potB, random);
+  const small = a.length <= b.length ? a : b;
+  const large = a.length <= b.length ? b : a;
+  for (let i = 0; i < small.length; i += 1) {
+    if (opponents.get(large[i])?.has(small[i])) {
+      let swapped = false;
+      for (let j = i + 1; j < large.length; j += 1) {
+        if (!opponents.get(large[j])?.has(small[i]) && !opponents.get(large[i])?.has(small[j])) {
+          [large[i], large[j]] = [large[j], large[i]];
+          swapped = true;
+          break;
+        }
+      }
+      if (!swapped) return { pairs: null, leftovers: [] };
+    }
+  }
+  const pairs = [];
+  for (let i = 0; i < small.length; i += 1) pairs.push([large[i], small[i]]);
+  return { pairs, leftovers: large.slice(small.length) };
+}
+
+function orientSixHomeSixAway(rounds, random) {
+  const adjacency = new Map();
+  rounds.forEach((pairs, roundIndex) => {
+    pairs.forEach(([a, b], pairIndex) => {
+      const id = roundIndex + ":" + pairIndex;
+      for (const [from, to] of [[a, b], [b, a]]) {
+        if (!adjacency.has(from)) adjacency.set(from, []);
+        adjacency.get(from).push({ id, to });
+      }
+    });
+  });
+  for (const list of adjacency.values()) {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  const used = new Set();
+  const orientation = new Map();
+  for (const start of shuffled([...adjacency.keys()], random)) {
+    if (!(adjacency.get(start) ?? []).some(edge => !used.has(edge.id))) continue;
+    const stack = [start];
+    while (stack.length) {
+      const vertex = stack.at(-1);
+      const list = adjacency.get(vertex) ?? [];
+      let edge = null;
+      while (list.length) {
+        const candidate = list.pop();
+        if (!used.has(candidate.id)) { edge = candidate; break; }
+      }
+      if (edge) {
+        used.add(edge.id);
+        orientation.set(edge.id, [vertex, edge.to]);
+        stack.push(edge.to);
+      } else {
+        stack.pop();
+      }
+    }
+  }
+  return rounds.map((pairs, roundIndex) => pairs.map(([a, b], pairIndex) => {
+    const oriented = orientation.get(roundIndex + ":" + pairIndex);
+    return oriented ? [oriented[0], oriented[1]] : [a, b];
+  }));
+}
+
+/**
+ * Build the 12-matchday league phase. Each club plays one opponent from every
+ * pot where pot sizes allow it, with 6 home and 6 away matches and no repeated
+ * opponents. The 982-club field does not divide equally by 12, so the two
+ * smaller pots leave a small number of unavoidable leftover pairings.
+ */
+export function buildLeaguePhaseSchedule(teamIds, eloById, seed,
+  potCount = LEAGUE_POT_COUNT, matchdays = LEAGUE_MATCHDAYS) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    const random = makeRandom(hashSeed(String(seed) + ":league-schedule:" + attempt));
+    const { potById, pots } = createLeaguePots(teamIds, eloById, potCount);
+    const opponents = new Map(teamIds.map(id => [id, new Set()]));
+    let failed = false;
+    const addPairs = (pairs, roundPairs) => {
+      for (const [a, b] of pairs) {
+        if (!a || !b || a === b || opponents.get(a)?.has(b)) { failed = true; return; }
+        opponents.get(a).add(b);
+        opponents.get(b).add(a);
+        roundPairs.push([a, b]);
+      }
+    };
+    const rounds = [];
+    for (const potPairs of potPairingRounds(potCount, random)) {
+      const roundPairs = [];
+      const leftovers = [];
+      for (const [pi, pj] of potPairs) {
+        const result = matchPotPair(pots[pi], pots[pj], opponents, random);
+        if (!result.pairs) { failed = true; break; }
+        addPairs(result.pairs, roundPairs);
+        leftovers.push(...result.leftovers);
+      }
+      if (failed) break;
+      if (leftovers.length % 2 !== 0) { failed = true; break; }
+      const leftoverPool = shuffled(leftovers, random);
+      const leftoverPairs = [];
+      for (let i = 0; i < leftoverPool.length; i += 2) leftoverPairs.push([leftoverPool[i], leftoverPool[i + 1]]);
+      addPairs(leftoverPairs, roundPairs);
+      if (failed) break;
+      rounds.push(roundPairs);
+    }
+    if (failed) continue;
+
+    const internalPairs = [];
+    const oddLeftovers = [];
+    for (const pot of pots) {
+      const clubs = shuffled(pot, random);
+      for (let i = 0; i + 1 < clubs.length; i += 2) internalPairs.push([clubs[i], clubs[i + 1]]);
+      if (clubs.length % 2 === 1) oddLeftovers.push(clubs.at(-1));
+    }
+    if (oddLeftovers.length % 2 !== 0) continue;
+    const oddPool = shuffled(oddLeftovers, random);
+    for (let i = 0; i < oddPool.length; i += 2) internalPairs.push([oddPool[i], oddPool[i + 1]]);
+    addPairs(internalPairs, []);
+    if (failed) continue;
+    rounds.push(internalPairs);
+
+    const shuffledRounds = shuffled(rounds, random);
+    if (shuffledRounds.length !== matchdays) continue;
+    if (shuffledRounds.some(round => round.length !== teamIds.length / 2)) continue;
+    const oriented = orientSixHomeSixAway(shuffledRounds, random);
+
+    const homeCount = new Map();
+    const awayCount = new Map();
+    const played = new Map();
+    const scheduleOpponents = new Map();
+    let valid = true;
+    for (const round of oriented) {
+      const seenInRound = new Set();
+      for (const [homeId, awayId] of round) {
+        if (seenInRound.has(homeId) || seenInRound.has(awayId)) { valid = false; break; }
+        seenInRound.add(homeId);
+        seenInRound.add(awayId);
+        homeCount.set(homeId, (homeCount.get(homeId) ?? 0) + 1);
+        awayCount.set(awayId, (awayCount.get(awayId) ?? 0) + 1);
+        played.set(homeId, (played.get(homeId) ?? 0) + 1);
+        played.set(awayId, (played.get(awayId) ?? 0) + 1);
+        if (!scheduleOpponents.has(homeId)) scheduleOpponents.set(homeId, new Set());
+        if (!scheduleOpponents.has(awayId)) scheduleOpponents.set(awayId, new Set());
+        if (scheduleOpponents.get(homeId).has(awayId)) { valid = false; break; }
+        scheduleOpponents.get(homeId).add(awayId);
+        scheduleOpponents.get(awayId).add(homeId);
+      }
+      if (!valid || seenInRound.size !== teamIds.length) { valid = false; break; }
+    }
+    if (!valid) continue;
+    if (!teamIds.every(id =>
+      played.get(id) === matchdays &&
+      homeCount.get(id) === matchdays / 2 &&
+      awayCount.get(id) === matchdays / 2
+    )) continue;
+    return { rounds: oriented, potById };
+  }
+  throw new Error("Could not build a valid league phase schedule.");
+}
+
+function scheduleLeagueMatchday(world, tournament, matchday) {
+  const pairings = tournament.leagueRounds[matchday - 1];
+  const roundName = "League Phase · Matchday " + matchday;
+  tournament.phase = "league";
+  tournament.leagueMatchday = matchday;
+  scheduleRound(world, tournament, tournament.leagueEntrants ?? tournament.entrants, roundName, {
+    byes: [],
+    pairings,
+    roundName,
+    targetNextRound: LEAGUE_ADVANCING_TEAMS
+  });
+}
+
+/** Calculated league table with points, goal difference, goals and H2H tiebreaks. */
+export function computeLeagueStandings(tournament, records = []) {
+  if (!tournament) return [];
+  const rows = new Map();
+  for (const id of tournament.leagueEntrants ?? tournament.entrants ?? []) {
+    rows.set(id, {
+      clubId: id,
+      pot: tournament.pots?.[id] ?? null,
+      played: 0, won: 0, drawn: 0, lost: 0,
+      goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0
+    });
+  }
+  const leagueRecords = records.filter(record =>
+    Number(record.tournamentNo) === Number(tournament.number) &&
+    (record.stage === "league" || String(record.roundName ?? "").startsWith("League Phase"))
+  );
+  for (const record of leagueRecords) {
+    const home = rows.get(record.homeId);
+    const away = rows.get(record.awayId);
+    if (!home || !away) continue;
+    const homeGoals = Number(record.homeScore) || 0;
+    const awayGoals = Number(record.awayScore) || 0;
+    home.played += 1;
+    away.played += 1;
+    home.goalsFor += homeGoals;
+    home.goalsAgainst += awayGoals;
+    away.goalsFor += awayGoals;
+    away.goalsAgainst += homeGoals;
+    if (homeGoals > awayGoals) {
+      home.won += 1; away.lost += 1; home.points += 3;
+    } else if (awayGoals > homeGoals) {
+      away.won += 1; home.lost += 1; away.points += 3;
+    } else {
+      home.drawn += 1; away.drawn += 1; home.points += 1; away.points += 1;
+    }
+  }
+  for (const row of rows.values()) row.goalDifference = row.goalsFor - row.goalsAgainst;
+  const nameOf = id => String(CLUB_BY_ID[id]?.name ?? id);
+  const primary = [...rows.values()].sort((a, b) =>
+    (b.points - a.points) ||
+    (b.goalDifference - a.goalDifference) ||
+    (b.goalsFor - a.goalsFor) ||
+    (a.goalsAgainst - b.goalsAgainst) ||
+    nameOf(a.clubId).localeCompare(nameOf(b.clubId))
+  );
+  const headToHead = (group) => {
+    const ids = new Set(group.map(row => row.clubId));
+    const table = new Map(group.map(row => [row.clubId, { points: 0, goalsFor: 0, goalsAgainst: 0 }]));
+    for (const record of leagueRecords) {
+      if (!ids.has(record.homeId) || !ids.has(record.awayId)) continue;
+      const homeGoals = Number(record.homeScore) || 0;
+      const awayGoals = Number(record.awayScore) || 0;
+      const home = table.get(record.homeId);
+      const away = table.get(record.awayId);
+      home.goalsFor += homeGoals; home.goalsAgainst += awayGoals;
+      away.goalsFor += awayGoals; away.goalsAgainst += homeGoals;
+      if (homeGoals > awayGoals) home.points += 3;
+      else if (awayGoals > homeGoals) away.points += 3;
+      else { home.points += 1; away.points += 1; }
+    }
+    return table;
+  };
+  const sorted = [];
+  let index = 0;
+  while (index < primary.length) {
+    let end = index + 1;
+    while (end < primary.length &&
+      primary[end].points === primary[index].points &&
+      primary[end].goalDifference === primary[index].goalDifference &&
+      primary[end].goalsFor === primary[index].goalsFor &&
+      primary[end].goalsAgainst === primary[index].goalsAgainst) end += 1;
+    const group = primary.slice(index, end);
+    if (group.length > 1) {
+      const h2h = headToHead(group);
+      group.sort((a, b) => {
+        const ah = h2h.get(a.clubId), bh = h2h.get(b.clubId);
+        return (bh.points - ah.points) ||
+          ((bh.goalsFor - bh.goalsAgainst) - (ah.goalsFor - ah.goalsAgainst)) ||
+          (bh.goalsFor - ah.goalsFor) ||
+          (b.won - a.won) ||
+          nameOf(a.clubId).localeCompare(nameOf(b.clubId));
+      });
+    }
+    sorted.push(...group);
+    index = end;
+  }
+  return sorted.map((row, position) => ({
+    ...row,
+    position: position + 1,
+    qualified: position < LEAGUE_ADVANCING_TEAMS
+  }));
+}
+
 function scheduleRound(world, tournament, entrants, roundNameOverride = null, drawOverride = null) {
   const seed = hashSeed(
     world.id + ":" + tournament.number + ":" + (tournament.attempt ?? 0) + ":" +
@@ -242,10 +557,12 @@ function scheduleRound(world, tournament, entrants, roundNameOverride = null, dr
   tournament.byes = draw.byes;
   tournament.roundName = roundNameOverride ?? draw.roundName;
   tournament.targetNextRound = draw.targetNextRound;
+  const stage = tournament.phase === "league" ? "league" : "knockout";
   tournament.roundMatches = draw.pairings.map(([homeId, awayId], index) => ({
     id: tournament.id + "-R" + tournament.roundNo + "-M" + (index + 1),
     homeId,
     awayId,
+    stage,
     status: "scheduled"
   }));
 }
@@ -256,11 +573,57 @@ function captureTournamentBaseline(world) {
   }]));
 }
 
-export function startTournament(inputWorld) {
+export function startTournament(inputWorld, formatOverride = null) {
   const world = clone(inputWorld);
   if (world.liveMatch || (world.currentTournament && !world.currentTournament.championId)) return world;
   const number = world.completedTournaments.length + 1;
   const allEntrants = CLUBS.map((club) => club.id);
+  const format = normalizeCupFormat(formatOverride ?? world.settings?.cupFormat);
+  const eloById = Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, team.elo]));
+  const attempt = Number(world.tournamentAttempt ?? 0);
+  if (format === "league") {
+    // Cut the field to 936 clubs for the league phase. The lowest-ranked
+    // clubs play a single-leg qualifying round; each tie removes one club.
+    const rankedEntrants = [...allEntrants].sort((a, b) =>
+      (world.teams[b].elo - world.teams[a].elo) ||
+      String(CLUB_BY_ID[a]?.name ?? a).localeCompare(String(CLUB_BY_ID[b]?.name ?? b))
+    );
+    const leagueTarget = Math.min(LEAGUE_PHASE_TEAMS, rankedEntrants.length);
+    const excess = Math.max(0, rankedEntrants.length - leagueTarget);
+    const qualifyingCount = Math.min(rankedEntrants.length - 1, excess * 2);
+    const qualifyingEntrants = qualifyingCount > 0 ? rankedEntrants.slice(-qualifyingCount) : [];
+    const directEntrants = rankedEntrants.slice(0, rankedEntrants.length - qualifyingCount);
+    const tournament = {
+      id: world.id + "-cup-" + number + "-attempt-" + attempt,
+      number, attempt, format:"league",
+      phase: qualifyingCount > 0 ? "qualifying" : "league",
+      entrants: allEntrants,
+      currentEntrants: qualifyingCount > 0 ? qualifyingEntrants : directEntrants,
+      preliminaryTeamCount: 0, directEntryCount: directEntrants.length, directEntrants,
+      qualifyingTeamCount: qualifyingCount, leagueTargetTeamCount: leagueTarget,
+      leagueEntrants: qualifyingCount > 0 ? null : directEntrants,
+      roundNo: 0, roundName: "Preparing draw", roundMatches: [], byes: [],
+      leagueRounds: [], leagueMatchday: 0, leagueRoundCount: 0,
+      pots: {}, leagueStandings: null,
+      championId: null, startedAt: new Date().toISOString(), eliminated: {},
+      beforeTournament: captureTournamentBaseline(world)
+    };
+    world.currentTournament = tournament;
+    if (qualifyingCount > 0) {
+      const seed = hashSeed(world.id + ":cup:" + number + ":attempt:" + attempt + ":league-qualifying:" + world.matchHistory.length);
+      const draw = createOpenCutDraw(qualifyingEntrants, qualifyingCount / 2, seed, "Qualifying Round");
+      scheduleRound(world, tournament, qualifyingEntrants, "Qualifying Round", draw);
+      return world;
+    }
+    const seed = hashSeed(world.id + ":cup:" + number + ":attempt:" + attempt + ":league:" + world.matchHistory.length);
+    const schedule = buildLeaguePhaseSchedule(directEntrants, eloById, seed);
+    tournament.leagueEntrants = directEntrants;
+    tournament.leagueRounds = schedule.rounds;
+    tournament.leagueRoundCount = schedule.rounds.length;
+    tournament.pots = schedule.potById;
+    scheduleLeagueMatchday(world, tournament, 1);
+    return world;
+  }
   // The 555 lowest-rated clubs enter the preliminary round. Entry is based on
   // the live global Elo ladder, not association membership or league tier.
   // The highest-rated club within this bottom group receives the mathematical bye.
@@ -271,11 +634,9 @@ export function startTournament(inputWorld) {
   const preliminaryEntrantCount = Math.min(555, Math.max(0, rankedEntrants.length - 1));
   const preliminaryEntrants = rankedEntrants.slice(-preliminaryEntrantCount);
   const directEntrants = rankedEntrants.slice(0, rankedEntrants.length - preliminaryEntrantCount);
-  const eloById = Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, team.elo]));
-  const attempt = Number(world.tournamentAttempt ?? 0);
   const tournament = {
     id:world.id + "-cup-" + number + "-attempt-" + attempt,
-    number, attempt, phase:"preliminary",
+    number, attempt, format:"knockout", phase:"preliminary",
     entrants:allEntrants, currentEntrants:preliminaryEntrants,
     preliminaryTeamCount:preliminaryEntrants.length, directEntryCount:directEntrants.length,
     directEntrants, roundNo:0, roundName:"Preparing draw", roundMatches:[], byes:[],
@@ -730,9 +1091,12 @@ function finishMatch(world, match) {
   const awayTeam = world.teams[match.awayId];
   const homeBefore = homeTeam.elo;
   const awayBefore = awayTeam.elo;
+  const fixture = world.currentTournament?.roundMatches.find((item) => item.id === match.fixtureId) ?? null;
+  const isDraw = match.homeScore === match.awayScore && !match.penaltyScore;
   const homeWon = match.homeScore > match.awayScore
-    || (match.homeScore === match.awayScore && match.penaltyScore.home > match.penaltyScore.away);
-  const ratingChange = calculateEloChange(homeBefore + HOME_ADVANTAGE_ELO, awayBefore, homeWon ? 1 : 0, 40);
+    || (match.homeScore === match.awayScore && (match.penaltyScore?.home ?? 0) > (match.penaltyScore?.away ?? 0));
+  const homeOutcome = homeWon ? 1 : isDraw ? 0.5 : 0;
+  const ratingChange = calculateEloChange(homeBefore + HOME_ADVANTAGE_ELO, awayBefore, homeOutcome, 40);
   const dynamicEloEnabled = world.settings?.dynamicElo !== false;
   const deltaHome = dynamicEloEnabled ? ratingChange.deltaHome : 0;
   const deltaAway = dynamicEloEnabled ? ratingChange.deltaAway : 0;
@@ -743,7 +1107,12 @@ function finishMatch(world, match) {
 
   homeTeam.stats.matches += 1;
   awayTeam.stats.matches += 1;
-  if (homeWon) {
+  homeTeam.stats.draws ??= 0;
+  awayTeam.stats.draws ??= 0;
+  if (isDraw) {
+    homeTeam.stats.draws += 1;
+    awayTeam.stats.draws += 1;
+  } else if (homeWon) {
     homeTeam.stats.wins += 1;
     awayTeam.stats.losses += 1;
   } else {
@@ -755,28 +1124,32 @@ function finishMatch(world, match) {
   awayTeam.stats.goalsFor += match.awayScore;
   awayTeam.stats.goalsAgainst += match.homeScore;
 
-  const winnerId = homeWon ? match.homeId : match.awayId;
+  const winnerId = isDraw ? null : homeWon ? match.homeId : match.awayId;
+  const stage = fixture?.stage ?? (String(match.roundName ?? "").startsWith("League Phase") ? "league" : "knockout");
   const forecast = predictMatchOutcome(homeBefore, awayBefore);
-  const winnerExpected = homeWon ? forecast.homeWinProbability : forecast.awayWinProbability;
+  const winnerExpected = isDraw
+    ? 0
+    : homeWon ? forecast.homeWinProbability : forecast.awayWinProbability;
   const record = {
     id: match.fixtureId,
     fixtureId: match.fixtureId,
     tournamentNo: match.tournamentNo,
     roundName: match.roundName,
+    stage,
     homeId: match.homeId,
     awayId: match.awayId,
     homeScore: match.homeScore,
     awayScore: match.awayScore,
     winnerId,
-    winnerBy: match.penaltyScore ? "penalties" : "score",
+    winnerBy: isDraw ? "draw" : match.penaltyScore ? "penalties" : "score",
     penaltyScore: match.penaltyScore,
     eloBefore: { home: homeBefore, away: awayBefore },
     eloAfter: { home: homeTeam.elo, away: awayTeam.elo },
     eloDeltaHome: deltaHome,
     eloDeltaAway: deltaAway,
     dynamicEloEnabled,
-    upsetProbability: Math.round((1 - winnerExpected) * 1000) / 10,
-    winnerWinProbability: Math.round(winnerExpected * 1000) / 10,
+    upsetProbability: isDraw ? 0 : Math.round((1 - winnerExpected) * 1000) / 10,
+    winnerWinProbability: isDraw ? 0 : Math.round(winnerExpected * 1000) / 10,
     preMatchExpectedGoals: {home:forecast.homeExpectedGoals,away:forecast.awayExpectedGoals},
     homeStats: clone(match.homeStats),
     awayStats: clone(match.awayStats),
@@ -784,7 +1157,6 @@ function finishMatch(world, match) {
     playedAt: new Date().toISOString()
   };
   world.matchHistory.push(record);
-  const fixture = world.currentTournament.roundMatches.find((item) => item.id === match.fixtureId);
   if (fixture) {
     fixture.status = "played";
     fixture.homeScore = match.homeScore;
@@ -806,6 +1178,54 @@ function finishMatch(world, match) {
   return record;
 }
 
+function completeLeagueQualifying(world, tournament) {
+  const winners = [];
+  const losers = [];
+  for (const fixture of tournament.roundMatches) {
+    winners.push(fixture.winnerId);
+    losers.push(fixture.homeId === fixture.winnerId ? fixture.awayId : fixture.homeId);
+  }
+  const leagueEntrants = [...winners, ...(tournament.directEntrants ?? [])];
+  for (const id of losers) {
+    tournament.eliminated[id] = {
+      roundName: "Qualifying Round",
+      remainingTeams: leagueEntrants.length,
+      eliminatedAt: new Date().toISOString()
+    };
+  }
+  tournament.leagueEntrants = leagueEntrants;
+  tournament.currentEntrants = leagueEntrants;
+  tournament.directEntrants = [];
+  const eloById = Object.fromEntries(Object.entries(world.teams).map(([id, team]) => [id, team.elo]));
+  const seed = hashSeed(world.id + ":cup:" + tournament.number + ":attempt:" + (tournament.attempt ?? 0) + ":league-schedule:" + world.matchHistory.length);
+  const schedule = buildLeaguePhaseSchedule(leagueEntrants, eloById, seed);
+  tournament.leagueRounds = schedule.rounds;
+  tournament.leagueRoundCount = schedule.rounds.length;
+  tournament.pots = schedule.potById;
+  tournament.leagueMatchday = 0;
+  tournament.phase = "league";
+  scheduleLeagueMatchday(world, tournament, 1);
+}
+
+function completeLeagueMatchday(world, tournament) {
+  if (tournament.leagueMatchday < tournament.leagueRoundCount) {
+    scheduleLeagueMatchday(world, tournament, tournament.leagueMatchday + 1);
+    return;
+  }
+  const standings = computeLeagueStandings(tournament, world.matchHistory);
+  tournament.leagueStandings = standings;
+  const advancing = standings.slice(0, LEAGUE_ADVANCING_TEAMS).map(row => row.clubId);
+  for (const row of standings.slice(LEAGUE_ADVANCING_TEAMS)) {
+    tournament.eliminated[row.clubId] = {
+      roundName: "League Phase",
+      remainingTeams: LEAGUE_ADVANCING_TEAMS,
+      eliminatedAt: new Date().toISOString()
+    };
+  }
+  tournament.phase = "main";
+  scheduleRound(world, tournament, advancing);
+}
+
 function completeRound(world) {
   const tournament = world.currentTournament;
   if (!tournament) return;
@@ -813,6 +1233,14 @@ function completeRound(world) {
   // Store a complete global ranking snapshot once per finished round, not
   // hundreds of noisy half-round snapshots for teams that did not play.
   addRankSnapshots(world, tournament.entrants, "After " + tournament.roundName);
+  if (tournament.phase === "league") {
+    completeLeagueMatchday(world, tournament);
+    return;
+  }
+  if (tournament.format === "league" && tournament.phase === "qualifying") {
+    completeLeagueQualifying(world, tournament);
+    return;
+  }
   const winners = [...tournament.byes];
   const losers = [];
 
@@ -1036,10 +1464,13 @@ function stepMatchMutable(world) {
     match.phase = "second-half";
   }
 
-  // A level score after 90 minutes triggers the full 30 minutes of extra time.
-  // Scoring during extra time does not prematurely terminate the match.
+  // League phase matches end at 90 minutes, including draws. Knockout ties
+  // level after 90 minutes still go to extra time and penalties.
   if (match.minute === 90) {
-    if (match.homeScore !== match.awayScore) {
+    const leagueFixture = world.currentTournament?.roundMatches?.find(item => item.id === match.fixtureId);
+    const isLeagueMatch = leagueFixture?.stage === "league" ||
+      (world.currentTournament?.phase === "league" && String(match.roundName ?? "").startsWith("League Phase"));
+    if (match.homeScore !== match.awayScore || isLeagueMatch) {
       emit(match, "fulltime", "Full-time: " + match.homeScore + "–" + match.awayScore + ".");
       const record = finishMatch(world, match);
       completeRound(world);
@@ -1190,8 +1621,10 @@ function reconstructTournamentBaseline(world, tournament) {
     for (const record of teamRecords) {
       stats.matches=Math.max(0,stats.matches-1);
       const won=record.winnerId===id;
+      const drew=record.winnerId==null||record.winnerBy==="draw";
       stats.wins=Math.max(0,stats.wins-(won?1:0));
-      stats.losses=Math.max(0,stats.losses-(won?0:1));
+      stats.draws=Math.max(0,(stats.draws||0)-(drew?1:0));
+      stats.losses=Math.max(0,stats.losses-(won||drew?0:1));
       stats.goalsFor=Math.max(0,stats.goalsFor-(record.homeId===id?record.homeScore:record.awayScore));
       stats.goalsAgainst=Math.max(0,stats.goalsAgainst-(record.homeId===id?record.awayScore:record.homeScore));
     }
@@ -1317,6 +1750,7 @@ export function hydrateSave(value) {
   if (!Number.isFinite(active.tournamentAttempt)) active.tournamentAttempt = 0;
   if (!active.settings || typeof active.settings !== "object") active.settings = {};
   if (typeof active.settings.dynamicElo !== "boolean") active.settings.dynamicElo = true;
+  active.settings.cupFormat = normalizeCupFormat(active.settings.cupFormat);
   if (!("completedLiveMatch" in active)) active.completedLiveMatch = null;
   if (!active.completedTournaments) active.completedTournaments = [];
   if (!active.matchHistory) active.matchHistory = [];
@@ -1325,6 +1759,7 @@ export function hydrateSave(value) {
   addNewClubEntries(active);
   for (const [id, team] of Object.entries(active.teams)) {
     if (!team.stats) team.stats = emptyTeamStats();
+    if (!Number.isFinite(team.stats.draws)) team.stats.draws = 0;
     if (!Array.isArray(team.rankHistory)) team.rankHistory = [];
     if (!team.baseElo) team.baseElo = CLUB_BY_ID[id]?.baseElo ?? team.elo ?? 1000;
     if (!team.baseRating) team.baseRating = CLUB_BY_ID[id]?.baseRating ?? 50;
@@ -1343,6 +1778,14 @@ export function hydrateSave(value) {
       ];
     }
     if (!active.currentTournament.eliminated) active.currentTournament.eliminated = {};
+    active.currentTournament.format = normalizeCupFormat(active.currentTournament.format ??
+      (active.currentTournament.phase === "league" ? "league" : "knockout"));
+    if (active.currentTournament.format === "league") {
+      active.currentTournament.leagueRounds ??= [];
+      active.currentTournament.pots ??= {};
+      active.currentTournament.leagueRoundCount ??= active.currentTournament.leagueRounds.length;
+      active.currentTournament.leagueMatchday ??= Math.min(active.currentTournament.roundNo ?? 0, active.currentTournament.leagueRoundCount);
+    }
   }
   for (const archived of archives) {
     if (!archived.teamTournamentHistory) archived.teamTournamentHistory = {};
@@ -1357,6 +1800,7 @@ export function hydrateSave(value) {
 
 const TOURNAMENT_RUN_PROGRESS = Object.freeze({
   "Preliminary Round": 0,
+  "Qualifying Round": 1,
   "Qualifying Round 2": 1,
   "Round of 512": 2,
   "Round of 256": 3,
@@ -1369,10 +1813,12 @@ const TOURNAMENT_RUN_PROGRESS = Object.freeze({
   "Final": 10,
   "Winner": 11
 });
+const LEAGUE_RUN_PROGRESS = 1;
 
 function tournamentRunProgress(run) {
   if (run?.result === "Champion" || Number(run?.place) === 1) return 11;
   if (run?.result === "Runner-up" || Number(run?.place) === 2) return 10;
+  if (run?.roundName === "League Phase") return LEAGUE_RUN_PROGRESS;
   return TOURNAMENT_RUN_PROGRESS[run?.roundName] ?? -1;
 }
 
@@ -1394,8 +1840,22 @@ export function getMadnessNews(records = [], completedTournaments = [], activeTo
   for (const record of records) {
     const home = CLUB_BY_ID[record.homeId];
     const away = CLUB_BY_ID[record.awayId];
-    const winner = CLUB_BY_ID[record.winnerId];
-    if (!home || !away || !winner) continue;
+    const winner = record.winnerId ? CLUB_BY_ID[record.winnerId] : null;
+    if (!home || !away) continue;
+    if (!winner) {
+      stories.push({
+        id: "match-" + (record.worldId ?? record.worldNo ?? "world") + "-" + record.id,
+        date: record.playedAt,
+        category: "results",
+        label: "Match report",
+        headline: home.name + " and " + away.name + " share the points",
+        summary: home.name + " " + record.homeScore + "–" + record.awayScore + " " + away.name +
+          " · " + (record.roundName ?? "League phase") +
+          " · World " + (record.worldNo ?? "—") + " · Cup " + (record.tournamentNo ?? "—"),
+        recordId: record.id
+      });
+      continue;
+    }
     const loser = record.winnerId === record.homeId ? away : home;
     const margin = Math.abs(Number(record.homeScore) - Number(record.awayScore));
     const totalGoals = Number(record.homeScore) + Number(record.awayScore);

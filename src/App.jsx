@@ -3,7 +3,8 @@ import {
   CLUBS, CLUB_BY_ID, TOTAL_CLUBS, createWorld, startTournament, startMatch,
   nextScheduledFixture, stepMatch, simulateRest, simulateRound, simulateFixture, resetTournament,
   rankTeams, getHistoryHighlights, getUpsetLeaderboard, getTournamentRoundHistory, getAssociationCoefficientRankings,
-  getAllTimeClubRecords, getBestTournamentRun, getMadnessNews, filterUpsetsByWinChance, createNewWorldFrom, serializeSave, hydrateSave
+  getAllTimeClubRecords, getBestTournamentRun, getMadnessNews, filterUpsetsByWinChance, createNewWorldFrom, serializeSave, hydrateSave,
+  computeLeagueStandings, normalizeCupFormat, LEAGUE_ADVANCING_TEAMS, LEAGUE_PHASE_TEAMS
 } from "./engine";
 import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
@@ -91,6 +92,7 @@ export default function App() {
   const [matchSpeed, setMatchSpeed] = useState(1);
   const [selectedMatchId, setSelectedMatchId] = useState(null);
   const [showAllHistory, setShowAllHistory] = useState(false);
+  const [drawFormat, setDrawFormat] = useState("knockout");
   const [toast, setToast] = useState("");
   const fileInput = useRef(null);
   const skipFirstSave = useRef(true);
@@ -107,6 +109,10 @@ export default function App() {
     }).finally(() => { if (active) setLoaded(true); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    setDrawFormat(normalizeCupFormat(world.settings?.cupFormat));
+  }, [world.id, world.settings?.cupFormat]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -209,6 +215,11 @@ export default function App() {
     setWorld(current => ({ ...current, settings: { ...(current.settings ?? {}), dynamicElo: enabled } }));
     setToast(enabled ? "Dynamic Elo ratings enabled." : "Dynamic Elo ratings disabled; match results and statistics will continue normally.");
   };
+  const setDefaultCupFormat = (format) => {
+    const next = normalizeCupFormat(format);
+    setWorld(current => ({ ...current, settings: { ...(current.settings ?? {}), cupFormat: next } }));
+    setToast(next === "league" ? "Default cup format set to league phase." : "Default cup format set to knockout phase.");
+  };
   const advanceMinute = () => setWorld((current) => stepMatch(current).world);
   const simulateMatchRest = () => {
     setAutoPlay(false);
@@ -222,14 +233,19 @@ export default function App() {
       return result.world;
     });
   };
-  const resetCurrentTournament = () => {
+  const redrawCurrentTournament = (format = null) => {
     if (!world.currentTournament) return;
-    const label="Cup #"+world.currentTournament.number;
-    if (!window.confirm("Reset "+label+"? All matches, Elo changes and results from this tournament will be removed. Earlier completed cups and the rest of this world will be kept.")) return;
+    const label = "Cup #" + world.currentTournament.number;
     setAutoPlay(false);
-    setWorld(current=>resetTournament(current));
+    setWorld(current => {
+      const reset = resetTournament(current);
+      if (!format) return reset;
+      return startTournament(reset, format);
+    });
     setSelectedMatchId(null);
-    setToast(label+" reset. Pre-tournament ratings and statistics restored.");
+    setToast(format
+      ? label + " redrawn as " + (format === "league" ? "a league phase cup." : "a knockout cup.")
+      : label + " reset. Pre-tournament ratings and statistics restored.");
   };
   const simulateCurrentRound = () => {
     setAutoPlay(false);
@@ -240,11 +256,15 @@ export default function App() {
       : "There are no remaining matches to simulate in this round.");
   };
   const beginTournament = () => {
-    setWorld((current) => startTournament(current));
+    const format = normalizeCupFormat(drawFormat);
+    setWorld((current) => startTournament(current, format));
     setMatchLimit(48);
     setMatchSearch("");
     setActiveTab("tournament");
-    setToast("The draw is ready. The 555 lowest-Elo clubs enter the preliminary round; the " + (TOTAL_CLUBS - 555) + " highest-Elo clubs enter directly in Qualifying Round 2.");
+    const excess = Math.max(0, TOTAL_CLUBS - LEAGUE_PHASE_TEAMS);
+    setToast(format === "league"
+      ? "League phase draw ready. The " + fmt(excess * 2) + " lowest-Elo clubs play a qualifying round; " + fmt(TOTAL_CLUBS - excess) + " clubs enter the league phase, and the top 512 advance to the Round of 512."
+      : "The draw is ready. The 555 lowest-Elo clubs enter the preliminary round; the " + (TOTAL_CLUBS - 555) + " highest-Elo clubs enter directly in Qualifying Round 2.");
   };
   const beginNewWorld = () => {
     if (!window.confirm("Start a new world? This archives the current world's results and resets every club to its original base Elo.")) return;
@@ -362,7 +382,8 @@ export default function App() {
                 onStart={beginTournament} onPlay={playFixture}
                 onStep={advanceMinute} onSimulate={simulateMatchRest}
                 onSimulateFixture={simulateOneFixture} onSimulateRound={simulateCurrentRound}
-                onReset={resetCurrentTournament} onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
+                onRedraw={redrawCurrentTournament} drawFormat={drawFormat} setDrawFormat={setDrawFormat}
+                onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
               />}
               {activeTab === "news" && <NewsPage stories={madnessNews} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
@@ -373,7 +394,7 @@ export default function App() {
               {activeTab === "honours" && <TournamentHonoursPage tournaments={allCompleted} records={allRecords} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "biggest-wins" && <BiggestWinsPage records={allRecords} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "upsets" && <UpsetsPage upsets={allUpsets} onClub={openClub} onOpenMatch={openMatch} />}
-              {activeTab === "settings" && <SettingsPage world={world} onDynamicElo={setDynamicElo} />}
+              {activeTab === "settings" && <SettingsPage world={world} onDynamicElo={setDynamicElo} onCupFormat={setDefaultCupFormat} />}
             </>}
     </main>
     <footer className="footer">
@@ -435,7 +456,7 @@ function Overview({ world, ranking, currentLeader, allCompleted, highlights, onT
           <small>{tournament.byes.length ? fmt(tournament.byes.length)+" seeded clubs received byes into the next round." : "Every club in this round has been drawn."}</small>
         </div>
         <button className="button-outline" onClick={() => onTab("tournament")}>View draw →</button>
-      </div> : <div className="empty-inline"><span className="empty-symbol">✳</span><div><strong>The bracket is waiting.</strong><p>Start the first tournament to send the 555 lowest-Elo clubs into the preliminary round.</p></div><button className="button-primary" onClick={onStart}>Create first draw →</button></div>}
+      </div> : <div className="empty-inline"><span className="empty-symbol">✳</span><div><strong>The bracket is waiting.</strong><p>Start the first tournament to make its draw. The Settings tab lets you choose knockout or league phase as the default format.</p></div><button className="button-primary" onClick={onStart}>Create first draw →</button></div>}
     </section>
 
     <section className="two-column">
@@ -474,7 +495,7 @@ function RecordFeature({ label, record, mode, onClub }) {
   return <div className="record-feature"><span>{label}</span><button onClick={()=>onClub(winner)}><strong>{clubName(winner)}</strong></button><small>{clubName(record.homeId)} {record.homeScore}–{record.awayScore} {clubName(record.awayId)} · {detail}</small></div>;
 }
 
-function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, scheduledFixture, matchSearch, setMatchSearch, matchLimit, setMatchLimit, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStart, onPlay, onStep, onSimulate, onSimulateFixture, onSimulateRound, onReset, onClub, onOpenMatch, onDismissReport }) {
+function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, scheduledFixture, matchSearch, setMatchSearch, matchLimit, setMatchLimit, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStart, onPlay, onStep, onSimulate, onSimulateFixture, onSimulateRound, onRedraw, drawFormat, setDrawFormat, onClub, onOpenMatch, onDismissReport }) {
   const tournament = world.currentTournament;
   const live = world.liveMatch;
   const completedMatch = world.completedLiveMatch;
@@ -482,6 +503,7 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   const champion = tournament?.championId ? CLUB_BY_ID[tournament.championId] : null;
   const [selectedRoundNo, setSelectedRoundNo] = useState(null);
   const [fixtureLeague, setFixtureLeague] = useState("all");
+  const [redrawOpen, setRedrawOpen] = useState(false);
   useEffect(() => {
     setSelectedRoundNo(tournament?.roundNo ?? null);
     setFixtureLeague("all");
@@ -525,15 +547,23 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   return <div className="page-stack">
     <div className="page-heading">
       <div><div className="eyebrow">THE BRACKET IS UNFORGIVING</div><h1>Tournament <em>centre</em></h1><p>One match. One winner. Every club starts with a chance.</p></div>
-      <div className="heading-actions">{tournament && <span className="world-chip">WORLD #{world.number} · CUP #{tournament.number}</span>}{tournament && <button className="button-outline" onClick={onReset}>Reset tournament ↺</button>}{(!tournament || champion) && <button className="button-primary" onClick={onStart}>{champion ? "Start next tournament" : "Draw tournament"} →</button>}</div>
+      <div className="heading-actions">
+        {tournament && <span className="world-chip">WORLD #{world.number} · CUP #{tournament.number}{tournament.format === "league" ? " · LEAGUE PHASE" : " · KNOCKOUT"}</span>}
+        {tournament && <button className="button-outline" onClick={() => setRedrawOpen(true)}>Redraw cup ↺</button>}
+        {(!tournament || champion) && <label className="draw-format-select"><span>CUP FORMAT</span><select value={drawFormat} onChange={event => setDrawFormat(normalizeCupFormat(event.target.value))}><option value="knockout">Knockout phase (current)</option><option value="league">League phase + Round of 512</option></select></label>}
+        {(!tournament || champion) && <button className="button-primary" onClick={onStart}>{champion ? "Start next tournament" : "Draw tournament"} →</button>}
+      </div>
     </div>
-    {!tournament ? <EmptyState title="The first draw has not been made" text={fmt(TOTAL_CLUBS)+" clubs are waiting. The 555 lowest-Elo clubs enter Qualifying Round 1; the "+fmt(TOTAL_CLUBS-555)+" highest-Elo clubs join them in Qualifying Round 2."} /> :
+    {!tournament ? <EmptyState title="The first draw has not been made" text={fmt(TOTAL_CLUBS)+" clubs are waiting. Choose the cup format above, then make the draw. Knockout uses the 555-club preliminary round; league phase uses a qualifying round to cut the field to "+fmt(LEAGUE_PHASE_TEAMS)+" clubs, then one table for 12 matches before the top 512 enter the Round of 512."} /> :
       <>
         <div className="round-header panel"><div className="round-burst">R{tournament.roundNo}</div><div className="round-head-copy"><span className="eyebrow">TOURNAMENT #{tournament.number}</span><h2>{champion ? "The crown has been claimed" : tournament.roundName}</h2><p>{champion ? champion.name + " are the champions." : fmt(remaining)+" fixtures still to play in this round."}</p></div><div className="round-counter"><strong>{fmt(playedFixtures)}<i>/</i>{fmt(allFixtureCount)}</strong><span>MATCHES COMPLETE</span><div className="mini-progress"><span style={{width:(allFixtureCount?playedFixtures/allFixtureCount*100:0)+"%"}} /></div></div></div>
+        {tournament.format === "league" && tournament.phase === "qualifying" && !champion && <div className="prelim-note"><span>✳</span><div><strong>LEAGUE PHASE QUALIFYING · {fmt(tournament.qualifyingTeamCount)} LOWEST-RANKED CLUBS</strong><p>The {fmt(tournament.qualifyingTeamCount)} lowest-Elo clubs play {fmt(tournament.roundMatches.length)} single-leg ties. The {fmt(tournament.roundMatches.length)} winners join the {fmt(tournament.directEntryCount)} highest-ranked clubs to make the {fmt(tournament.leagueTargetTeamCount)}-club league phase: 12 pots of {fmt(tournament.leagueTargetTeamCount / 12)} clubs.</p></div></div>}
+        {tournament.format === "league" && tournament.phase === "league" && !champion && <div className="prelim-note"><span>✳</span><div><strong>LEAGUE PHASE · {fmt(tournament.leagueEntrants?.length ?? TOTAL_CLUBS)} CLUBS · 12 MATCHES EACH</strong><p>All clubs are ranked by current Elo into 12 pots (pot 1 strongest, pot 12 weakest). Each club plays 12 matches: 6 home and 6 away, with one opponent from each pot. Draws count. The top 512 clubs in the table advance to the Round of 512; the rest are eliminated.</p></div></div>}
         {tournament.roundName === "Preliminary Round" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 1 · BOTTOM-555 ELO ENTRY</strong><p>The 555 lowest clubs on the global Elo ladder enter: {fmt(tournament.preliminaryTeamCount)} clubs, {fmt(tournament.byes.length)} bye and {fmt(tournament.roundMatches.length)} open-draw ties. The {fmt(tournament.directEntryCount)} highest-Elo clubs skip this round and enter Qualifying Round 2.</p></div></div>}
         {tournament.roundName === "Qualifying Round 2" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 2 · OPEN {fmt(tournament.directEntryCount+Math.ceil(tournament.preliminaryTeamCount/2))}-TO-512 CUT</strong><p>The preliminary survivors join the {fmt(tournament.directEntryCount)} highest-Elo direct entrants. Every club—including Manchester City and Chelsea—is in the same open draw: {fmt(tournament.byes.length)} randomly selected byes and {fmt(tournament.roundMatches.length)} random knockout ties create the 512-club main draw.</p></div></div>}
         {champion && <div className="winner-panel"><div className="winner-star">♛</div><div><span className="eyebrow">WINNERS · TOURNAMENT #{tournament.number}</span><h2>{champion.name}</h2><p>The next tournament will begin with every team restored to its original base Elo only in a new world. In this world, the champions' history and ratings remain.</p></div></div>}
         {matchToDisplay && <LiveMatchPanel world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} completed={!live} onDismiss={onDismissReport} />}
+        {tournament.format === "league" && tournament.phase !== "qualifying" && !champion && <LeaguePhaseTable tournament={tournament} records={world.matchHistory} onClub={onClub} />}
         <section className="panel fixture-panel">
           <SectionTitle eyebrow="ROUND-BY-ROUND DRAW" title={viewedRound?.roundName ?? "Match list"} aside={<span className="muted-counter">{fmt(roundFixtures.length)} ties · {fmt(roundFixtures.filter((fixture) => fixture.status === "played").length)} played</span>} />
           <div className="round-history-tabs" aria-label="Tournament rounds">
@@ -554,7 +584,53 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
           {visibleFixtures.length===0 && <EmptyState title="No fixtures found" text="Try a different club name." />}
         </section>
       </>}
+    {redrawOpen && tournament && <div className="modal-backdrop redraw-backdrop" onClick={() => setRedrawOpen(false)}>
+      <section className="redraw-modal" onClick={event => event.stopPropagation()}>
+        <button className="modal-close" onClick={() => setRedrawOpen(false)} aria-label="Close redraw options">×</button>
+        <span className="eyebrow">RE-DRAW CUP #{tournament.number}</span>
+        <h2>Choose the new cup format</h2>
+        <p>All matches, Elo changes and results from this cup will be removed. Earlier completed cups and the rest of this world stay. The new draw uses a new shuffle.</p>
+        <div className="redraw-options">
+          <button className="redraw-option" onClick={() => { setRedrawOpen(false); onRedraw("knockout"); }}><strong>Knockout phase</strong><small>Current preliminary round, Qualifying Round 2 and open knockout draw.</small></button>
+          <button className="redraw-option" onClick={() => { setRedrawOpen(false); onRedraw("league"); }}><strong>League phase</strong><small>Qualifying round for the lowest-ranked clubs, then {fmt(LEAGUE_PHASE_TEAMS)} clubs in one table for 12 matches (6 home, 6 away), then the top 512 enter the Round of 512.</small></button>
+        </div>
+        <button className="text-link redraw-reset-only" onClick={() => { setRedrawOpen(false); onRedraw(null); }}>Reset tournament without drawing again</button>
+      </section>
+    </div>}
   </div>;
+}
+function LeaguePhaseTable({ tournament, records, onClub }) {
+  const standings = useMemo(() => computeLeagueStandings(tournament, records), [tournament, records]);
+  const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(60);
+  const query = search.trim().toLowerCase();
+  const filtered = standings.filter(row => {
+    if (!query) return true;
+    const club = CLUB_BY_ID[row.clubId];
+    return clubName(row.clubId).toLowerCase().includes(query) ||
+      countryName(club).toLowerCase().includes(query) ||
+      String(club?.competition ?? "").toLowerCase().includes(query) ||
+      ("pot " + row.pot).includes(query);
+  });
+  const leagueComplete = tournament.phase !== "league";
+  return <section className="panel league-phase-panel">
+    <SectionTitle eyebrow="LEAGUE PHASE TABLE" title={"All " + fmt(standings.length) + " clubs"} aside={<span className="muted-counter">Top {fmt(LEAGUE_ADVANCING_TEAMS)} advance to the Round of 512</span>} />
+    <p className="league-phase-tiebreak-note">Order: points, goal difference, goals scored, fewest goals conceded, head-to-head points, head-to-head goal difference, head-to-head goals scored, wins, then club name.</p>
+    <div className="league-table-toolbar"><div className="search-box"><span>⌕</span><input value={search} onChange={event => { setSearch(event.target.value); setLimit(60); }} placeholder="Search club, country or pot…" /></div><span className="muted-counter">{fmt(filtered.length)} clubs</span></div>
+    <div className="ranking-table-wrap league-phase-table-wrap"><table className="ranking-table league-phase-table"><thead><tr><th>POS</th><th>POT</th><th>CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th><th>STATUS</th></tr></thead><tbody>
+      {filtered.slice(0, limit).map(row => <tr key={row.clubId} className={row.position === LEAGUE_ADVANCING_TEAMS ? "qualification-cut-row" : ""} onClick={() => onClub(row.clubId)}>
+        <td className="rank-cell"><strong>{row.position}</strong></td>
+        <td><span className="pot-chip">POT {row.pot ?? "—"}</span></td>
+        <td><div className="club-cell"><ClubMark club={CLUB_BY_ID[row.clubId]} size="sm" /><strong>{clubName(row.clubId)}</strong></div></td>
+        <td>{row.played}</td><td>{row.won}</td><td>{row.drawn}</td><td>{row.lost}</td>
+        <td>{row.goalsFor}</td><td>{row.goalsAgainst}</td><td>{row.goalDifference > 0 ? "+" + row.goalDifference : row.goalDifference}</td><td className="elo-cell">{row.points}</td>
+        <td><span className={"league-status " + (row.qualified ? "qualified" : leagueComplete ? "eliminated" : "pending")}>{row.qualified ? (leagueComplete ? "Round of 512" : "Top 512") : (leagueComplete ? "Eliminated" : "Outside top 512")}</span></td>
+      </tr>)}
+      {!filtered.length && <tr><td colSpan="12" className="table-empty">No clubs matched that search.</td></tr>}
+    </tbody></table></div>
+    {filtered.length > limit && <button className="load-more" onClick={() => setLimit(n => Math.min(n + 100, filtered.length))}>Show {Math.min(100, filtered.length - limit)} more clubs ↓</button>}
+    <div className="table-footer"><span>{leagueComplete ? "League phase complete · top " + fmt(LEAGUE_ADVANCING_TEAMS) + " advanced to the Round of 512" : fmt(standings.filter(row => row.played > 0).length) + " clubs have played at least one match"}</span><span>12 matches each · 6 home · 6 away</span></div>
+  </section>;
 }
 function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, onClub, busy }) {
   const home=CLUB_BY_ID[fixture.homeId], away=CLUB_BY_ID[fixture.awayId];
@@ -562,7 +638,7 @@ function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, on
   return <div className={"fixture-row "+(played?"played":"")}>
     <span className="fixture-number">{String(index+1).padStart(3,"0")}</span>
     <button className="fixture-club home" onClick={()=>onClub(fixture.homeId)}><ClubMark club={home} size="sm"/><span>{home?.name}</span></button>
-    <div className="fixture-result">{played?<><strong>{fixture.homeScore} – {fixture.awayScore}</strong>{fixture.winnerBy==="penalties" ? <small className="fixture-penalty-score">PEN {fixture.penaltyScore?.home ?? "—"}–{fixture.penaltyScore?.away ?? "—"}</small> : <small>FULL-TIME</small>}</>:<><strong>{live?"LIVE":"VS"}</strong><small>{roundShort(roundName)}</small></>}</div>
+    <div className="fixture-result">{played?<><strong>{fixture.homeScore} – {fixture.awayScore}</strong>{fixture.winnerBy==="penalties" ? <small className="fixture-penalty-score">PEN {fixture.penaltyScore?.home ?? "—"}–{fixture.penaltyScore?.away ?? "—"}</small> : <small>{fixture.winnerBy==="draw" ? "DRAW" : "FULL-TIME"}</small>}</>:<><strong>{live?"LIVE":"VS"}</strong><small>{roundShort(roundName)}</small></>}</div>
     <button className="fixture-club away" onClick={()=>onClub(fixture.awayId)}><span>{away?.name}</span><ClubMark club={away} size="sm"/></button>
     {played?<button className="fixture-stats" onClick={onStats}>View stats ↗</button>:
       <div className="fixture-row-actions"><button className="fixture-play" onClick={onPlay} disabled={busy||live}>Watch ↗</button><button className="fixture-simulate" onClick={onSimulate} disabled={busy||live}>Simulate</button></div>}
@@ -594,7 +670,7 @@ function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpee
       <div className="live-head"><span className="live-label"><i /> {completed ? "FULL-TIME MATCH REPORT" : "LIVE MATCH CENTRE"}</span><span>{match.roundName.toUpperCase()} · WORLD #{world.number}</span></div>
       <div className="scoreboard-teams">
         <div className="scoreboard-team"><ClubMark club={home} size="xl" /><strong>{home.name}</strong><small>{fmt(world.teams[home.id].elo)} ELO</small></div>
-        <div className="big-score"><div className="minute-tag">{currentMinute}</div><strong>{match.homeScore}<i>:</i>{match.awayScore}</strong><span>{completed ? (match.penaltyScore ? "DECIDED ON PENALTIES" : "FULL TIME") : match.phase.replaceAll("-"," ").toUpperCase()}</span></div>
+        <div className="big-score"><div className="minute-tag">{currentMinute}</div><strong>{match.homeScore}<i>:</i>{match.awayScore}</strong><span>{completed ? (match.penaltyScore ? "DECIDED ON PENALTIES" : match.winnerId === null ? "DRAW" : "FULL TIME") : match.phase.replaceAll("-"," ").toUpperCase()}</span></div>
         <div className="scoreboard-team"><ClubMark club={away} size="xl" /><strong>{away.name}</strong><small>{fmt(world.teams[away.id].elo)} ELO</small></div>
       </div>
       <div className="live-controls">
@@ -897,10 +973,11 @@ function BiggestWinsPage({ records, onClub, onOpenMatch }) {
   </div>;
 }
 
-function SettingsPage({ world, onDynamicElo }) {
+function SettingsPage({ world, onDynamicElo, onCupFormat }) {
   const enabled = world.settings?.dynamicElo !== false;
+  const leagueDefault = normalizeCupFormat(world.settings?.cupFormat) === "league";
   return <div className="page-stack">
-    <div className="page-heading"><div><div className="eyebrow">SIMULATOR PREFERENCES</div><h1>Game <em>settings</em></h1><p>Choose how club strength evolves as the world develops.</p></div></div>
+    <div className="page-heading"><div><div className="eyebrow">SIMULATOR PREFERENCES</div><h1>Game <em>settings</em></h1><p>Choose how club strength evolves and the default format for cup draws.</p></div></div>
     <section className="panel settings-panel">
       <SectionTitle eyebrow="RATING SYSTEM" title="Dynamic Elo"/>
       <div className="settings-row">
@@ -908,6 +985,14 @@ function SettingsPage({ world, onDynamicElo }) {
         <label className="settings-toggle"><input type="checkbox" checked={enabled} onChange={event=>onDynamicElo(event.target.checked)}/><span>{enabled?"ON":"OFF"}</span></label>
       </div>
       <div className="settings-status"><span className={enabled?"settings-status-dot on":"settings-status-dot"}></span>{enabled?"Dynamic Elo is active for new completed matches.":"Dynamic Elo is disabled. Existing ratings are preserved."}</div>
+    </section>
+    <section className="panel settings-panel">
+      <SectionTitle eyebrow="CUP FORMAT" title="Default draw format"/>
+      <div className="settings-row">
+        <div className="settings-copy"><strong>Use league phase as the default format</strong><p>When ON, each new cup starts with a qualifying round for the lowest-ranked clubs to cut the field to {fmt(LEAGUE_PHASE_TEAMS)}. Those clubs enter one league table in 12 Elo pots of {fmt(LEAGUE_PHASE_TEAMS / 12)}: 12 matches each, 6 home and 6 away, with one opponent from each pot. The top 512 then advance to the Round of 512. When OFF, the current knockout preliminary and qualifying format is used.</p><small>You can still choose a format for any draw or redraw. This choice is saved with this world and included in backups.</small></div>
+        <label className="settings-toggle"><input type="checkbox" checked={leagueDefault} onChange={event=>onCupFormat(event.target.checked?"league":"knockout")}/><span>{leagueDefault?"LEAGUE":"KNOCKOUT"}</span></label>
+      </div>
+      <div className="settings-status"><span className={leagueDefault?"settings-status-dot on":"settings-status-dot"}></span>{leagueDefault?"New cups will draw a league phase by default.":"New cups will use the knockout format by default."}</div>
     </section>
   </div>;
 }
@@ -1130,7 +1215,7 @@ function RecordCard({title,subtitle,record,type,onClub}) {
     :type==="corners"?total("corners")+" combined corners"
     :type==="penalties"?(Number(record.penaltyScore?.home??0)+Number(record.penaltyScore?.away??0))+" shoot-out goals"
     :subtitle;
-  return <div className="record-card"><span className="eyebrow">{title}</span><button className="record-team" onClick={()=>onClub(winnerId)}>{clubName(winnerId)}</button><MatchScore record={record} compact onClub={onClub}/><p>{detail} · World {record.worldNo??"—"} · Cup {record.tournamentNo??"—"}</p></div>;
+  return <div className="record-card"><span className="eyebrow">{title}</span>{winnerId && <button className="record-team" onClick={()=>onClub(winnerId)}>{clubName(winnerId)}</button>}<MatchScore record={record} compact onClub={onClub}/><p>{detail} · World {record.worldNo??"—"} · Cup {record.tournamentNo??"—"}</p></div>;
 }
 function MatchDetailsModal({ record, onClose, onClub }) {
   const home=CLUB_BY_ID[record.homeId], away=CLUB_BY_ID[record.awayId];
@@ -1159,7 +1244,7 @@ function MatchDetailsModal({ record, onClose, onClub }) {
           <button onClick={()=>onClub(record.awayId)}><ClubMark club={away} size="lg"/><strong>{away?.name}</strong></button>
         </div>
         {record.penaltyScore&&<p className="match-detail-penalties">Penalty shoot-out: {record.penaltyScore.home}–{record.penaltyScore.away}</p>}
-        <p className="match-detail-meta">Played {dateFmt(record.playedAt)} · Winner: {clubName(record.winnerId)} · {record.winnerBy==="penalties"?"on penalties":"after "+(record.events?.at(-1)?.minute??90)+" minutes"}</p>
+        <p className="match-detail-meta">Played {dateFmt(record.playedAt)} · {record.winnerId ? "Winner: " + clubName(record.winnerId) : "Draw"} · {record.winnerBy==="penalties"?"on penalties":record.winnerBy==="draw"?"after 90 minutes":"after "+(record.events?.at(-1)?.minute??90)+" minutes"}</p>
       </div>
       <div className="match-detail-grid">
         <div className="panel"><SectionTitle eyebrow="FINAL NUMBERS" title="Full match statistics"/>

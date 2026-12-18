@@ -27,7 +27,15 @@ import {
   createOpenCutDraw,
   rankTeams,
   serializeSave,
-  hydrateSave
+  hydrateSave,
+  buildLeaguePhaseSchedule,
+  computeLeagueStandings,
+  createLeaguePots,
+  normalizeCupFormat,
+  LEAGUE_POT_COUNT,
+  LEAGUE_MATCHDAYS,
+  LEAGUE_ADVANCING_TEAMS,
+  LEAGUE_PHASE_TEAMS
 } from "./engine.js";
 
 describe("club field and ranking", () => {
@@ -1423,4 +1431,193 @@ describe("upset win-chance filters", () => {
     expect(filterUpsetsByWinChance(sample, true).map(record => record.id))
       .toEqual(["clear-upset", "threshold-upset", "just-over-threshold", "small-underdog-win"]);
   });
+});
+
+describe("league phase format", () => {
+  it("cuts the field to 936 through a qualifying round and splits it into 12 pots of 78", () => {
+    const started = startTournament(createWorld(101), "league");
+    const qualifying = started.currentTournament;
+    expect(LEAGUE_POT_COUNT).toBe(12);
+    expect(LEAGUE_MATCHDAYS).toBe(12);
+    expect(LEAGUE_ADVANCING_TEAMS).toBe(512);
+    expect(LEAGUE_PHASE_TEAMS).toBe(936);
+    expect(qualifying.phase).toBe("qualifying");
+    expect(qualifying.roundName).toBe("Qualifying Round");
+    expect(qualifying.qualifyingTeamCount).toBe(92);
+    expect(qualifying.directEntryCount).toBe(890);
+    expect(qualifying.roundMatches).toHaveLength(46);
+    const ranked = [...CLUBS].sort((a, b) =>
+      (started.teams[b.id].elo - started.teams[a.id].elo) || a.name.localeCompare(b.name)
+    );
+    expect(new Set(qualifying.currentEntrants)).toEqual(new Set(ranked.slice(-92).map(club => club.id)));
+    const result = simulateRound(started);
+    const tournament = result.world.currentTournament;
+    expect(result.simulated).toBe(46);
+    expect(tournament.phase).toBe("league");
+    expect(tournament.leagueEntrants).toHaveLength(936);
+    expect(tournament.roundName).toBe("League Phase · Matchday 1");
+    expect(Object.keys(tournament.eliminated)).toHaveLength(46);
+    expect(Object.values(tournament.eliminated).every(entry =>
+      entry.roundName === "Qualifying Round" && entry.remainingTeams === 936
+    )).toBe(true);
+    const potValues = Object.values(tournament.pots);
+    expect(potValues).toHaveLength(936);
+    expect(new Set(potValues).size).toBe(12);
+    expect(Array.from({ length: 12 }, (_, index) => potValues.filter(pot => pot === index + 1).length))
+      .toEqual(Array(12).fill(78));
+    const top = [...tournament.leagueEntrants].sort((a, b) =>
+      (result.world.teams[b].elo - result.world.teams[a].elo) || CLUB_BY_ID[a].name.localeCompare(CLUB_BY_ID[b].name)
+    );
+    expect(tournament.pots[top[0]]).toBe(1);
+    expect(tournament.pots[top.at(-1)]).toBe(12);
+    expect(tournament.pots["germany-bayern-munich"]).toBe(1);
+  }, 30000);
+
+  it("builds 12 matchdays with 6 home, 6 away, no repeat opponents and reciprocal pot draws", () => {
+    const started = simulateRound(startTournament(createWorld(102), "league")).world;
+    const tournament = started.currentTournament;
+    expect(tournament.format).toBe("league");
+    expect(tournament.phase).toBe("league");
+    expect(tournament.leagueRounds).toHaveLength(12);
+    expect(tournament.roundName).toBe("League Phase · Matchday 1");
+    expect(tournament.roundMatches).toHaveLength(468);
+    const allFixtures = tournament.leagueRounds.flat();
+    expect(allFixtures).toHaveLength(5616);
+    const home = new Map(), away = new Map(), opponents = new Map(), potOpponents = new Map();
+    for (const [homeId, awayId] of allFixtures) {
+      expect(homeId).not.toBe(awayId);
+      home.set(homeId, (home.get(homeId) ?? 0) + 1);
+      away.set(awayId, (away.get(awayId) ?? 0) + 1);
+      if (!opponents.has(homeId)) opponents.set(homeId, new Set());
+      if (!opponents.has(awayId)) opponents.set(awayId, new Set());
+      expect(opponents.get(homeId).has(awayId)).toBe(false);
+      opponents.get(homeId).add(awayId);
+      opponents.get(awayId).add(homeId);
+      for (const [team, opponent] of [[homeId, awayId], [awayId, homeId]]) {
+        if (!potOpponents.has(team)) potOpponents.set(team, new Map());
+        const map = potOpponents.get(team);
+        const pot = tournament.pots[opponent];
+        map.set(pot, (map.get(pot) ?? 0) + 1);
+      }
+    }
+    for (const clubId of tournament.leagueEntrants) {
+      expect(home.get(clubId)).toBe(6);
+      expect(away.get(clubId)).toBe(6);
+      expect(opponents.get(clubId).size).toBe(12);
+    }
+    const pot1Pot6 = allFixtures.filter(([homeId, awayId]) => {
+      const homePot = tournament.pots[homeId], awayPot = tournament.pots[awayId];
+      return (homePot === 1 && awayPot === 6) || (homePot === 6 && awayPot === 1);
+    });
+    expect(pot1Pot6).toHaveLength(78);
+    for (const [homeId, awayId] of pot1Pot6) {
+      const pot1Club = tournament.pots[homeId] === 1 ? homeId : awayId;
+      const pot6Club = tournament.pots[homeId] === 6 ? homeId : awayId;
+      expect(potOpponents.get(pot1Club).get(6)).toBe(1);
+      expect(potOpponents.get(pot6Club).get(1)).toBe(1);
+    }
+    const deviations = tournament.leagueEntrants.filter(clubId => {
+      const map = potOpponents.get(clubId);
+      return Array.from({ length: 12 }, (_, index) => index + 1).some(pot => map.get(pot) !== 1);
+    });
+    expect(deviations).toEqual([]);
+  }, 30000);
+
+  it("uses the saved default format and allows a per-draw override", () => {
+    const leagueWorld = createWorld(103);
+    leagueWorld.settings.cupFormat = "league";
+    expect(startTournament(leagueWorld).currentTournament.format).toBe("league");
+    const knockoutWorld = createWorld(104);
+    knockoutWorld.settings.cupFormat = "knockout";
+    expect(startTournament(knockoutWorld).currentTournament.format).toBe("knockout");
+    expect(startTournament(knockoutWorld, "league").currentTournament.format).toBe("league");
+    expect(startTournament(leagueWorld, "knockout").currentTournament.format).toBe("knockout");
+    expect(normalizeCupFormat("anything")).toBe("knockout");
+  });
+
+  it("redraws a cup in a different format after reset", () => {
+    const started = startTournament(createWorld(109), "knockout");
+    const reset = resetTournament(started);
+    expect(reset.currentTournament).toBeNull();
+    const redrawn = startTournament(reset, "league");
+    expect(redrawn.currentTournament.format).toBe("league");
+    expect(redrawn.currentTournament.number).toBe(1);
+    expect(redrawn.matchHistory).toHaveLength(0);
+  });
+
+  it("orders the league table by points, goal difference, goals scored, goals conceded and head-to-head", () => {
+    const tournament = { number: 1, entrants: ["a", "b", "c", "d"], pots: { a: 1, b: 2, c: 3, d: 4 } };
+    const record = (homeId, awayId, homeScore, awayScore) => ({
+      tournamentNo: 1, stage: "league", roundName: "League Phase · Matchday 1",
+      homeId, awayId, homeScore, awayScore
+    });
+    const records = [
+      record("a", "b", 1, 0), record("c", "a", 1, 0), record("a", "d", 0, 0),
+      record("b", "c", 1, 0), record("b", "d", 0, 0), record("c", "d", 1, 0)
+    ];
+    const table = computeLeagueStandings(tournament, records);
+    expect(table.map(row => row.clubId)).toEqual(["c", "a", "b", "d"]);
+    expect(table.find(row => row.clubId === "a")).toMatchObject({
+      played: 3, won: 1, drawn: 1, lost: 1, goalsFor: 1, goalsAgainst: 1, goalDifference: 0, points: 4
+    });
+    expect(table.find(row => row.clubId === "c")).toMatchObject({ points: 6, goalDifference: 1 });
+    expect(table.find(row => row.clubId === "d")).toMatchObject({ played: 3, drawn: 2, lost: 1, points: 2 });
+    expect(table[0].position).toBe(1);
+    expect(table[0].qualified).toBe(true);
+  });
+
+  it("finishes league matches at 90 minutes, allows draws and advances to matchday 2", () => {
+    const started = simulateRound(startTournament(createWorld(105), "league")).world;
+    const result = simulateRound(started);
+    const tournament = result.world.currentTournament;
+    expect(result.simulated).toBe(468);
+    expect(tournament.leagueMatchday).toBe(2);
+    expect(tournament.roundName).toBe("League Phase · Matchday 2");
+    expect(tournament.roundMatches).toHaveLength(468);
+    const records = result.records;
+    expect(records).toHaveLength(468);
+    expect(records.every(record => record.stage === "league" && record.roundName === "League Phase · Matchday 1")).toBe(true);
+    expect(records.every(record => !record.penaltyScore)).toBe(true);
+    expect(records.every(record => Math.max(...record.events.map(event => event.minute)) <= 90)).toBe(true);
+    const draws = records.filter(record => record.winnerId === null && record.winnerBy === "draw");
+    expect(draws.length).toBeGreaterThan(0);
+    const standings = computeLeagueStandings(tournament, result.world.matchHistory);
+    expect(standings).toHaveLength(936);
+    expect(standings.every(row => row.played === 1)).toBe(true);
+    expect(standings.reduce((sum, row) => sum + row.points, 0))
+      .toBe(records.reduce((sum, record) => sum + (record.winnerId ? 3 : 2), 0));
+  }, 30000);
+
+  it("advances the top 512 to the Round of 512 after the final league matchday", () => {
+    const started = simulateRound(startTournament(createWorld(108), "league")).world;
+    started.currentTournament.leagueRoundCount = 1;
+    const result = simulateRound(started);
+    const tournament = result.world.currentTournament;
+    expect(tournament.phase).toBe("main");
+    expect(tournament.roundName).toBe("Round of 512");
+    expect(tournament.roundMatches).toHaveLength(256);
+    expect(tournament.currentEntrants).toHaveLength(512);
+    expect(Object.keys(tournament.eliminated)).toHaveLength(TOTAL_CLUBS - 512);
+    const standings = computeLeagueStandings(tournament, result.world.matchHistory);
+    expect(standings).toHaveLength(936);
+    expect(new Set(tournament.currentEntrants)).toEqual(new Set(standings.slice(0, 512).map(row => row.clubId)));
+    expect(tournament.roundMatches.every(fixture => fixture.stage === "knockout")).toBe(true);
+  }, 30000);
+
+  it("keeps league phase progress in saves and defaults old saves to knockout", () => {
+    const qualifying = startTournament(createWorld(106), "league");
+    const restoredQualifying = hydrateSave(serializeSave(qualifying, []));
+    expect(restoredQualifying.active.currentTournament.format).toBe("league");
+    expect(restoredQualifying.active.currentTournament.phase).toBe("qualifying");
+    expect(restoredQualifying.active.currentTournament.roundMatches).toHaveLength(46);
+    const league = simulateRound(qualifying).world;
+    const restoredLeague = hydrateSave(serializeSave(league, []));
+    expect(restoredLeague.active.currentTournament.phase).toBe("league");
+    expect(restoredLeague.active.currentTournament.leagueRounds).toHaveLength(12);
+    expect(restoredLeague.active.currentTournament.leagueEntrants).toHaveLength(936);
+    expect(restoredLeague.active.settings.cupFormat).toBe("knockout");
+    const legacy = serializeSave(createWorld(107), []);
+    delete legacy.active.settings.cupFormat;
+    expect(hydrateSave(legacy).active.settings.cupFormat).toBe("knockout");
+  }, 30000);
 });

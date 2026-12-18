@@ -1,9 +1,14 @@
 # THE MADNESS SOCCER SIMULATOR
 
-A giant European club knockout tournament simulator. Every team in the loaded field enters the same tournament, live match reports and statistics are generated, and an Elo ladder evolves permanently within each world.
+A giant European club cup simulator. Every team in the loaded field enters the same tournament. Each cup can use the current knockout format or a league phase followed by a knockout Round of 512. Live match reports and statistics are generated, and an Elo ladder evolves permanently within each world.
 
 ## Competition format
 
+- Each cup uses either the knockout format or the league phase format. **Settings → Default draw format** changes the default between knockout and league phase. The Tournament page also lets you choose the format for the next draw, and **Redraw cup** lets you pick a new format when re-drawing a cup.
+- **League phase format:** the lowest-ranked clubs first play a single-leg **qualifying round** to cut the field to **936 clubs**. With 982 clubs, the 92 lowest-Elo clubs play 46 ties; the 46 winners join the 890 highest-ranked clubs.
+- The 936 league clubs are ranked by current world Elo into **12 pots of 78** (pot 1 strongest, pot 12 weakest). Every club plays **12 matches: 6 home and 6 away**, with one opponent from each pot. Draws are allowed; league phase matches end at 90 minutes with no extra time. No club can play the same opponent twice in the league phase; clubs can meet again in the knockout rounds.
+- Draw pairings are reciprocal: a fixture between a pot 1 club and a pot 6 club is both clubs' pot 1 / pot 6 opponent.
+- League table order: points, goal difference, goals scored, fewest goals conceded, head-to-head points, head-to-head goal difference, head-to-head goals scored, wins, then club name. The top **512 clubs** advance to the **Round of 512**. All clubs below 512th are eliminated after the league phase.
 - The initial field contains **982 clubs**: 737 top-flight clubs from the UEFA association rosters, all 72 EFL clubs (Championship, League One and League Two), and tier-two clubs for the other top-ten UEFA associations.
 - The top-ten association list is based on the rolling five-year coefficient snapshot recorded in the seed data.
 - The opening **preliminary round takes the 555 lowest-ranked clubs on the current global Elo ladder**. The strongest club in that bottom group receives the one mathematical bye; the other 554 are shuffled into 277 random ties.
