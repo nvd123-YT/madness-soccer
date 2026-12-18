@@ -1604,6 +1604,30 @@ describe("league phase format", () => {
     expect(tournament.roundMatches.every(fixture => fixture.stage === "knockout")).toBe(true);
   }, 30000);
 
+  it("stores completed league phase tables and team records for past cups", () => {
+    let world = simulateRound(startTournament(createWorld(110), "league")).world;
+    world.currentTournament.leagueRoundCount = 1;
+    world = simulateRound(world).world;
+    let guard = 0;
+    while (world.currentTournament && !world.currentTournament.championId && guard < 15) {
+      world = simulateRound(world).world;
+      guard += 1;
+    }
+    expect(world.currentTournament.championId).toBeTruthy();
+    const completed = world.completedTournaments[0];
+    expect(completed.format).toBe("league");
+    expect(completed.leagueStandings).toHaveLength(936);
+    expect(completed.leagueEntrants).toHaveLength(936);
+    expect(Object.keys(completed.pots)).toHaveLength(936);
+    const championHistory = world.teamTournamentHistory[completed.championId][0];
+    expect(championHistory.leaguePhase).toBeTruthy();
+    expect(championHistory.leaguePhase.position).toBeGreaterThanOrEqual(1);
+    expect(championHistory.leaguePhase.played).toBe(1);
+    const restored = hydrateSave(serializeSave(world, []));
+    expect(restored.active.completedTournaments[0].format).toBe("league");
+    expect(restored.active.completedTournaments[0].leagueStandings).toHaveLength(936);
+  }, 60000);
+
   it("keeps league phase progress in saves and defaults old saves to knockout", () => {
     const qualifying = startTournament(createWorld(106), "league");
     const restoredQualifying = hydrateSave(serializeSave(qualifying, []));

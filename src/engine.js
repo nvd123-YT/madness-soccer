@@ -1267,6 +1267,9 @@ function completeRound(world) {
     tournament.completedAt = new Date().toISOString();
 
     const placements = {};
+    const leagueStandings = tournament.format === "league"
+      ? clone(tournament.leagueStandings ?? computeLeagueStandings(tournament, world.matchHistory))
+      : null;
     // entrants is the immutable full tournament field. It is never replaced
     // by the current round's survivors, so every club receives a final record.
     for (const id of tournament.entrants) {
@@ -1287,6 +1290,7 @@ function completeRound(world) {
       team.stats.tournaments += 1;
       if (id === championId) team.stats.titles += 1;
       if (id === championId || id === runnerUpId) team.stats.finals += 1;
+      const leagueRow = leagueStandings?.find(row => row.clubId === id) ?? null;
       (world.teamTournamentHistory[id] ??= []).unshift({
         tournamentNo: tournament.number,
         worldNo: world.number,
@@ -1294,19 +1298,38 @@ function completeRound(world) {
         result: placement.result,
         roundName: placement.roundName,
         championId,
-        completedAt: tournament.completedAt
+        completedAt: tournament.completedAt,
+        ...(leagueRow ? {
+          leaguePhase: {
+            position: leagueRow.position,
+            pot: leagueRow.pot,
+            played: leagueRow.played,
+            won: leagueRow.won,
+            drawn: leagueRow.drawn,
+            lost: leagueRow.lost,
+            goalsFor: leagueRow.goalsFor,
+            goalsAgainst: leagueRow.goalsAgainst,
+            goalDifference: leagueRow.goalDifference,
+            points: leagueRow.points
+          }
+        } : {})
       });
     }
 
     world.completedTournaments.unshift({
       id: tournament.id,
       number: tournament.number,
+      format: tournament.format ?? "knockout",
       championId,
       runnerUpId,
       startedAt: tournament.startedAt,
       completedAt: tournament.completedAt,
       matchCount: world.matchHistory.filter((m) => m.tournamentNo === tournament.number).length,
       teamCount: tournament.entrants.length,
+      qualifyingTeamCount: tournament.qualifyingTeamCount ?? 0,
+      leagueEntrants: tournament.format === "league" ? clone(tournament.leagueEntrants ?? []) : null,
+      leagueStandings,
+      pots: tournament.format === "league" ? clone(tournament.pots ?? {}) : null,
       placements
     });
     return;
@@ -1743,6 +1766,17 @@ function addNewClubEntries(world) {
   return world;
 }
 
+function normalizeCompletedTournaments(world) {
+  for (const item of world.completedTournaments ?? []) {
+    item.format = normalizeCupFormat(item.format);
+    if (item.format === "league") {
+      if (!Array.isArray(item.leagueStandings)) item.leagueStandings = null;
+      if (!Array.isArray(item.leagueEntrants)) item.leagueEntrants = null;
+      if (!item.pots || typeof item.pots !== "object") item.pots = {};
+    }
+  }
+}
+
 export function hydrateSave(value) {
   if (!value || ![1, 2, 3, 4, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
   const active = migrateLegacyClubIds(value.active);
@@ -1756,6 +1790,7 @@ export function hydrateSave(value) {
   if (!active.matchHistory) active.matchHistory = [];
   if (!active.teamTournamentHistory) active.teamTournamentHistory = {};
   if (!active.archives) active.archives = [];
+  normalizeCompletedTournaments(active);
   addNewClubEntries(active);
   for (const [id, team] of Object.entries(active.teams)) {
     if (!team.stats) team.stats = emptyTeamStats();
@@ -1789,6 +1824,8 @@ export function hydrateSave(value) {
   }
   for (const archived of archives) {
     if (!archived.teamTournamentHistory) archived.teamTournamentHistory = {};
+    if (!archived.completedTournaments) archived.completedTournaments = [];
+    normalizeCompletedTournaments(archived);
     addNewClubEntries(archived);
     for (const team of Object.values(archived.teams ?? {})) {
       if (!Array.isArray(team.rankHistory)) team.rankHistory = [];

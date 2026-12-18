@@ -12,6 +12,7 @@ import "./styles.css";
 const NAV = [
   { id: "overview", label: "Overview", icon: "◫" },
   { id: "tournament", label: "Tournament", icon: "⚽" },
+  { id: "league-phase", label: "League phase", icon: "▦" },
   { id: "news", label: "Madness news", icon: "▣" },
   { id: "rankings", label: "World rankings", icon: "↗" },
   { id: "leagues", label: "Leagues", icon: "▤" },
@@ -385,6 +386,7 @@ export default function App() {
                 onRedraw={redrawCurrentTournament} drawFormat={drawFormat} setDrawFormat={setDrawFormat}
                 onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
               />}
+              {activeTab === "league-phase" && <LeaguePhasePage world={world} allCompleted={allCompleted} onClub={openClub} />}
               {activeTab === "news" && <NewsPage stories={madnessNews} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
               {activeTab === "leagues" && <LeaguesPage clubs={CLUBS} world={world} leagueRanking={leagueRanking} onLeague={openLeague} />}
@@ -631,6 +633,108 @@ function LeaguePhaseTable({ tournament, records, onClub }) {
     {filtered.length > limit && <button className="load-more" onClick={() => setLimit(n => Math.min(n + 100, filtered.length))}>Show {Math.min(100, filtered.length - limit)} more clubs ↓</button>}
     <div className="table-footer"><span>{leagueComplete ? "League phase complete · top " + fmt(LEAGUE_ADVANCING_TEAMS) + " advanced to the Round of 512" : fmt(standings.filter(row => row.played > 0).length) + " clubs have played at least one match"}</span><span>12 matches each · 6 home · 6 away</span></div>
   </section>;
+}
+function LeaguePhasePage({ world, allCompleted, onClub }) {
+  const current = world.currentTournament;
+  const currentIsLeague = current?.format === "league";
+  const currentHasTable = currentIsLeague && current.phase !== "qualifying";
+  const cups = useMemo(() => {
+    const list = [];
+    if (currentHasTable) {
+      const standings = current.championId && Array.isArray(current.leagueStandings)
+        ? current.leagueStandings
+        : computeLeagueStandings(current, world.matchHistory);
+      list.push({
+        key: world.id + "-" + current.id,
+        label: "World " + world.number + " · Cup " + current.number,
+        worldNo: world.number,
+        tournamentNo: current.number,
+        status: current.championId ? "Completed" : "Live",
+        standings,
+        championId: current.championId,
+        completedAt: current.completedAt,
+        live: !current.championId
+      });
+    }
+    for (const item of allCompleted) {
+      if (item.format !== "league" || !Array.isArray(item.leagueStandings)) continue;
+      if (currentHasTable && item.worldId === world.id && Number(item.number) === Number(current.number)) continue;
+      list.push({
+        key: (item.worldId ?? item.worldNo) + "-" + item.id,
+        label: "World " + (item.worldNo ?? "—") + " · Cup " + item.number,
+        worldNo: item.worldNo,
+        tournamentNo: item.number,
+        status: "Completed",
+        standings: item.leagueStandings,
+        championId: item.championId,
+        completedAt: item.completedAt,
+        live: false
+      });
+    }
+    return list.sort((a, b) => (b.worldNo - a.worldNo) || (b.tournamentNo - a.tournamentNo));
+  }, [world, allCompleted, currentHasTable]);
+  const [selectedKey, setSelectedKey] = useState(null);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    if (!cups.length) { setSelectedKey(null); return; }
+    if (!cups.some(cup => cup.key === selectedKey)) setSelectedKey(cups[0].key);
+  }, [cups, selectedKey]);
+  const selectedCup = cups.find(cup => cup.key === selectedKey) ?? cups[0] ?? null;
+  const query = search.trim().toLowerCase();
+  const rows = (selectedCup?.standings ?? []).filter(row => {
+    if (!query) return true;
+    const club = CLUB_BY_ID[row.clubId];
+    return clubName(row.clubId).toLowerCase().includes(query) ||
+      countryName(club).toLowerCase().includes(query) ||
+      String(club?.competition ?? "").toLowerCase().includes(query) ||
+      ("pot " + row.pot).includes(query);
+  });
+  const defaultFormat = normalizeCupFormat(world.settings?.cupFormat);
+  let statusMessage = "";
+  if (current && !currentIsLeague) {
+    statusMessage = "Current cup #" + current.number + " uses the knockout format. It has no league phase table.";
+  } else if (current && currentIsLeague && current.phase === "qualifying") {
+    statusMessage = "Current cup #" + current.number + " is in the league phase qualifying round. The 936-club table appears after qualifying.";
+  } else if (!current) {
+    statusMessage = defaultFormat === "league"
+      ? "No active cup. The default cup format is league phase; start a cup to see its table here."
+      : "No active cup. The default cup format is knockout, so the next cup has no league phase table unless you choose league phase.";
+  }
+  const champion = selectedCup?.championId ? CLUB_BY_ID[selectedCup.championId] : null;
+  return <div className="page-stack league-phase-page">
+    <div className="page-heading">
+      <div><div className="eyebrow">ALL 936 CLUBS IN ONE TABLE</div><h1>League <em>phase</em></h1><p>Full league phase tables for the current cup and past cups. Click any club to open its profile and records.</p></div>
+      <div className="rank-total"><strong>{selectedCup ? fmt(selectedCup.standings.length) : "0"}</strong><span>CLUBS IN TABLE</span></div>
+    </div>
+    {statusMessage && <div className="prelim-note league-phase-status-note"><span>✳</span><div><strong>FORMAT STATUS</strong><p>{statusMessage}</p></div></div>}
+    {!cups.length ? <EmptyState title="No league phase table yet" text={statusMessage || "Start a league phase cup to build the 936-club table."} /> : <>
+      <section className="panel league-phase-panel league-phase-full-panel">
+        <div className="league-phase-cup-toolbar">
+          <label className="league-phase-cup-select"><span>SELECT CUP</span><select value={selectedCup?.key ?? ""} onChange={event => { setSelectedKey(event.target.value); setSearch(""); }}>{cups.map(cup => <option key={cup.key} value={cup.key}>{cup.label} · {cup.status}</option>)}</select></label>
+          <div className="search-box"><span>⌕</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search club, country or pot…" /></div>
+          <span className="muted-counter">{fmt(rows.length)} of {fmt(selectedCup?.standings.length ?? 0)} clubs</span>
+        </div>
+        {selectedCup && <div className="league-phase-cup-meta">
+          <span className={"league-status " + (selectedCup.live ? "pending" : "qualified")}>{selectedCup.live ? "LIVE TABLE" : "COMPLETED CUP"}</span>
+          {champion && <span>Champions: <button className="text-link" onClick={() => onClub(champion.id)}>{champion.name}</button></span>}
+          {selectedCup.completedAt && <span>Completed {dateFmt(selectedCup.completedAt)}</span>}
+          <span>Top 512 advanced to the Round of 512</span>
+        </div>}
+        <p className="league-phase-tiebreak-note">Order: points, goal difference, goals scored, fewest goals conceded, head-to-head points, head-to-head goal difference, head-to-head goals scored, wins, then club name.</p>
+        <div className="league-phase-full-table-wrap"><table className="ranking-table league-phase-table"><thead><tr><th>POS</th><th>POT</th><th>CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th><th>STATUS</th></tr></thead><tbody>
+          {rows.map(row => <tr key={row.clubId} className={row.position === LEAGUE_ADVANCING_TEAMS ? "qualification-cut-row" : ""} onClick={() => onClub(row.clubId)}>
+            <td className="rank-cell"><strong>{row.position}</strong></td>
+            <td><span className="pot-chip">POT {row.pot ?? "—"}</span></td>
+            <td><div className="club-cell"><ClubMark club={CLUB_BY_ID[row.clubId]} size="sm" /><strong>{clubName(row.clubId)}</strong></div></td>
+            <td>{row.played}</td><td>{row.won}</td><td>{row.drawn}</td><td>{row.lost}</td>
+            <td>{row.goalsFor}</td><td>{row.goalsAgainst}</td><td>{row.goalDifference > 0 ? "+" + row.goalDifference : row.goalDifference}</td><td className="elo-cell">{row.points}</td>
+            <td><span className={"league-status " + (row.qualified ? "qualified" : selectedCup?.live ? "pending" : "eliminated")}>{row.qualified ? (selectedCup?.live ? "Top 512" : "Round of 512") : selectedCup?.live ? "Outside top 512" : "Eliminated"}</span></td>
+          </tr>)}
+          {!rows.length && <tr><td colSpan="12" className="table-empty">No clubs matched that search.</td></tr>}
+        </tbody></table></div>
+      </section>
+    </>}
+  </div>;
 }
 function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, onClub, busy }) {
   const home=CLUB_BY_ID[fixture.homeId], away=CLUB_BY_ID[fixture.awayId];
@@ -1356,7 +1460,7 @@ function ClubProfile({ club, world, archives, ranking, allRecords, bestRun, tab,
 
     {tab==="tournament-history" && <section className="panel league-section-panel club-tab-panel">
       <SectionTitle eyebrow="ALL WORLDS" title="Tournament history" aside={<span className="muted-counter">{combined.length} entries</span>}/>
-      {combined.length?<div className="profile-history">{combined.slice(0,historyLimit).map((item,i)=><div key={i}><span>W{item.worldNo} · CUP {item.tournamentNo}</span><strong>{item.result}</strong><small>{item.place===1?"Champion":item.place===2?"Finalist":item.roundName}</small></div>)}</div>:<p className="profile-empty">No completed tournaments for this club yet. Its record starts with the first draw.</p>}
+      {combined.length?<div className="profile-history">{combined.slice(0,historyLimit).map((item,i)=><div key={i}><span>W{item.worldNo} · CUP {item.tournamentNo}</span><strong>{item.result}</strong><small>{item.place===1?"Champion":item.place===2?"Finalist":item.roundName}{item.leaguePhase ? " · League phase #" + item.leaguePhase.position + " · " + item.leaguePhase.points + " pts (" + item.leaguePhase.played + " P)" : ""}</small></div>)}</div>:<p className="profile-empty">No completed tournaments for this club yet. Its record starts with the first draw.</p>}
       {combined.length>historyLimit&&<button className="load-more" onClick={()=>setHistoryLimit(n=>Math.min(n+30,combined.length))}>Show {Math.min(30,combined.length-historyLimit)} more tournaments ↓</button>}
     </section>}
 
