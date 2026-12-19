@@ -155,9 +155,18 @@ export default function App() {
   const fixtures = activeTournament?.roundMatches ?? [];
   const playedFixtures = fixtures.filter((fixture) => fixture.status === "played").length;
   const scheduledFixture = nextScheduledFixture(world);
-  const allWorlds = [...archives, world];
-  const allRecords = useMemo(() => allWorlds.flatMap((item) => (item.matchHistory ?? []).map((record) => ({ ...record, worldNo: item.number, worldId: item.id }))), [archives, world]);
-  const allCompleted = useMemo(() => allWorlds.flatMap((item) => (item.completedTournaments ?? []).map((tournament) => ({ ...tournament, worldNo: item.number, worldId: item.id }))).sort((a, b) => (b.worldNo - a.worldNo) || (b.number - a.number)), [archives, world]);
+  const allRecords = useMemo(() => {
+    const allWorlds = [...archives, world];
+    return allWorlds.flatMap((item) => {
+      const records = item.matchHistory ?? [];
+      if (records.every((record) => record.worldNo !== undefined && record.worldId !== undefined)) return records;
+      return records.map((record) => ({ ...record, worldNo: item.number, worldId: item.id }));
+    });
+  }, [archives, world.matchHistory, world.number, world.id]);
+  const allCompleted = useMemo(() => {
+    const allWorlds = [...archives, world];
+    return allWorlds.flatMap((item) => (item.completedTournaments ?? []).map((tournament) => ({ ...tournament, worldNo: item.number, worldId: item.id }))).sort((a, b) => (b.worldNo - a.worldNo) || (b.number - a.number));
+  }, [archives, world.completedTournaments, world.number, world.id]);
   const highlights = useMemo(() => {
     const emptyWorld = { matchHistory: allRecords };
     return getHistoryHighlights(emptyWorld);
@@ -173,7 +182,7 @@ export default function App() {
       }
     }
     return histories;
-  }, [archives, world]);
+  }, [archives, world.teamTournamentHistory, world.number, world.id]);
   const clubBestRuns = useMemo(() => Object.fromEntries(
     CLUBS.map(club => [club.id, getBestTournamentRun(clubTournamentHistories[club.id] ?? [])])
   ), [clubTournamentHistories]);

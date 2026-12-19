@@ -6,6 +6,42 @@ export const TOTAL_CLUBS = CLUBS.length;
 export const SAVE_SCHEMA = 5;
 
 const clone = (value) => structuredClone(value);
+// Copy-on-write clone of a world. Immutable history collections are shared
+// with the previous state and replaced only when they change. This keeps each
+// match step cheap while keeping the same data as a full deep copy.
+function cloneLiveMatch(match) {
+  if (!match) return match ?? null;
+  return {
+    ...match,
+    homeStats: { ...match.homeStats },
+    awayStats: { ...match.awayStats },
+    events: Array.isArray(match.events) ? match.events.slice() : match.events,
+    penaltyScore: match.penaltyScore ? { ...match.penaltyScore } : match.penaltyScore
+  };
+}
+function cloneWorldForWrite(world) {
+  const teams = {};
+  for (const [id, team] of Object.entries(world.teams)) {
+    teams[id] = {
+      ...team,
+      stats: { ...team.stats },
+      rankHistory: team.rankHistory
+    };
+  }
+  let currentTournament = world.currentTournament;
+  if (currentTournament) {
+    const { beforeTournament, ...rest } = currentTournament;
+    currentTournament = clone(rest);
+    if (beforeTournament !== undefined) currentTournament.beforeTournament = beforeTournament;
+  }
+  return {
+    ...world,
+    teams,
+    currentTournament,
+    liveMatch: cloneLiveMatch(world.liveMatch),
+    completedLiveMatch: cloneLiveMatch(world.completedLiveMatch)
+  };
+}
 const emptyMatchStats = () => ({
   possessionTicks: 0, shots: 0, shotsOnTarget: 0, xg: 0,
   passes: 0, accuratePasses: 0, tackles: 0, corners: 0,
@@ -82,19 +118,23 @@ export function getClubRank(world, clubId) {
 }
 function addRankSnapshots(world, ids, label) {
   const rows = rankTeams(world);
+  const rowById = new Map(rows.map((row) => [row.club.id, row]));
+  const date = new Date().toISOString();
+  const tournamentNo = world.currentTournament?.number ?? null;
   for (const id of ids) {
     const team = world.teams[id];
-    const row = rows.find((item) => item.club.id === id);
+    const row = rowById.get(id);
     if (!team || !row) continue;
     team.bestRank = Math.min(team.bestRank || row.rank, row.rank);
-    team.rankHistory.push({
+    const history = team.rankHistory ?? [];
+    const next = [...history, {
       label,
-      tournamentNo: world.currentTournament?.number ?? null,
+      tournamentNo,
       rank: row.rank,
       elo: team.elo,
-      date: new Date().toISOString()
-    });
-    if (team.rankHistory.length > 2500) team.rankHistory = team.rankHistory.slice(-2500);
+      date
+    }];
+    team.rankHistory = next.length > 2500 ? next.slice(-2500) : next;
   }
   // Keep best-ever ranks accurate for every club, not only the two just involved.
   for (const row of rows) {
@@ -676,7 +716,7 @@ function captureTournamentBaseline(world) {
 }
 
 export function startTournament(inputWorld, formatOverride = null) {
-  const world = clone(inputWorld);
+  const world = cloneWorldForWrite(inputWorld);
   if (world.liveMatch || (world.currentTournament && !world.currentTournament.championId)) return world;
   const number = world.completedTournaments.length + 1;
   const allEntrants = CLUBS.map((club) => club.id);
@@ -808,7 +848,7 @@ function startMatchMutable(world, fixtureId) {
   return world;
 }
 export function startMatch(inputWorld, fixtureId) {
-  return startMatchMutable(clone(inputWorld), fixtureId);
+  return startMatchMutable(cloneWorldForWrite(inputWorld), fixtureId);
 }
 
 function randomNext(match) {
@@ -958,7 +998,7 @@ export function predictMatchOutcome(homeElo, awayElo) {
 }
 
 export function getTournamentRoundHistory(world, tournamentNo = world.currentTournament?.number) {
-  const records = [...(world.matchHistory ?? [])]
+  const records = (world.matchHistory ?? [])
     .filter((record) =>
       Number(record.tournamentNo) === Number(tournamentNo) && record.roundName
     )
@@ -1171,21 +1211,21 @@ export function filterUpsetsByWinChance(upsets = [], includeMinor = false) {
 }
 
 export function getUpsetLeaderboard(records = []) {
-  return records
-    .map((record) => {
-      const severity = Number.isFinite(record.upsetProbability)
-        ? Number(record.upsetProbability)
-        : Number.isFinite(record.winnerWinProbability)
-          ? 100 - Number(record.winnerWinProbability)
-          : null;
-      return severity === null ? null : { ...record, upsetProbability: severity };
-    })
-    .filter((record) => record && record.upsetProbability > 50)
-    .sort((a, b) =>
-      (b.upsetProbability - a.upsetProbability) ||
-      (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
-      (new Date(b.playedAt).getTime() - new Date(a.playedAt).getTime())
-    );
+  const upsets = [];
+  for (const record of records) {
+    const severity = Number.isFinite(record?.upsetProbability)
+      ? Number(record.upsetProbability)
+      : Number.isFinite(record?.winnerWinProbability)
+        ? 100 - Number(record.winnerWinProbability)
+        : null;
+    if (severity === null || severity <= 50) continue;
+    upsets.push(severity === record.upsetProbability ? record : { ...record, upsetProbability: severity });
+  }
+  return upsets.sort((a, b) =>
+    (b.upsetProbability - a.upsetProbability) ||
+    (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
+    (new Date(b.playedAt).getTime() - new Date(a.playedAt).getTime())
+  );
 }
 
 function finishMatch(world, match) {
@@ -1235,6 +1275,8 @@ function finishMatch(world, match) {
   const record = {
     id: match.fixtureId,
     fixtureId: match.fixtureId,
+    worldNo: world.number,
+    worldId: world.id,
     tournamentNo: match.tournamentNo,
     roundName: match.roundName,
     stage,
@@ -1258,7 +1300,7 @@ function finishMatch(world, match) {
     events: clone(match.events),
     playedAt: new Date().toISOString()
   };
-  world.matchHistory.push(record);
+  world.matchHistory = [...(world.matchHistory ?? []), record];
   if (fixture) {
     fixture.status = "played";
     fixture.homeScore = match.homeScore;
@@ -1393,7 +1435,9 @@ function completeRound(world) {
       if (id === championId) team.stats.titles += 1;
       if (id === championId || id === runnerUpId) team.stats.finals += 1;
       const leagueRow = leagueStandings?.find(row => row.clubId === id) ?? null;
-      (world.teamTournamentHistory[id] ??= []).unshift({
+      world.teamTournamentHistory = {
+        ...world.teamTournamentHistory,
+        [id]: [{
         tournamentNo: tournament.number,
         worldNo: world.number,
         place: placement.place,
@@ -1415,10 +1459,11 @@ function completeRound(world) {
             points: leagueRow.points
           }
         } : {})
-      });
+        }, ...(world.teamTournamentHistory[id] ?? [])]
+      };
     }
 
-    world.completedTournaments.unshift({
+    world.completedTournaments = [{
       id: tournament.id,
       number: tournament.number,
       format: tournament.format ?? "knockout",
@@ -1433,7 +1478,7 @@ function completeRound(world) {
       leagueStandings,
       pots: tournament.format === "league" ? clone(tournament.pots ?? {}) : null,
       placements
-    });
+    }, ...(world.completedTournaments ?? [])];
     return;
   }
 
@@ -1622,11 +1667,11 @@ function stepMatchMutable(world) {
   return { world, finished: false, record: null };
 }
 export function stepMatch(inputWorld) {
-  return stepMatchMutable(clone(inputWorld));
+  return stepMatchMutable(cloneWorldForWrite(inputWorld));
 }
 
 export function simulateFixture(inputWorld, fixtureId) {
-  let world = clone(inputWorld);
+  let world = cloneWorldForWrite(inputWorld);
   if (!world.currentTournament || world.liveMatch) return {world, record:null};
   startMatchMutable(world, fixtureId);
   if (!world.liveMatch) return {world, record:null};
@@ -1642,7 +1687,7 @@ export function simulateFixture(inputWorld, fixtureId) {
 }
 
 export function simulateRest(inputWorld) {
-  let world = clone(inputWorld);
+  let world = cloneWorldForWrite(inputWorld);
   const records = [];
   let guard = 0;
   while (world.liveMatch && guard < 130) {
@@ -1655,7 +1700,7 @@ export function simulateRest(inputWorld) {
 }
 
 export function simulateRound(inputWorld) {
-  let world = clone(inputWorld);
+  let world = cloneWorldForWrite(inputWorld);
   const tournament = world.currentTournament;
   if (!tournament || tournament.championId || world.liveMatch) {
     return { world, records: [], simulated: 0 };
@@ -1707,70 +1752,98 @@ export function getHistoryHighlights(world) {
   const margin = record => Math.abs((Number(record.homeScore) || 0) - (Number(record.awayScore) || 0));
   const totalGoals = record => (Number(record.homeScore) || 0) + (Number(record.awayScore) || 0);
   const totalStat = (record, key) => (Number(record.homeStats?.[key]) || 0) + (Number(record.awayStats?.[key]) || 0);
-  const biggestWin = [...records].sort((a,b) => (margin(b)-margin(a)) || (totalGoals(b)-totalGoals(a)))[0] ?? null;
-  const biggestHomeWin = records.filter(record => record.homeScore > record.awayScore)
-    .sort((a,b) => (margin(b)-margin(a)) || (totalGoals(b)-totalGoals(a)))[0] ?? null;
-  const biggestAwayWin = records.filter(record => record.awayScore > record.homeScore)
-    .sort((a,b) => (margin(b)-margin(a)) || (totalGoals(b)-totalGoals(a)))[0] ?? null;
-  const biggestUpset = [...records].sort((a,b) =>
-    (Number(b.upsetProbability ?? (100 - (b.winnerWinProbability ?? 100))) -
-      Number(a.upsetProbability ?? (100 - (a.winnerWinProbability ?? 100))))
-  )[0] ?? null;
-  const mostGoals = [...records].sort((a,b) => totalGoals(b)-totalGoals(a))[0] ?? null;
-  const mostTeamGoals = [...records].sort((a,b) =>
-    (Math.max(b.homeScore,b.awayScore)-Math.max(a.homeScore,a.awayScore)) || (totalGoals(b)-totalGoals(a))
-  )[0] ?? null;
-  const mostShots = [...records].sort((a,b) => totalStat(b,"shots")-totalStat(a,"shots"))[0] ?? null;
-  const highestXg = [...records].sort((a,b) => totalStat(b,"xg")-totalStat(a,"xg"))[0] ?? null;
-  const mostCards = [...records].sort((a,b) =>
-    (totalStat(b,"yellowCards")+totalStat(b,"redCards"))-(totalStat(a,"yellowCards")+totalStat(a,"redCards"))
-  )[0] ?? null;
-  const mostCorners = [...records].sort((a,b) => totalStat(b,"corners")-totalStat(a,"corners"))[0] ?? null;
-  const mostPenalties = [...records].filter(record => record.penaltyScore)
-    .sort((a,b) =>
-      (Number(b.penaltyScore.home ?? 0)+Number(b.penaltyScore.away ?? 0)) -
-      (Number(a.penaltyScore.home ?? 0)+Number(a.penaltyScore.away ?? 0))
-    )[0] ?? null;
+  const better = (record, best, compare) => best === null || compare(record, best) > 0;
+  const winCompare = (a, b) => (margin(a) - margin(b)) || (totalGoals(a) - totalGoals(b));
+  const teamGoalsCompare = (a, b) =>
+    (Math.max(Number(a.homeScore) || 0, Number(a.awayScore) || 0) - Math.max(Number(b.homeScore) || 0, Number(b.awayScore) || 0)) ||
+    (totalGoals(a) - totalGoals(b));
+  const upsetOf = record => Number(record.upsetProbability ?? (100 - (record.winnerWinProbability ?? 100)));
+  const penaltiesOf = record => Number(record.penaltyScore?.home ?? 0) + Number(record.penaltyScore?.away ?? 0);
+  let biggestWin = null, biggestHomeWin = null, biggestAwayWin = null, biggestUpset = null;
+  let mostGoals = null, mostTeamGoals = null, mostShots = null, highestXg = null;
+  let mostCards = null, mostCorners = null, mostPenalties = null;
+  for (const record of records) {
+    if (better(record, biggestWin, winCompare)) biggestWin = record;
+    if (record.homeScore > record.awayScore && better(record, biggestHomeWin, winCompare)) biggestHomeWin = record;
+    if (record.awayScore > record.homeScore && better(record, biggestAwayWin, winCompare)) biggestAwayWin = record;
+    if (better(record, biggestUpset, (a, b) => upsetOf(a) - upsetOf(b))) biggestUpset = record;
+    if (better(record, mostGoals, (a, b) => totalGoals(a) - totalGoals(b))) mostGoals = record;
+    if (better(record, mostTeamGoals, teamGoalsCompare)) mostTeamGoals = record;
+    if (better(record, mostShots, (a, b) => totalStat(a, "shots") - totalStat(b, "shots"))) mostShots = record;
+    if (better(record, highestXg, (a, b) => totalStat(a, "xg") - totalStat(b, "xg"))) highestXg = record;
+    if (better(record, mostCards, (a, b) =>
+      (totalStat(a, "yellowCards") + totalStat(a, "redCards")) -
+      (totalStat(b, "yellowCards") + totalStat(b, "redCards")))) mostCards = record;
+    if (better(record, mostCorners, (a, b) => totalStat(a, "corners") - totalStat(b, "corners"))) mostCorners = record;
+    if (record.penaltyScore && better(record, mostPenalties, (a, b) => penaltiesOf(a) - penaltiesOf(b))) mostPenalties = record;
+  }
   return {biggestWin,biggestHomeWin,biggestAwayWin,biggestUpset,mostGoals,mostTeamGoals,mostShots,highestXg,mostCards,mostCorners,mostPenalties};
 }
 
 function reconstructTournamentBaseline(world, tournament) {
-  const records = (world.matchHistory ?? []).filter((record) => record.tournamentNo === tournament.number);
+  const allRecords = world.matchHistory ?? [];
+  const tournamentRecords = [];
+  const previousPeak = new Map();
+  for (const record of allRecords) {
+    if (record.tournamentNo === tournament.number) {
+      tournamentRecords.push(record);
+      continue;
+    }
+    const homeElo = record.eloAfter?.home;
+    const awayElo = record.eloAfter?.away;
+    if (Number.isFinite(homeElo) && homeElo > (previousPeak.get(record.homeId) ?? -Infinity)) previousPeak.set(record.homeId, homeElo);
+    if (Number.isFinite(awayElo) && awayElo > (previousPeak.get(record.awayId) ?? -Infinity)) previousPeak.set(record.awayId, awayElo);
+  }
+  tournamentRecords.sort((a, b) => new Date(a.playedAt) - new Date(b.playedAt));
+  const firstElo = new Map();
+  const subtract = new Map();
+  for (const record of tournamentRecords) {
+    for (const side of ["home", "away"]) {
+      const id = side === "home" ? record.homeId : record.awayId;
+      if (!firstElo.has(id)) {
+        firstElo.set(id, side === "home" ? record.eloBefore?.home : record.eloBefore?.away);
+      }
+      let delta = subtract.get(id);
+      if (!delta) subtract.set(id, delta = { matches: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 });
+      delta.matches += 1;
+      const won = record.winnerId === id;
+      const drew = record.winnerId == null || record.winnerBy === "draw";
+      if (won) delta.wins += 1;
+      else if (drew) delta.draws += 1;
+      else delta.losses += 1;
+      delta.goalsFor += side === "home" ? record.homeScore : record.awayScore;
+      delta.goalsAgainst += side === "home" ? record.awayScore : record.homeScore;
+    }
+  }
+  const completed = tournament.championId
+    ? (world.completedTournaments ?? []).find(item => item.id === tournament.id)
+    : null;
   const baseline = {};
   for (const [id, team] of Object.entries(world.teams)) {
-    const teamRecords = records.filter((record) => record.homeId === id || record.awayId === id)
-      .sort((a,b)=>new Date(a.playedAt)-new Date(b.playedAt));
-    const first = teamRecords[0];
-    const originalElo = first ? (first.homeId===id ? first.eloBefore?.home : first.eloBefore?.away) : team.elo;
-    const stats = clone(team.stats);
-    for (const record of teamRecords) {
-      stats.matches=Math.max(0,stats.matches-1);
-      const won=record.winnerId===id;
-      const drew=record.winnerId==null||record.winnerBy==="draw";
-      stats.wins=Math.max(0,stats.wins-(won?1:0));
-      stats.draws=Math.max(0,(stats.draws||0)-(drew?1:0));
-      stats.losses=Math.max(0,stats.losses-(won||drew?0:1));
-      stats.goalsFor=Math.max(0,stats.goalsFor-(record.homeId===id?record.homeScore:record.awayScore));
-      stats.goalsAgainst=Math.max(0,stats.goalsAgainst-(record.homeId===id?record.awayScore:record.homeScore));
-    }
-    const previousPeak=(world.matchHistory??[])
-      .filter(record=>record.tournamentNo!==tournament.number)
-      .flatMap(record=>record.homeId===id?[record.eloAfter?.home]:record.awayId===id?[record.eloAfter?.away]:[])
-      .filter(Number.isFinite);
-    const rankHistory=(team.rankHistory??[]).filter(snapshot=>
-      !(snapshot.tournamentNo===tournament.number && String(snapshot.label).startsWith("After "))
+    const delta = subtract.get(id) ?? { matches: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 };
+    const originalElo = firstElo.get(id);
+    const stats = { ...team.stats };
+    stats.matches = Math.max(0, (stats.matches || 0) - delta.matches);
+    stats.wins = Math.max(0, (stats.wins || 0) - delta.wins);
+    stats.draws = Math.max(0, (stats.draws || 0) - delta.draws);
+    stats.losses = Math.max(0, (stats.losses || 0) - delta.losses);
+    stats.goalsFor = Math.max(0, (stats.goalsFor || 0) - delta.goalsFor);
+    stats.goalsAgainst = Math.max(0, (stats.goalsAgainst || 0) - delta.goalsAgainst);
+    const rankHistory = (team.rankHistory ?? []).filter(snapshot =>
+      !(snapshot.tournamentNo === tournament.number && String(snapshot.label).startsWith("After "))
     );
     if (tournament.championId) {
-      stats.tournaments=Math.max(0,stats.tournaments-1);
-      if (tournament.championId===id) stats.titles=Math.max(0,stats.titles-1);
-      const completed=(world.completedTournaments??[]).find(item=>item.id===tournament.id);
-      if (completed && (completed.championId===id || completed.runnerUpId===id)) stats.finals=Math.max(0,stats.finals-1);
+      stats.tournaments = Math.max(0, stats.tournaments - 1);
+      if (tournament.championId === id) stats.titles = Math.max(0, stats.titles - 1);
+      if (completed && (completed.championId === id || completed.runnerUpId === id)) stats.finals = Math.max(0, stats.finals - 1);
     }
-    baseline[id]={
-      elo:Number.isFinite(originalElo)?originalElo:team.baseElo,
-      peakElo:Math.max(team.baseElo,Number.isFinite(originalElo)?originalElo:team.baseElo,...previousPeak),
+    const restoredElo = Number.isFinite(originalElo) ? originalElo : team.baseElo;
+    const peak = previousPeak.has(id) ? previousPeak.get(id) : -Infinity;
+    baseline[id] = {
+      elo: restoredElo,
+      peakElo: Math.max(team.baseElo, restoredElo, peak),
       stats,
-      bestRank:Math.min(team.startRank||TOTAL_CLUBS,...rankHistory.map(snapshot=>snapshot.rank)),
+      bestRank: Math.min(team.startRank || TOTAL_CLUBS, ...rankHistory.map(snapshot => snapshot.rank)),
       rankHistory
     };
   }
@@ -1778,7 +1851,7 @@ function reconstructTournamentBaseline(world, tournament) {
 }
 
 export function resetTournament(inputWorld) {
-  const world=clone(inputWorld);
+  const world=cloneWorldForWrite(inputWorld);
   const tournament=world.currentTournament;
   if (!tournament) return world;
   const baseline=tournament.beforeTournament ?? reconstructTournamentBaseline(world,tournament);
@@ -1794,11 +1867,13 @@ export function resetTournament(inputWorld) {
   }
   world.matchHistory=(world.matchHistory??[]).filter(record=>record.tournamentNo!==tournament.number);
   world.completedTournaments=(world.completedTournaments??[]).filter(item=>item.id!==tournament.id);
+  const nextHistory = {};
   for (const [id,entries] of Object.entries(world.teamTournamentHistory??{})) {
-    world.teamTournamentHistory[id]=entries.filter(entry=>
+    nextHistory[id]=entries.filter(entry=>
       !(entry.worldNo===world.number && entry.tournamentNo===tournament.number)
     );
   }
+  world.teamTournamentHistory=nextHistory;
   world.liveMatch=null;
   world.completedLiveMatch=null;
   world.currentTournament=null;
@@ -1879,10 +1954,19 @@ function normalizeCompletedTournaments(world) {
   }
 }
 
+function stampWorldRecords(world) {
+  for (const record of world.matchHistory ?? []) {
+    if (record.worldNo === undefined) record.worldNo = world.number;
+    if (record.worldId === undefined) record.worldId = world.id;
+  }
+}
+
 export function hydrateSave(value) {
   if (!value || ![1, 2, 3, 4, SAVE_SCHEMA].includes(value.schemaVersion) || !value.active?.teams) return null;
   const active = migrateLegacyClubIds(value.active);
   const archives = migrateLegacyClubIds(value.archives ?? []);
+  stampWorldRecords(active);
+  for (const archived of archives) stampWorldRecords(archived);
   if (!Number.isFinite(active.tournamentAttempt)) active.tournamentAttempt = 0;
   if (!active.settings || typeof active.settings !== "object") active.settings = {};
   if (typeof active.settings.dynamicElo !== "boolean") active.settings.dynamicElo = true;
