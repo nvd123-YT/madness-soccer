@@ -255,14 +255,17 @@ export default function App() {
   const advanceMinute = () => setWorld((current) => stepMatch(current).world);
   const simulateMatchRest = () => {
     setAutoPlay(false);
-    setWorld((current) => simulateRest(current).world);
+    setWorld((current) => {
+      const result = simulateRest(current);
+      return result.world.liveMatch ? result.world : { ...result.world, completedLiveMatch: null };
+    });
   };
   const simulateOneFixture = (fixtureId) => {
     setAutoPlay(false);
     setWorld((current) => {
       const result=simulateFixture(current,fixtureId);
       if (result.record) setToast(clubName(result.record.homeId)+" "+result.record.homeScore+"–"+result.record.awayScore+" "+clubName(result.record.awayId)+" simulated.");
-      return result.world;
+      return result.record ? { ...result.world, completedLiveMatch: null } : result.world;
     });
   };
   const redrawCurrentTournament = (format = null) => {
@@ -539,11 +542,6 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   const [selectedRoundNo, setSelectedRoundNo] = useState(null);
   const [fixtureLeague, setFixtureLeague] = useState("all");
   const [redrawOpen, setRedrawOpen] = useState(false);
-  const matchPanelRef = useRef(null);
-  useEffect(() => {
-    if (!completedMatch?.recordId) return;
-    matchPanelRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  }, [completedMatch?.recordId]);
   useEffect(() => {
     setSelectedRoundNo(tournament?.roundNo ?? null);
   }, [tournament?.id, tournament?.roundNo]);
@@ -606,7 +604,7 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
         {tournament.roundName === "Preliminary Round" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 1 · BOTTOM-555 ELO ENTRY</strong><p>The 555 lowest clubs on the global Elo ladder enter: {fmt(tournament.preliminaryTeamCount)} clubs, {fmt(tournament.byes.length)} bye and {fmt(tournament.roundMatches.length)} open-draw ties. The {fmt(tournament.directEntryCount)} highest-Elo clubs skip this round and enter Qualifying Round 2.</p></div></div>}
         {tournament.roundName === "Qualifying Round 2" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 2 · OPEN {fmt(tournament.directEntryCount+Math.ceil(tournament.preliminaryTeamCount/2))}-TO-512 CUT</strong><p>The preliminary survivors join the {fmt(tournament.directEntryCount)} highest-Elo direct entrants. Every club—including Manchester City and Chelsea—is in the same open draw: {fmt(tournament.byes.length)} randomly selected byes and {fmt(tournament.roundMatches.length)} random knockout ties create the 512-club main draw.</p></div></div>}
         {champion && <div className="winner-panel"><div className="winner-star">♛</div><div><span className="eyebrow">WINNERS · TOURNAMENT #{tournament.number}</span><h2>{champion.name}</h2><p>The next tournament will begin with every team restored to its original base Elo only in a new world. In this world, the champions' history and ratings remain.</p></div></div>}
-        {matchToDisplay && <LiveMatchPanel panelRef={matchPanelRef} world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} completed={!live} onDismiss={onDismissReport} />}
+        {matchToDisplay && <LiveMatchPanel world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} completed={!live} onDismiss={onDismissReport} />}
         {tournament.format === "league" && tournament.phase !== "qualifying" && !champion && <LeaguePhaseTable tournament={tournament} records={world.matchHistory} onClub={onClub} />}
         <section className="panel fixture-panel">
           <SectionTitle eyebrow="ROUND-BY-ROUND DRAW" title={viewedRound?.roundName ?? "Match list"} aside={<span className="muted-counter">{fmt(roundFixtures.length)} ties · {fmt(roundFixtures.filter((fixture) => fixture.status === "played").length)} played</span>} />
@@ -850,7 +848,7 @@ function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, on
       <div className="fixture-row-actions"><button className="fixture-play" onClick={onPlay} disabled={busy||live}>Watch ↗</button><button className="fixture-simulate" onClick={onSimulate} disabled={busy||live}>Simulate</button></div>}
   </div>;
 }
-function LiveMatchPanel({ panelRef, world, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStep, onSimulate, completed = false, onDismiss }) {
+function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStep, onSimulate, completed = false, onDismiss }) {
   const match = world.liveMatch ?? world.completedLiveMatch;
   if (!match) return null;
   const home = CLUB_BY_ID[match.homeId], away = CLUB_BY_ID[match.awayId];
@@ -871,7 +869,7 @@ function LiveMatchPanel({ panelRef, world, autoPlay, setAutoPlay, matchSpeed, se
     ["Yellow cards", match.homeStats.yellowCards, match.awayStats.yellowCards],
     ["Red cards", match.homeStats.redCards, match.awayStats.redCards]
   ];
-  return <section ref={panelRef} className={"live-centre " + (completed ? "completed" : "")}>
+  return <section className={"live-centre " + (completed ? "completed" : "")}>
     <div className="live-scoreboard">
       <div className="live-head"><span className="live-label"><i /> {completed ? "FULL-TIME MATCH REPORT" : "LIVE MATCH CENTRE"}</span><span>{match.roundName.toUpperCase()} · WORLD #{world.number}</span></div>
       <div className="scoreboard-teams">
