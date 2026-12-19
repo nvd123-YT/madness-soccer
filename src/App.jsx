@@ -4,7 +4,8 @@ import {
   nextScheduledFixture, stepMatch, simulateRest, simulateRound, simulateFixture, resetTournament,
   rankTeams, getHistoryHighlights, getUpsetLeaderboard, getTournamentRoundHistory, getAssociationCoefficientRankings,
   getAllTimeClubRecords, getBestTournamentRun, getMadnessNews, filterUpsetsByWinChance, createNewWorldFrom, serializeSave, hydrateSave,
-  computeLeagueStandings, normalizeCupFormat, LEAGUE_ADVANCING_TEAMS, LEAGUE_PHASE_TEAMS
+  computeLeagueStandings, normalizeCupFormat, LEAGUE_ADVANCING_TEAMS, LEAGUE_PHASE_TEAMS,
+  getLeaguePhaseTeamRecords
 } from "./engine";
 import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
@@ -13,6 +14,8 @@ const NAV = [
   { id: "overview", label: "Overview", icon: "◫" },
   { id: "tournament", label: "Tournament", icon: "⚽" },
   { id: "league-phase", label: "League phase", icon: "▦" },
+  { id: "league-best", label: "Best league phase", icon: "▲" },
+  { id: "league-worst", label: "Worst league phase", icon: "▼" },
   { id: "news", label: "Madness news", icon: "▣" },
   { id: "rankings", label: "World rankings", icon: "↗" },
   { id: "leagues", label: "Leagues", icon: "▤" },
@@ -387,6 +390,8 @@ export default function App() {
                 onClub={openClub} onOpenMatch={openMatch} onDismissReport={dismissMatchReport}
               />}
               {activeTab === "league-phase" && <LeaguePhasePage world={world} allCompleted={allCompleted} onClub={openClub} />}
+              {activeTab === "league-best" && <LeaguePhaseRecordsPage mode="best" allCompleted={allCompleted} onClub={openClub} />}
+              {activeTab === "league-worst" && <LeaguePhaseRecordsPage mode="worst" allCompleted={allCompleted} onClub={openClub} />}
               {activeTab === "news" && <NewsPage stories={madnessNews} onClub={openClub} onOpenMatch={openMatch} />}
               {activeTab === "rankings" && <RankingsPage ranking={filteredRanking} search={rankSearch} setSearch={setRankSearch} onClub={openClub} />}
               {activeTab === "leagues" && <LeaguesPage clubs={CLUBS} world={world} leagueRanking={leagueRanking} onLeague={openLeague} />}
@@ -734,6 +739,62 @@ function LeaguePhasePage({ world, allCompleted, onClub }) {
         </tbody></table></div>
       </section>
     </>}
+  </div>;
+}
+function LeaguePhaseRecordsPage({ mode, allCompleted, onClub }) {
+  const worst = mode === "worst";
+  const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(100);
+  const rows = useMemo(() => getLeaguePhaseTeamRecords(allCompleted, mode), [allCompleted, mode]);
+  const query = search.trim().toLowerCase();
+  const filtered = rows.filter(row => {
+    if (!query) return true;
+    const club = CLUB_BY_ID[row.clubId];
+    const season = "world " + (row.worldNo ?? "") + " cup " + (row.tournamentNo ?? "");
+    return clubName(row.clubId).toLowerCase().includes(query) ||
+      countryName(club).toLowerCase().includes(query) ||
+      String(club?.competition ?? "").toLowerCase().includes(query) ||
+      season.includes(query) ||
+      ("pot " + row.pot).includes(query);
+  });
+  const orderNote = worst
+    ? "Order: lowest goal difference, then fewest goals scored, then most goals conceded. Each row is one club in one league phase season."
+    : "Order: highest goal difference, then most goals scored, then fewest goals conceded. Each row is one club in one league phase season.";
+  return <div className="page-stack league-phase-page league-phase-records-page">
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow">SINGLE-SEASON LEAGUE PHASE RECORDS</div>
+        <h1>{worst ? "Worst" : "Best"} <em>league phase teams</em></h1>
+        <p>{worst
+          ? "The weakest single-season league phase records in history, from every completed league phase cup and world."
+          : "The strongest single-season league phase records in history, from every completed league phase cup and world."}</p>
+      </div>
+      <div className="rank-total"><strong>{fmt(rows.length)}</strong><span>TEAM SEASONS</span></div>
+    </div>
+    {!rows.length
+      ? <EmptyState title="No league phase history yet" text="Complete a league phase cup to record its best and worst single-season teams here." />
+      : <section className="panel league-phase-panel league-phase-full-panel">
+        <div className="league-phase-cup-toolbar">
+          <div className="search-box"><span>⌕</span><input value={search} onChange={event => { setSearch(event.target.value); setLimit(100); }} placeholder="Search club, country, world, cup or pot…" /></div>
+          <span className="muted-counter">{fmt(filtered.length)} of {fmt(rows.length)} team seasons</span>
+        </div>
+        <p className="league-phase-tiebreak-note">{orderNote}</p>
+        <div className="league-phase-full-table-wrap"><table className="ranking-table league-phase-table league-records-table"><thead><tr><th>RANK</th><th>CLUB</th><th>SEASON</th><th>POT</th><th>POS</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr></thead><tbody>
+          {filtered.slice(0, limit).map((row, index) => <tr key={row.key} onClick={() => onClub(row.clubId)}>
+            <td className="rank-cell"><strong>{index + 1}</strong></td>
+            <td><div className="club-cell"><ClubMark club={CLUB_BY_ID[row.clubId]} size="sm" /><strong>{clubName(row.clubId)}</strong>{row.cupChampion && <span className="league-status qualified">CHAMPIONS</span>}</div></td>
+            <td><div className="league-record-season"><span>World {row.worldNo ?? "—"} · Cup {row.tournamentNo ?? "—"}</span>{row.completedAt && <small>{dateFmt(row.completedAt)}</small>}</div></td>
+            <td><span className="pot-chip">POT {row.pot ?? "—"}</span></td>
+            <td>{row.position ?? "—"}</td>
+            <td>{row.played}</td><td>{row.won}</td><td>{row.drawn}</td><td>{row.lost}</td>
+            <td>{row.goalsFor}</td><td>{row.goalsAgainst}</td>
+            <td>{row.goalDifference > 0 ? "+" + row.goalDifference : row.goalDifference}</td>
+            <td className="elo-cell">{row.points}</td>
+          </tr>)}
+          {!filtered.length && <tr><td colSpan="13" className="table-empty">No team seasons matched that search.</td></tr>}
+        </tbody></table></div>
+        {filtered.length > limit && <button className="load-more" onClick={() => setLimit(value => Math.min(value + 100, filtered.length))}>Show {Math.min(100, filtered.length - limit)} more team seasons ↓</button>}
+      </section>}
   </div>;
 }
 function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, onClub, busy }) {

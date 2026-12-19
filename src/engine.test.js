@@ -31,6 +31,7 @@ import {
   buildLeaguePhaseSchedule,
   computeLeagueStandings,
   createLeaguePots,
+  getLeaguePhaseTeamRecords,
   normalizeCupFormat,
   LEAGUE_POT_COUNT,
   LEAGUE_MATCHDAYS,
@@ -1626,7 +1627,59 @@ describe("league phase format", () => {
     const restored = hydrateSave(serializeSave(world, []));
     expect(restored.active.completedTournaments[0].format).toBe("league");
     expect(restored.active.completedTournaments[0].leagueStandings).toHaveLength(936);
+    expect(getLeaguePhaseTeamRecords(world.completedTournaments, "best")).toHaveLength(936);
   }, 60000);
+
+  it("orders best and worst single-season league phase teams by goal difference, goals scored then goals conceded", () => {
+    const standing = (clubId, goalsFor, goalsAgainst, extra = {}) => ({
+      clubId, pot: 1, position: 1, played: 12, won: 0, drawn: 0, lost: 0,
+      goalsFor, goalsAgainst, goalDifference: goalsFor - goalsAgainst, points: 0, ...extra
+    });
+    const completed = [
+      {
+        id: "cup-1", number: 1, worldNo: 1, format: "league", championId: "alpha",
+        completedAt: "2026-01-01T00:00:00.000Z",
+        leagueStandings: [
+          standing("alpha", 22, 12),   // GD +10, GF 22
+          standing("beta", 25, 15),    // GD +10, GF 25
+          standing("gamma", 30, 20),   // GD +10, GF 30
+          standing("delta", 10, 20),   // GD -10
+          standing("epsilon", 10, 25), // GD -15, GF 10
+          standing("zeta", 5, 20)      // GD -15, GF 5
+        ]
+      },
+      {
+        id: "cup-2", number: 2, worldNo: 2, format: "league", championId: "eta",
+        completedAt: "2026-02-01T00:00:00.000Z",
+        leagueStandings: [
+          standing("alpha", 11, 21),   // Same club, new season record
+          standing("eta", 20, 10)
+        ]
+      },
+      { id: "cup-3", number: 1, worldNo: 3, format: "knockout", leagueStandings: null }
+    ];
+    const best = getLeaguePhaseTeamRecords(completed, "best");
+    expect(best.slice(0, 3).map(row => row.clubId)).toEqual(["gamma", "beta", "alpha"]);
+    expect(best.slice(-3).map(row => row.clubId)).toEqual(["delta", "epsilon", "zeta"]);
+    expect(best.filter(row => row.clubId === "alpha")).toHaveLength(2);
+    expect(best.find(row => row.clubId === "eta").cupChampion).toBe(true);
+    const worst = getLeaguePhaseTeamRecords(completed, "worst");
+    expect(worst.slice(0, 3).map(row => row.clubId)).toEqual(["zeta", "epsilon", "delta"]);
+    expect(worst.slice(-3).map(row => row.clubId)).toEqual(["alpha", "beta", "gamma"]);
+  });
+
+  it("uses goals conceded as the third single-season record key", () => {
+    const row = (clubId, goalsAgainst) => ({
+      clubId, pot: 1, position: 1, played: 12, goalsFor: 10, goalsAgainst,
+      goalDifference: 5, points: 30
+    });
+    const completed = [{
+      id: "cup-1", number: 1, worldNo: 1, format: "league", championId: "x",
+      leagueStandings: [row("x", 5), row("y", 3)]
+    }];
+    expect(getLeaguePhaseTeamRecords(completed, "best").map(item => item.clubId)).toEqual(["y", "x"]);
+    expect(getLeaguePhaseTeamRecords(completed, "worst").map(item => item.clubId)).toEqual(["x", "y"]);
+  });
 
   it("keeps league phase progress in saves and defaults old saves to knockout", () => {
     const qualifying = startTournament(createWorld(106), "league");

@@ -1230,3 +1230,8 @@ a { color: var(--lime); }
 .league-phase-full-table-wrap thead th { position:sticky; top:0; z-index:2; background:#0f1a2b; }
 .league-phase-full-table-wrap tbody tr { cursor:pointer; }
 @media(max-width:760px) { .league-phase-cup-toolbar .search-box { max-width:none; flex:1 1 100%; } }
+.league-record-season { display:flex; flex-direction:column; gap:3px; }
+.league-record-season span { color:var(--soft); font:600 9px var(--mono); white-space:nowrap; }
+.league-record-season small { color:var(--muted); font:8px var(--mono); }
+.league-records-table .club-cell .league-status { margin-left:6px; }
+.league-phase-records-page .league-phase-cup-toolbar { padding-top:18px; }

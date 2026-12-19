@@ -541,6 +541,60 @@ export function computeLeagueStandings(tournament, records = []) {
   }));
 }
 
+/**
+ * Single-season league phase records from every completed league-format cup.
+ * Each row is one club in one season. "best" orders by highest goal
+ * difference, then most goals scored, then fewest goals conceded. "worst"
+ * reverses those three keys to lowest goal difference, fewest goals scored
+ * and most goals conceded.
+ */
+export function getLeaguePhaseTeamRecords(completedTournaments = [], order = "best") {
+  const worst = order === "worst";
+  const rows = [];
+  for (const tournament of completedTournaments ?? []) {
+    if (tournament?.format !== "league" || !Array.isArray(tournament.leagueStandings)) continue;
+    for (const row of tournament.leagueStandings) {
+      const goalsFor = Number(row.goalsFor) || 0;
+      const goalsAgainst = Number(row.goalsAgainst) || 0;
+      rows.push({
+        key: (tournament.worldId ?? tournament.worldNo ?? "w") + "-" +
+          (tournament.id ?? tournament.number) + "-" + row.clubId,
+        clubId: row.clubId,
+        worldNo: tournament.worldNo ?? null,
+        tournamentNo: tournament.number ?? null,
+        completedAt: tournament.completedAt ?? null,
+        cupChampion: tournament.championId === row.clubId,
+        position: row.position ?? null,
+        pot: row.pot ?? null,
+        played: Number(row.played) || 0,
+        won: Number(row.won) || 0,
+        drawn: Number(row.drawn) || 0,
+        lost: Number(row.lost) || 0,
+        goalsFor,
+        goalsAgainst,
+        goalDifference: Number.isFinite(Number(row.goalDifference))
+          ? Number(row.goalDifference) : goalsFor - goalsAgainst,
+        points: Number(row.points) || 0
+      });
+    }
+  }
+  const nameOf = id => String(CLUB_BY_ID[id]?.name ?? id);
+  return rows.sort((a, b) => {
+    if (a.goalDifference !== b.goalDifference) {
+      return worst ? a.goalDifference - b.goalDifference : b.goalDifference - a.goalDifference;
+    }
+    if (a.goalsFor !== b.goalsFor) {
+      return worst ? a.goalsFor - b.goalsFor : b.goalsFor - a.goalsFor;
+    }
+    if (a.goalsAgainst !== b.goalsAgainst) {
+      return worst ? b.goalsAgainst - a.goalsAgainst : a.goalsAgainst - b.goalsAgainst;
+    }
+    return nameOf(a.clubId).localeCompare(nameOf(b.clubId)) ||
+      (Number(b.worldNo) - Number(a.worldNo)) ||
+      (Number(b.tournamentNo) - Number(a.tournamentNo));
+  });
+}
+
 function scheduleRound(world, tournament, entrants, roundNameOverride = null, drawOverride = null) {
   const seed = hashSeed(
     world.id + ":" + tournament.number + ":" + (tournament.attempt ?? 0) + ":" +
