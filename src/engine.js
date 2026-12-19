@@ -19,6 +19,22 @@ function cloneLiveMatch(match) {
     penaltyScore: match.penaltyScore ? { ...match.penaltyScore } : match.penaltyScore
   };
 }
+// Worlds returned by cloneWorldForWrite own their matchHistory array after the
+// first append. Later appends in the same simulation push in place instead of
+// copying the whole history for every match.
+const ownedMatchHistories = new WeakSet();
+// The tournament schedule (leagueRounds, pots, entrants) never changes during
+// a cup, so it is shared between states. Only mutable tournament fields are
+// copied, and round fixtures are copied one at a time when they change.
+function cloneTournamentForWrite(tournament) {
+  if (!tournament) return tournament;
+  const { roundMatches, eliminated, ...rest } = tournament;
+  return {
+    ...rest,
+    roundMatches: Array.isArray(roundMatches) ? roundMatches.slice() : [],
+    eliminated: { ...(eliminated ?? {}) }
+  };
+}
 function cloneWorldForWrite(world) {
   const teams = {};
   for (const [id, team] of Object.entries(world.teams)) {
@@ -28,16 +44,10 @@ function cloneWorldForWrite(world) {
       rankHistory: team.rankHistory
     };
   }
-  let currentTournament = world.currentTournament;
-  if (currentTournament) {
-    const { beforeTournament, ...rest } = currentTournament;
-    currentTournament = clone(rest);
-    if (beforeTournament !== undefined) currentTournament.beforeTournament = beforeTournament;
-  }
   return {
     ...world,
     teams,
-    currentTournament,
+    currentTournament: cloneTournamentForWrite(world.currentTournament),
     liveMatch: cloneLiveMatch(world.liveMatch),
     completedLiveMatch: cloneLiveMatch(world.completedLiveMatch)
   };
@@ -500,10 +510,14 @@ export function computeLeagueStandings(tournament, records = []) {
       goalsFor: 0, goalsAgainst: 0, goalDifference: 0, points: 0
     });
   }
-  const leagueRecords = records.filter(record =>
-    Number(record.tournamentNo) === Number(tournament.number) &&
-    (record.stage === "league" || String(record.roundName ?? "").startsWith("League Phase"))
-  );
+  const leagueRecords = [];
+  const tournamentNo = Number(tournament.number);
+  for (const record of records) {
+    if (Number(record.tournamentNo) === tournamentNo &&
+      (record.stage === "league" || String(record.roundName ?? "").startsWith("League Phase"))) {
+      leagueRecords.push(record);
+    }
+  }
   for (const record of leagueRecords) {
     const home = rows.get(record.homeId);
     const away = rows.get(record.awayId);
@@ -815,11 +829,13 @@ function sampleMatchForm(seed) {
 
 function startMatchMutable(world, fixtureId) {
   if (world.liveMatch || !world.currentTournament) return world;
-  const fixture = world.currentTournament.roundMatches.find((item) => item.id === fixtureId)
-    ?? nextScheduledFixture(world);
+  const matches = world.currentTournament.roundMatches;
+  let fixtureIndex = matches.findIndex((item) => item.id === fixtureId);
+  if (fixtureIndex < 0) fixtureIndex = matches.findIndex((item) => item.status === "scheduled");
+  const fixture = fixtureIndex >= 0 ? matches[fixtureIndex] : null;
   if (!fixture || fixture.status !== "scheduled") return world;
   world.completedLiveMatch = null;
-  fixture.status = "live";
+  matches[fixtureIndex] = { ...fixture, status: "live" };
   const tournament = world.currentTournament;
   const seed = hashSeed(fixture.id + ":" + world.seed + ":" + world.matchHistory.length);
   const matchForm = sampleMatchForm(seed);
@@ -838,7 +854,7 @@ function startMatchMutable(world, fixtureId) {
     homeStats: emptyMatchStats(),
     awayStats: emptyMatchStats(),
     events: [{
-      id: fixture.id + "-E0", minute: 0, kind: "kickoff",
+      minute: 0, kind: "kickoff",
       text: "Kick-off! " + CLUB_BY_ID[fixture.homeId].name + " face " + CLUB_BY_ID[fixture.awayId].name + ".",
       homeScore: 0, awayScore: 0
     }],
@@ -861,7 +877,6 @@ function randomNext(match) {
 }
 function emit(match, kind, text) {
   match.events.push({
-    id: match.fixtureId + "-E" + match.events.length,
     minute: match.minute,
     kind,
     text,
@@ -1003,7 +1018,7 @@ export function getTournamentRoundHistory(world, tournamentNo = world.currentTou
       Number(record.tournamentNo) === Number(tournamentNo) && record.roundName
     )
     .sort((a, b) =>
-      (new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime()) ||
+      String(a.playedAt ?? "").localeCompare(String(b.playedAt ?? "")) ||
       String(a.id).localeCompare(String(b.id))
     );
   const grouped = new Map();
@@ -1224,7 +1239,7 @@ export function getUpsetLeaderboard(records = []) {
   return upsets.sort((a, b) =>
     (b.upsetProbability - a.upsetProbability) ||
     (Math.abs(b.homeScore - b.awayScore) - Math.abs(a.homeScore - a.awayScore)) ||
-    (new Date(b.playedAt).getTime() - new Date(a.playedAt).getTime())
+    String(b.playedAt ?? "").localeCompare(String(a.playedAt ?? ""))
   );
 }
 
@@ -1233,7 +1248,8 @@ function finishMatch(world, match) {
   const awayTeam = world.teams[match.awayId];
   const homeBefore = homeTeam.elo;
   const awayBefore = awayTeam.elo;
-  const fixture = world.currentTournament?.roundMatches.find((item) => item.id === match.fixtureId) ?? null;
+  const fixtureIndex = world.currentTournament?.roundMatches.findIndex((item) => item.id === match.fixtureId) ?? -1;
+  const fixture = fixtureIndex >= 0 ? world.currentTournament.roundMatches[fixtureIndex] : null;
   const isDraw = match.homeScore === match.awayScore && !match.penaltyScore;
   const homeWon = match.homeScore > match.awayScore
     || (match.homeScore === match.awayScore && (match.penaltyScore?.home ?? 0) > (match.penaltyScore?.away ?? 0));
@@ -1295,20 +1311,28 @@ function finishMatch(world, match) {
     upsetProbability: isDraw ? 0 : Math.round((1 - winnerExpected) * 1000) / 10,
     winnerWinProbability: isDraw ? 0 : Math.round(winnerExpected * 1000) / 10,
     preMatchExpectedGoals: {home:forecast.homeExpectedGoals,away:forecast.awayExpectedGoals},
-    homeStats: clone(match.homeStats),
-    awayStats: clone(match.awayStats),
-    events: clone(match.events),
+    homeStats: { ...match.homeStats },
+    awayStats: { ...match.awayStats },
+    events: Array.isArray(match.events) ? match.events.slice() : match.events,
     playedAt: new Date().toISOString()
   };
-  world.matchHistory = [...(world.matchHistory ?? []), record];
+  if (ownedMatchHistories.has(world)) {
+    world.matchHistory.push(record);
+  } else {
+    world.matchHistory = [...(world.matchHistory ?? []), record];
+    ownedMatchHistories.add(world);
+  }
   if (fixture) {
-    fixture.status = "played";
-    fixture.homeScore = match.homeScore;
-    fixture.awayScore = match.awayScore;
-    fixture.winnerId = winnerId;
-    fixture.winnerBy = record.winnerBy;
-    fixture.penaltyScore = clone(match.penaltyScore);
-    fixture.recordId = record.id;
+    world.currentTournament.roundMatches[fixtureIndex] = {
+      ...fixture,
+      status: "played",
+      homeScore: match.homeScore,
+      awayScore: match.awayScore,
+      winnerId,
+      winnerBy: record.winnerBy,
+      penaltyScore: match.penaltyScore ? { ...match.penaltyScore } : match.penaltyScore,
+      recordId: record.id
+    };
   }
   world.completedLiveMatch = {
     ...clone(match),
@@ -1414,6 +1438,8 @@ function completeRound(world) {
     const leagueStandings = tournament.format === "league"
       ? clone(tournament.leagueStandings ?? computeLeagueStandings(tournament, world.matchHistory))
       : null;
+    const leagueRowById = new Map((leagueStandings ?? []).map(row => [row.clubId, row]));
+    const nextTeamHistory = { ...world.teamTournamentHistory };
     // entrants is the immutable full tournament field. It is never replaced
     // by the current round's survivors, so every club receives a final record.
     for (const id of tournament.entrants) {
@@ -1434,10 +1460,8 @@ function completeRound(world) {
       team.stats.tournaments += 1;
       if (id === championId) team.stats.titles += 1;
       if (id === championId || id === runnerUpId) team.stats.finals += 1;
-      const leagueRow = leagueStandings?.find(row => row.clubId === id) ?? null;
-      world.teamTournamentHistory = {
-        ...world.teamTournamentHistory,
-        [id]: [{
+      const leagueRow = leagueRowById.get(id) ?? null;
+      nextTeamHistory[id] = [{
         tournamentNo: tournament.number,
         worldNo: world.number,
         place: placement.place,
@@ -1459,9 +1483,9 @@ function completeRound(world) {
             points: leagueRow.points
           }
         } : {})
-        }, ...(world.teamTournamentHistory[id] ?? [])]
-      };
+      }, ...(world.teamTournamentHistory[id] ?? [])];
     }
+    world.teamTournamentHistory = nextTeamHistory;
 
     world.completedTournaments = [{
       id: tournament.id,
@@ -1930,14 +1954,16 @@ function addNewClubEntries(world) {
     if (!team.startRank) {
       team.startRank = row.rank;
       team.bestRank = row.rank;
-      team.rankHistory ??= [];
-      team.rankHistory.push({
-        label: "Added to club field",
-        tournamentNo: 0,
-        rank: row.rank,
-        elo: team.elo,
-        date: createdAt
-      });
+      team.rankHistory = [
+        ...(team.rankHistory ?? []),
+        {
+          label: "Added to club field",
+          tournamentNo: 0,
+          rank: row.rank,
+          elo: team.elo,
+          date: createdAt
+        }
+      ];
     }
   }
   return world;
@@ -2153,5 +2179,5 @@ export function getMadnessNews(records = [], completedTournaments = [], activeTo
     });
   }
 
-  return stories.sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime()).slice(0, 100);
+  return stories.sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? ""))).slice(0, 100);
 }

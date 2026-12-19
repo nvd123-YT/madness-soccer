@@ -125,10 +125,12 @@ export default function App() {
       return;
     }
     setSaveStatus("saving");
+    // Save after a short idle period, so auto-play and fast simulation do not
+    // rewrite storage between every minute or match.
     const handle = window.setTimeout(async () => {
       const status = await saveSave(serializeSave(world, archives));
       setSaveStatus(status === "failed" ? "failed" : "saved");
-    }, 450);
+    }, 1200);
     return () => window.clearTimeout(handle);
   }, [world, archives, loaded]);
 
@@ -167,14 +169,28 @@ export default function App() {
     const allWorlds = [...archives, world];
     return allWorlds.flatMap((item) => (item.completedTournaments ?? []).map((tournament) => ({ ...tournament, worldNo: item.number, worldId: item.id }))).sort((a, b) => (b.worldNo - a.worldNo) || (b.number - a.number));
   }, [archives, world.completedTournaments, world.number, world.id]);
+  const selectedClub = selectedClubId ? CLUB_BY_ID[selectedClubId] : null;
+  const viewingClub = Boolean(selectedClub);
+  const viewingLeague = !viewingClub && Boolean(selectedAssociation);
+  // Only calculate the history tables that the visible page needs. Scanning
+  // every saved match for every hidden tab made each new result slower as the
+  // archive grew.
+  const needsHighlights = !viewingClub && !viewingLeague && (activeTab === "overview" || activeTab === "history");
+  const needsUpsets = !viewingClub && !viewingLeague && activeTab === "upsets";
+  const needsLeagueRanking = !viewingClub && (viewingLeague || activeTab === "leagues" || activeTab === "league-rankings");
+  const needsClubRecords = !viewingClub && !viewingLeague && activeTab === "history";
+  const needsNews = !viewingClub && !viewingLeague && activeTab === "news";
+  const needsClubDirectory = !viewingClub && !viewingLeague && activeTab === "clubs";
   const highlights = useMemo(() => {
+    if (!needsHighlights) return null;
     const emptyWorld = { matchHistory: allRecords };
     return getHistoryHighlights(emptyWorld);
-  }, [allRecords]);
-  const allUpsets = useMemo(() => getUpsetLeaderboard(allRecords), [allRecords]);
-  const leagueRanking = useMemo(() => getAssociationCoefficientRankings(allRecords), [allRecords]);
-  const clubRecords = useMemo(() => getAllTimeClubRecords(allRecords, allCompleted), [allRecords, allCompleted]);
+  }, [allRecords, needsHighlights]);
+  const allUpsets = useMemo(() => needsUpsets ? getUpsetLeaderboard(allRecords) : [], [allRecords, needsUpsets]);
+  const leagueRanking = useMemo(() => needsLeagueRanking ? getAssociationCoefficientRankings(allRecords) : [], [allRecords, needsLeagueRanking]);
+  const clubRecords = useMemo(() => needsClubRecords ? getAllTimeClubRecords(allRecords, allCompleted) : null, [allRecords, allCompleted, needsClubRecords]);
   const clubTournamentHistories = useMemo(() => {
+    if (!needsClubDirectory && !selectedClubId) return {};
     const histories = {};
     for (const savedWorld of [...archives, world]) {
       for (const [clubId, entries] of Object.entries(savedWorld.teamTournamentHistory ?? {})) {
@@ -182,17 +198,19 @@ export default function App() {
       }
     }
     return histories;
-  }, [archives, world.teamTournamentHistory, world.number, world.id]);
-  const clubBestRuns = useMemo(() => Object.fromEntries(
+  }, [archives, world.teamTournamentHistory, world.number, world.id, needsClubDirectory, selectedClubId]);
+  const clubBestRuns = useMemo(() => needsClubDirectory ? Object.fromEntries(
     CLUBS.map(club => [club.id, getBestTournamentRun(clubTournamentHistories[club.id] ?? [])])
-  ), [clubTournamentHistories]);
-  const madnessNews = useMemo(() => getMadnessNews(
+  ) : {}, [clubTournamentHistories, needsClubDirectory]);
+  const selectedClubBestRun = useMemo(() => selectedClubId
+    ? getBestTournamentRun(clubTournamentHistories[selectedClubId] ?? [])
+    : null, [selectedClubId, clubTournamentHistories]);
+  const madnessNews = useMemo(() => needsNews ? getMadnessNews(
     allRecords,
     allCompleted,
     world.currentTournament ? { ...world.currentTournament, worldNo: world.number, worldId: world.id } : null
-  ), [allRecords, allCompleted, world.currentTournament, world.number, world.id]);
+  ) : [], [allRecords, allCompleted, world.currentTournament, world.number, world.id, needsNews]);
   const currentLeader = ranking[0];
-  const selectedClub = selectedClubId ? CLUB_BY_ID[selectedClubId] : null;
   const selectedMatch = selectedMatchId ? allRecords.find(record=>record.id===selectedMatchId) : null;
   const filteredRanking = useMemo(() => {
     const q = rankSearch.trim().toLowerCase();
@@ -373,7 +391,7 @@ export default function App() {
 
     <main className="page-shell">
       {selectedClub
-        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} allCompleted={allCompleted} bestRun={clubBestRuns[selectedClub.id]} tab={clubPageTab} setTab={setClubPageTab} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
+        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} allCompleted={allCompleted} bestRun={selectedClubBestRun} tab={clubPageTab} setTab={setClubPageTab} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
         : selectedAssociation
           ? <LeagueProfilePage
               association={selectedAssociation} clubs={CLUBS} world={world} ranking={ranking}
@@ -430,7 +448,7 @@ export default function App() {
 
 function Overview({ world, ranking, currentLeader, allCompleted, highlights, onTab, onClub, onStart }) {
   const tournament = world.currentTournament;
-  const latest = [...world.matchHistory].slice(-5).reverse();
+  const latest = world.matchHistory.slice(-5).reverse();
   const champion = tournament?.championId ? CLUB_BY_ID[tournament.championId] : null;
   return <div className="content-grid">
     <section className="hero-panel">
@@ -526,7 +544,7 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   }, [tournament?.id, tournament?.roundNo]);
   const archivedRounds = useMemo(
     () => tournament ? getTournamentRoundHistory(world, tournament.number) : [],
-    [world, tournament?.number]
+    [world.matchHistory, tournament?.number]
   ).map((round, index) => ({ ...round, roundNo: index + 1 }));
   const currentRound = tournament ? {
     roundNo: tournament.roundNo,
@@ -686,7 +704,9 @@ function LeaguePhasePage({ world, allCompleted, onClub }) {
       });
     }
     return list.sort((a, b) => (b.worldNo - a.worldNo) || (b.tournamentNo - a.tournamentNo));
-  }, [world, allCompleted, currentHasTable]);
+  }, [world.id, world.number, world.matchHistory, allCompleted, currentHasTable,
+    current?.id, current?.number, current?.phase, current?.championId,
+    current?.leagueStandings, current?.completedAt]);
   const [selectedKey, setSelectedKey] = useState(null);
   const [search, setSearch] = useState("");
   useEffect(() => {
@@ -866,7 +886,7 @@ function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpee
         </div>)}</div>
       </div>
       <div className="panel commentary-panel"><SectionTitle eyebrow={completed ? "THE COMPLETE REPORT" : "THE LIVE FEED"} title="Play-by-play" aside={<span className={completed ? "fulltime-label" : "live-small-dot"}>{completed ? "FULL TIME" : "LIVE"}</span>} />
-        <div className="commentary-feed">{[...match.events].reverse().slice(0,80).map((event,index)=><div className={"event-row event-"+event.kind} key={event.id ?? index}>
+        <div className="commentary-feed">{match.events.slice(-80).reverse().map((event,index)=><div className={"event-row event-"+event.kind} key={event.id ?? index}>
           <span className="event-minute">{event.minute}'</span><span className="event-marker">{event.kind==="goal"?"⚽":event.kind==="card"?"▰":event.kind==="penalty"?"●":event.kind==="kickoff"?"◉":"·"}</span><p>{event.text}</p>
         </div>)}</div>
       </div>
@@ -1284,7 +1304,9 @@ function UpsetsPage({ upsets, onClub, onOpenMatch }) {
 }
 
 function HistoryPage({ world, allRecords, highlights, clubRecords, onClub, onOpenMatch, showAll, setShowAll }) {
-  const recent = [...allRecords].sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt)).slice(0,showAll?allRecords.length:30);
+  const recent = useMemo(() => [...allRecords]
+    .sort((a, b) => String(b.playedAt ?? "").localeCompare(String(a.playedAt ?? "")))
+    .slice(0, showAll ? allRecords.length : 30), [allRecords, showAll]);
   const currentWorldCount = world.matchHistory.length;
   return <div className="page-stack">
     <div className="page-heading"><div><div className="eyebrow">NOTHING EVER DISAPPEARS</div><h1>History & <em>records</em></h1><p>Match records, club milestones and statistical history preserved across worlds. Tournament honours have their own page.</p></div><div className="rank-total"><strong>{fmt(allRecords.length)}</strong><span>HISTORICAL MATCHES</span></div></div>
@@ -1448,16 +1470,21 @@ function ClubProfile({ club, world, archives, ranking, allRecords, allCompleted,
   const history=(world.teamTournamentHistory[club.id]??[]);
   const archivedHistory=archives.flatMap((item)=>item.teamTournamentHistory?.[club.id]??[]);
   const combined=[...history,...archivedHistory].sort((a,b)=>(b.worldNo-a.worldNo)||(b.tournamentNo-a.tournamentNo));
-  const leagueSeasons=getClubLeaguePhaseSeasons(club.id, world, allCompleted);
+  const leagueSeasons=useMemo(() => getClubLeaguePhaseSeasons(club.id, world, allCompleted), [
+    club.id, world.number, world.id, world.currentTournament?.number,
+    world.currentTournament?.format, world.currentTournament?.championId,
+    world.currentTournament?.completedAt, world.currentTournament?.leagueStandings,
+    allCompleted
+  ]);
   const archivedRankings=archives.map((item)=>item.teams?.[club.id]).filter(Boolean);
   const allTimeBestRank=Math.min(state?.bestRank||TOTAL_CLUBS,...archivedRankings.map((team)=>team.bestRank||TOTAL_CLUBS));
   const rankingTimeline=[
     ...(state?.rankHistory??[]),
     ...archives.flatMap((item)=>item.teams?.[club.id]?.rankHistory??[])
   ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,12);
-  const matches=allRecords
+  const matches=useMemo(() => allRecords
     .filter(record=>record.homeId===club.id||record.awayId===club.id)
-    .sort((a,b)=>new Date(b.playedAt)-new Date(a.playedAt));
+    .sort((a,b)=>String(b.playedAt ?? "").localeCompare(String(a.playedAt ?? ""))), [allRecords, club.id]);
   const query=matchSearch.trim().toLowerCase();
   const filteredMatches=matches.filter(record=>!query||[
     clubName(record.homeId),clubName(record.awayId),record.roundName,
