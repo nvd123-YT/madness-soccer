@@ -5,7 +5,7 @@ import {
   rankTeams, getHistoryHighlights, getUpsetLeaderboard, getTournamentRoundHistory, getAssociationCoefficientRankings,
   getAllTimeClubRecords, getBestTournamentRun, getMadnessNews, filterUpsetsByWinChance, createNewWorldFrom, serializeSave, hydrateSave,
   computeLeagueStandings, normalizeCupFormat, LEAGUE_ADVANCING_TEAMS, LEAGUE_PHASE_TEAMS,
-  getLeaguePhaseTeamRecords
+  getLeaguePhaseTeamRecords, getClubLeaguePhaseSeasons
 } from "./engine";
 import { loadSave, saveSave, clearSave } from "./storage";
 import "./styles.css";
@@ -364,7 +364,7 @@ export default function App() {
 
     <main className="page-shell">
       {selectedClub
-        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} bestRun={clubBestRuns[selectedClub.id]} tab={clubPageTab} setTab={setClubPageTab} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
+        ? <ClubProfile club={selectedClub} world={world} archives={archives} ranking={ranking} allRecords={allRecords} allCompleted={allCompleted} bestRun={clubBestRuns[selectedClub.id]} tab={clubPageTab} setTab={setClubPageTab} onOpenMatch={openMatch} onLeague={() => openLeague(selectedClub.association)} onBack={() => setSelectedClubId(null)} />
         : selectedAssociation
           ? <LeagueProfilePage
               association={selectedAssociation} clubs={CLUBS} world={world} ranking={ranking}
@@ -1430,7 +1430,7 @@ function MatchDetailsModal({ record, onClose, onClub }) {
   </div>;
 }
 
-function ClubProfile({ club, world, archives, ranking, allRecords, bestRun, tab, setTab, onOpenMatch, onLeague, onBack }) {
+function ClubProfile({ club, world, archives, ranking, allRecords, allCompleted, bestRun, tab, setTab, onOpenMatch, onLeague, onBack }) {
   const [historyLimit,setHistoryLimit] = useState(30);
   const [matchLimit,setMatchLimit] = useState(30);
   const [matchSearch,setMatchSearch] = useState("");
@@ -1439,6 +1439,7 @@ function ClubProfile({ club, world, archives, ranking, allRecords, bestRun, tab,
   const history=(world.teamTournamentHistory[club.id]??[]);
   const archivedHistory=archives.flatMap((item)=>item.teamTournamentHistory?.[club.id]??[]);
   const combined=[...history,...archivedHistory].sort((a,b)=>(b.worldNo-a.worldNo)||(b.tournamentNo-a.tournamentNo));
+  const leagueSeasons=getClubLeaguePhaseSeasons(club.id, world, allCompleted);
   const archivedRankings=archives.map((item)=>item.teams?.[club.id]).filter(Boolean);
   const allTimeBestRank=Math.min(state?.bestRank||TOTAL_CLUBS,...archivedRankings.map((team)=>team.bestRank||TOTAL_CLUBS));
   const rankingTimeline=[
@@ -1459,6 +1460,7 @@ function ClubProfile({ club, world, archives, ranking, allRecords, bestRun, tab,
     ["overview","Overview"],
     ["rankings","Rankings"],
     ["statistics","Statistics"],
+    ["season-history","Season history"],
     ["tournament-history","Tournament history"],
     ["match-history","Match history"],
     ["about","About"]
@@ -1517,6 +1519,25 @@ function ClubProfile({ club, world, archives, ranking, allRecords, bestRun, tab,
         <Metric label="Goal difference" value={(goalDifference>0?"+":"")+fmt(goalDifference)} detail="Current world"/>
         <Metric label="Finals reached" value={fmt(state?.stats.finals??0)} detail="Current world"/>
       </div>
+    </section>}
+
+    {tab==="season-history" && <section className="panel league-section-panel club-tab-panel">
+      <SectionTitle eyebrow="ALL WORLDS · LEAGUE PHASE" title="Season history" aside={<span className="muted-counter">{leagueSeasons.length} {leagueSeasons.length===1?"season":"seasons"}</span>}/>
+      <p className="league-phase-tiebreak-note club-season-note">One row per league phase season. A new row appears as soon as Matchday 12 finishes, before the knockout rounds end.</p>
+      {leagueSeasons.length
+        ? <div className="league-phase-full-table-wrap"><table className="ranking-table league-phase-table club-season-table"><thead><tr><th>SEASON</th><th>POS</th><th>POT</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th><th>STATUS</th></tr></thead><tbody>
+          {leagueSeasons.map(season=><tr key={season.key}>
+            <td><div className="league-record-season"><span>World {season.worldNo??"—"} · Cup {season.tournamentNo??"—"}</span>{season.completedAt?<small>{dateFmt(season.completedAt)}</small>:<small>League phase complete · knockout underway</small>}</div></td>
+            <td>{season.position??"—"}</td>
+            <td><span className="pot-chip">POT {season.pot??"—"}</span></td>
+            <td>{season.played}</td><td>{season.won}</td><td>{season.drawn}</td><td>{season.lost}</td>
+            <td>{season.goalsFor}</td><td>{season.goalsAgainst}</td>
+            <td>{season.goalDifference>0?"+"+season.goalDifference:season.goalDifference}</td>
+            <td className="elo-cell">{season.points}</td>
+            <td><span className={"league-status "+(season.cupChampion?"qualified":season.qualified?"qualified":"eliminated")}>{season.cupChampion?"Champion":season.qualified?"Round of 512":"Eliminated"}</span></td>
+          </tr>)}
+        </tbody></table></div>
+        : <p className="profile-empty">No completed league phase season yet. This list fills as soon as the club finishes Matchday 12 of a league phase cup.</p>}
     </section>}
 
     {tab==="tournament-history" && <section className="panel league-section-panel club-tab-panel">

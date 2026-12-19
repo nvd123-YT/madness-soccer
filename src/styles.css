@@ -1235,3 +1235,5 @@ a { color: var(--lime); }
 .league-record-season small { color:var(--muted); font:8px var(--mono); }
 .league-records-table .club-cell .league-status { margin-left:6px; }
 .league-phase-records-page .league-phase-cup-toolbar { padding-top:18px; }
+.club-season-note { padding:0 0 10px; }
+.club-season-table { width:100%; }

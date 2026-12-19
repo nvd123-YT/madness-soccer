@@ -598,6 +598,51 @@ export function getLeaguePhaseTeamRecords(completedTournaments = [], order = "be
   });
 }
 
+/** Single-season league phase history for one club, newest first.
+ *  Includes the active cup as soon as its league phase table exists (after Matchday 12). */
+export function getClubLeaguePhaseSeasons(clubId, activeWorld = null, completedTournaments = []) {
+  const seasons = [];
+  const add = (tournament, worldNo, worldId, live) => {
+    if (!clubId || tournament?.format !== "league" || !Array.isArray(tournament.leagueStandings)) return;
+    const row = tournament.leagueStandings.find(item => item.clubId === clubId);
+    if (!row) return;
+    const goalsFor = Number(row.goalsFor) || 0;
+    const goalsAgainst = Number(row.goalsAgainst) || 0;
+    const position = row.position ?? null;
+    seasons.push({
+      key: (worldId ?? worldNo ?? "w") + "-" + (tournament.id ?? tournament.number) + "-" + clubId,
+      worldNo: worldNo ?? null,
+      worldId: worldId ?? null,
+      tournamentNo: tournament.number ?? null,
+      completedAt: tournament.completedAt ?? null,
+      live: Boolean(live),
+      cupChampion: tournament.championId === clubId,
+      position,
+      pot: row.pot ?? null,
+      played: Number(row.played) || 0,
+      won: Number(row.won) || 0,
+      drawn: Number(row.drawn) || 0,
+      lost: Number(row.lost) || 0,
+      goalsFor,
+      goalsAgainst,
+      goalDifference: Number.isFinite(Number(row.goalDifference))
+        ? Number(row.goalDifference) : goalsFor - goalsAgainst,
+      points: Number(row.points) || 0,
+      qualified: position !== null && position <= LEAGUE_ADVANCING_TEAMS
+    });
+  };
+  for (const tournament of completedTournaments ?? []) {
+    add(tournament, tournament.worldNo, tournament.worldId, false);
+  }
+  const current = activeWorld?.currentTournament;
+  if (current && current.format === "league" && Array.isArray(current.leagueStandings) && !current.championId) {
+    add(current, activeWorld.number ?? null, activeWorld.id ?? null, true);
+  }
+  return seasons.sort((a, b) =>
+    (Number(b.worldNo) - Number(a.worldNo)) || (Number(b.tournamentNo) - Number(a.tournamentNo))
+  );
+}
+
 function scheduleRound(world, tournament, entrants, roundNameOverride = null, drawOverride = null) {
   const seed = hashSeed(
     world.id + ":" + tournament.number + ":" + (tournament.attempt ?? 0) + ":" +

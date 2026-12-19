@@ -32,6 +32,7 @@ import {
   computeLeagueStandings,
   createLeaguePots,
   getLeaguePhaseTeamRecords,
+  getClubLeaguePhaseSeasons,
   normalizeCupFormat,
   LEAGUE_POT_COUNT,
   LEAGUE_MATCHDAYS,
@@ -1603,6 +1604,25 @@ describe("league phase format", () => {
     expect(standings).toHaveLength(936);
     expect(new Set(tournament.currentEntrants)).toEqual(new Set(standings.slice(0, 512).map(row => row.clubId)));
     expect(tournament.roundMatches.every(fixture => fixture.stage === "knockout")).toBe(true);
+  }, 30000);
+
+  it("adds a club season history row as soon as league phase Matchday 12 finishes", () => {
+    let world = simulateRound(startTournament(createWorld(111), "league")).world;
+    world.currentTournament.leagueRoundCount = 1;
+    world = simulateRound(world).world;
+    expect(world.currentTournament.leagueStandings).toHaveLength(936);
+    expect(world.currentTournament.championId).toBeFalsy();
+    expect(world.currentTournament.phase).toBe("main");
+    const clubId = world.currentTournament.leagueStandings[0].clubId;
+    const seasons = getClubLeaguePhaseSeasons(clubId, world, []);
+    expect(seasons).toHaveLength(1);
+    expect(seasons[0].live).toBe(true);
+    expect(seasons[0].worldNo).toBe(world.number);
+    expect(seasons[0].played).toBe(1);
+    expect(seasons[0].position).toBe(1);
+    expect(seasons[0].qualified).toBe(true);
+    const otherId = world.currentTournament.leagueStandings[935].clubId;
+    expect(getClubLeaguePhaseSeasons(otherId, world, [])[0].qualified).toBe(false);
   }, 30000);
 
   it("stores completed league phase tables and team records for past cups", () => {
