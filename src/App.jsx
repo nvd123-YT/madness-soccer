@@ -540,8 +540,10 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   const [redrawOpen, setRedrawOpen] = useState(false);
   useEffect(() => {
     setSelectedRoundNo(tournament?.roundNo ?? null);
-    setFixtureLeague("all");
   }, [tournament?.id, tournament?.roundNo]);
+  useEffect(() => {
+    setFixtureLeague("all");
+  }, [tournament?.id]);
   const archivedRounds = useMemo(
     () => tournament ? getTournamentRoundHistory(world, tournament.number) : [],
     [world.matchHistory, tournament?.number]
@@ -567,10 +569,12 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
     CLUB_BY_ID[fixture.homeId]?.competition,
     CLUB_BY_ID[fixture.awayId]?.competition
   ]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const activeFixtureLeague = fixtureLeague === "all" || fixtureLeagues.includes(fixtureLeague)
+    ? fixtureLeague : "all";
   const visibleFixtures = roundFixtures.filter(fixture => {
     const home = CLUB_BY_ID[fixture.homeId];
     const away = CLUB_BY_ID[fixture.awayId];
-    const matchesLeague = fixtureLeague === "all" || home?.competition === fixtureLeague || away?.competition === fixtureLeague;
+    const matchesLeague = activeFixtureLeague === "all" || home?.competition === activeFixtureLeague || away?.competition === activeFixtureLeague;
     const matchesSearch = !query ||
       clubName(fixture.homeId).toLowerCase().includes(query) ||
       clubName(fixture.awayId).toLowerCase().includes(query) ||
@@ -601,13 +605,13 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
         <section className="panel fixture-panel">
           <SectionTitle eyebrow="ROUND-BY-ROUND DRAW" title={viewedRound?.roundName ?? "Match list"} aside={<span className="muted-counter">{fmt(roundFixtures.length)} ties · {fmt(roundFixtures.filter((fixture) => fixture.status === "played").length)} played</span>} />
           <div className="round-history-tabs" aria-label="Tournament rounds">
-            {roundViews.map((round) => <button key={round.roundNo} className={round.roundNo === activeRoundNo ? "active" : ""} onClick={() => { setSelectedRoundNo(round.roundNo); setFixtureLeague("all"); setMatchLimit(48); }}>
+            {roundViews.map((round) => <button key={round.roundNo} className={round.roundNo === activeRoundNo ? "active" : ""} onClick={() => { setSelectedRoundNo(round.roundNo); setMatchLimit(48); }}>
               <span>ROUND {round.roundNo}</span><strong>{round.roundName}</strong><small>{fmt(round.fixtures.filter((fixture) => fixture.status === "played").length)} / {fmt(round.fixtures.length)} played</small>
             </button>)}
           </div>
           <div className="fixture-toolbar">
             <div className="search-box"><span>⌕</span><input value={matchSearch} onChange={(e)=>{setMatchSearch(e.target.value);setMatchLimit(48);}} placeholder="Find a club or filter by status…" /></div>
-            <label className="fixture-league-select"><span>LEAGUE</span><select value={fixtureLeague} onChange={event=>{setFixtureLeague(event.target.value);setMatchLimit(48);}}><option value="all">All leagues</option>{fixtureLeagues.map(league=><option key={league} value={league}>{league}</option>)}</select></label>
+            <label className="fixture-league-select"><span>LEAGUE</span><select value={activeFixtureLeague} onChange={event=>{setFixtureLeague(event.target.value);setMatchLimit(48);}}><option value="all">All leagues</option>{fixtureLeagues.map(league=><option key={league} value={league}>{league}</option>)}</select></label>
             <span className="muted-counter fixture-filter-count">{fmt(visibleFixtures.length)} fixtures</span>
             {viewingCurrentRound && !champion && <div className="fixture-actions"><button className="button-outline" disabled={!scheduledFixture || !!live} onClick={()=>onPlay(scheduledFixture?.id)}>Play next fixture →</button><button className="button-primary" disabled={!scheduledFixture || !!live} onClick={onSimulateRound}>Simulate entire round ↗</button></div>}
             {!viewingCurrentRound && <span className="muted-counter">Completed round · results archived</span>}
