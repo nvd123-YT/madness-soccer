@@ -1630,7 +1630,7 @@ describe("league phase format", () => {
     expect(getLeaguePhaseTeamRecords(world.completedTournaments, "best")).toHaveLength(936);
   }, 60000);
 
-  it("orders best and worst single-season league phase teams by goal difference, goals scored then goals conceded", () => {
+  it("orders best and worst single-season league phase teams by points, goal difference, goals scored then goals conceded", () => {
     const standing = (clubId, goalsFor, goalsAgainst, extra = {}) => ({
       clubId, pot: 1, position: 1, played: 12, won: 0, drawn: 0, lost: 0,
       goalsFor, goalsAgainst, goalDifference: goalsFor - goalsAgainst, points: 0, ...extra
@@ -1666,6 +1666,23 @@ describe("league phase format", () => {
     const worst = getLeaguePhaseTeamRecords(completed, "worst");
     expect(worst.slice(0, 3).map(row => row.clubId)).toEqual(["zeta", "epsilon", "delta"]);
     expect(worst.slice(-3).map(row => row.clubId)).toEqual(["alpha", "beta", "gamma"]);
+  });
+
+  it("puts points before goal difference on the best and worst pages", () => {
+    const standing = (clubId, goalsFor, goalsAgainst, points) => ({
+      clubId, pot: 1, position: 1, played: 12, won: 0, drawn: 0, lost: 0,
+      goalsFor, goalsAgainst, goalDifference: goalsFor - goalsAgainst, points
+    });
+    const completed = [{
+      id: "cup-1", number: 1, worldNo: 1, format: "league", championId: "high",
+      leagueStandings: [
+        standing("high", 30, 10, 12), // More points, huge positive goal difference
+        standing("mid", 5, 20, 1),
+        standing("low", 20, 18, 0)    // Zero points, positive goal difference
+      ]
+    }];
+    expect(getLeaguePhaseTeamRecords(completed, "best").map(row => row.clubId)).toEqual(["high", "mid", "low"]);
+    expect(getLeaguePhaseTeamRecords(completed, "worst").map(row => row.clubId)).toEqual(["low", "mid", "high"]);
   });
 
   it("uses goals conceded as the third single-season record key", () => {

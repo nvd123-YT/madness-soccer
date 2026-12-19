@@ -580,6 +580,9 @@ export function getLeaguePhaseTeamRecords(completedTournaments = [], order = "be
   }
   const nameOf = id => String(CLUB_BY_ID[id]?.name ?? id);
   return rows.sort((a, b) => {
+    if (a.points !== b.points) {
+      return worst ? a.points - b.points : b.points - a.points;
+    }
     if (a.goalDifference !== b.goalDifference) {
       return worst ? a.goalDifference - b.goalDifference : b.goalDifference - a.goalDifference;
     }

@@ -758,8 +758,8 @@ function LeaguePhaseRecordsPage({ mode, allCompleted, onClub }) {
       ("pot " + row.pot).includes(query);
   });
   const orderNote = worst
-    ? "Order: lowest goal difference, then fewest goals scored, then most goals conceded. Each row is one club in one league phase season."
-    : "Order: highest goal difference, then most goals scored, then fewest goals conceded. Each row is one club in one league phase season.";
+    ? "Order: fewest points, then lowest goal difference, then fewest goals scored, then most goals conceded. Each row is one club in one league phase season."
+    : "Order: most points, then highest goal difference, then most goals scored, then fewest goals conceded. Each row is one club in one league phase season.";
   return <div className="page-stack league-phase-page league-phase-records-page">
     <div className="page-heading">
       <div>
