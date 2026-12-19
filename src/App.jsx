@@ -32,6 +32,7 @@ const dateFmt = (value) => value ? new Date(value).toLocaleDateString(undefined,
 const signed = (value) => (value > 0 ? "+" : "") + fmt(value);
 const clubName = (id) => CLUB_BY_ID[id]?.name ?? "Unknown club";
 const countryName = (club) => club?.association ?? club?.associationId ?? "—";
+const matchText = (value) => String(value ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const roundShort = (value) => value === "Preliminary Round" ? "PRELIM" : value ?? "—";
 const bestRunLabel = (run) => !run ? "No completed run" : run.result === "Champion" || run.place === 1 ? "Champions" : run.result === "Runner-up" || run.place === 2 ? "Runner-up" : run.roundName ?? run.result ?? "—";
 const winnerWinChance = (record) => Math.round(Number(record?.winnerWinProbability ?? (100-(record?.upsetProbability ?? 0)))*10)/10;
@@ -538,6 +539,11 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
   const [selectedRoundNo, setSelectedRoundNo] = useState(null);
   const [fixtureLeague, setFixtureLeague] = useState("all");
   const [redrawOpen, setRedrawOpen] = useState(false);
+  const matchPanelRef = useRef(null);
+  useEffect(() => {
+    if (!completedMatch?.recordId) return;
+    matchPanelRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [completedMatch?.recordId]);
   useEffect(() => {
     setSelectedRoundNo(tournament?.roundNo ?? null);
   }, [tournament?.id, tournament?.roundNo]);
@@ -600,7 +606,7 @@ function TournamentPage({ world, fixtures, allFixtureCount, playedFixtures, sche
         {tournament.roundName === "Preliminary Round" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 1 · BOTTOM-555 ELO ENTRY</strong><p>The 555 lowest clubs on the global Elo ladder enter: {fmt(tournament.preliminaryTeamCount)} clubs, {fmt(tournament.byes.length)} bye and {fmt(tournament.roundMatches.length)} open-draw ties. The {fmt(tournament.directEntryCount)} highest-Elo clubs skip this round and enter Qualifying Round 2.</p></div></div>}
         {tournament.roundName === "Qualifying Round 2" && !champion && <div className="prelim-note"><span>✳</span><div><strong>QUALIFYING ROUND 2 · OPEN {fmt(tournament.directEntryCount+Math.ceil(tournament.preliminaryTeamCount/2))}-TO-512 CUT</strong><p>The preliminary survivors join the {fmt(tournament.directEntryCount)} highest-Elo direct entrants. Every club—including Manchester City and Chelsea—is in the same open draw: {fmt(tournament.byes.length)} randomly selected byes and {fmt(tournament.roundMatches.length)} random knockout ties create the 512-club main draw.</p></div></div>}
         {champion && <div className="winner-panel"><div className="winner-star">♛</div><div><span className="eyebrow">WINNERS · TOURNAMENT #{tournament.number}</span><h2>{champion.name}</h2><p>The next tournament will begin with every team restored to its original base Elo only in a new world. In this world, the champions' history and ratings remain.</p></div></div>}
-        {matchToDisplay && <LiveMatchPanel world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} completed={!live} onDismiss={onDismissReport} />}
+        {matchToDisplay && <LiveMatchPanel panelRef={matchPanelRef} world={world} autoPlay={autoPlay} setAutoPlay={setAutoPlay} matchSpeed={matchSpeed} setMatchSpeed={setMatchSpeed} onStep={onStep} onSimulate={onSimulate} completed={!live} onDismiss={onDismissReport} />}
         {tournament.format === "league" && tournament.phase !== "qualifying" && !champion && <LeaguePhaseTable tournament={tournament} records={world.matchHistory} onClub={onClub} />}
         <section className="panel fixture-panel">
           <SectionTitle eyebrow="ROUND-BY-ROUND DRAW" title={viewedRound?.roundName ?? "Match list"} aside={<span className="muted-counter">{fmt(roundFixtures.length)} ties · {fmt(roundFixtures.filter((fixture) => fixture.status === "played").length)} played</span>} />
@@ -641,22 +647,23 @@ function LeaguePhaseTable({ tournament, records, onClub }) {
   const standings = useMemo(() => computeLeagueStandings(tournament, records), [tournament, records]);
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(60);
-  const query = search.trim().toLowerCase();
+  const query = matchText(search.trim());
   const filtered = standings.filter(row => {
     if (!query) return true;
     const club = CLUB_BY_ID[row.clubId];
-    return clubName(row.clubId).toLowerCase().includes(query) ||
-      countryName(club).toLowerCase().includes(query) ||
-      String(club?.competition ?? "").toLowerCase().includes(query) ||
+    return matchText(clubName(row.clubId)).includes(query) ||
+      matchText(countryName(club)).includes(query) ||
+      matchText(club?.competition).includes(query) ||
       ("pot " + row.pot).includes(query);
   });
+  const visibleRows = query ? filtered : filtered.slice(0, limit);
   const leagueComplete = tournament.phase !== "league";
   return <section className="panel league-phase-panel">
     <SectionTitle eyebrow="LEAGUE PHASE TABLE" title={"All " + fmt(standings.length) + " clubs"} aside={<span className="muted-counter">Top {fmt(LEAGUE_ADVANCING_TEAMS)} advance to the Round of 512</span>} />
     <p className="league-phase-tiebreak-note">Order: points, goal difference, goals scored, fewest goals conceded, head-to-head points, head-to-head goal difference, head-to-head goals scored, wins, then club name.</p>
     <div className="league-table-toolbar"><div className="search-box"><span>⌕</span><input value={search} onChange={event => { setSearch(event.target.value); setLimit(60); }} placeholder="Search club, country or pot…" /></div><span className="muted-counter">{fmt(filtered.length)} clubs</span></div>
     <div className="ranking-table-wrap league-phase-table-wrap"><table className="ranking-table league-phase-table"><thead><tr><th>POS</th><th>POT</th><th>CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th><th>STATUS</th></tr></thead><tbody>
-      {filtered.slice(0, limit).map(row => <tr key={row.clubId} className={row.position === LEAGUE_ADVANCING_TEAMS ? "qualification-cut-row" : ""} onClick={() => onClub(row.clubId)}>
+      {visibleRows.map(row => <tr key={row.clubId} className={row.position === LEAGUE_ADVANCING_TEAMS ? "qualification-cut-row" : ""} onClick={() => onClub(row.clubId)}>
         <td className="rank-cell"><strong>{row.position}</strong></td>
         <td><span className="pot-chip">POT {row.pot ?? "—"}</span></td>
         <td><div className="club-cell"><ClubMark club={CLUB_BY_ID[row.clubId]} size="sm" /><strong>{clubName(row.clubId)}</strong></div></td>
@@ -666,7 +673,7 @@ function LeaguePhaseTable({ tournament, records, onClub }) {
       </tr>)}
       {!filtered.length && <tr><td colSpan="12" className="table-empty">No clubs matched that search.</td></tr>}
     </tbody></table></div>
-    {filtered.length > limit && <button className="load-more" onClick={() => setLimit(n => Math.min(n + 100, filtered.length))}>Show {Math.min(100, filtered.length - limit)} more clubs ↓</button>}
+    {!query && filtered.length > limit && <button className="load-more" onClick={() => setLimit(n => Math.min(n + 100, filtered.length))}>Show {Math.min(100, filtered.length - limit)} more clubs ↓</button>}
     <div className="table-footer"><span>{leagueComplete ? "League phase complete · top " + fmt(LEAGUE_ADVANCING_TEAMS) + " advanced to the Round of 512" : fmt(standings.filter(row => row.played > 0).length) + " clubs have played at least one match"}</span><span>12 matches each · 6 home · 6 away</span></div>
   </section>;
 }
@@ -718,13 +725,13 @@ function LeaguePhasePage({ world, allCompleted, onClub }) {
     if (!cups.some(cup => cup.key === selectedKey)) setSelectedKey(cups[0].key);
   }, [cups, selectedKey]);
   const selectedCup = cups.find(cup => cup.key === selectedKey) ?? cups[0] ?? null;
-  const query = search.trim().toLowerCase();
+  const query = matchText(search.trim());
   const rows = (selectedCup?.standings ?? []).filter(row => {
     if (!query) return true;
     const club = CLUB_BY_ID[row.clubId];
-    return clubName(row.clubId).toLowerCase().includes(query) ||
-      countryName(club).toLowerCase().includes(query) ||
-      String(club?.competition ?? "").toLowerCase().includes(query) ||
+    return matchText(clubName(row.clubId)).includes(query) ||
+      matchText(countryName(club)).includes(query) ||
+      matchText(club?.competition).includes(query) ||
       ("pot " + row.pot).includes(query);
   });
   const defaultFormat = normalizeCupFormat(world.settings?.cupFormat);
@@ -779,17 +786,18 @@ function LeaguePhaseRecordsPage({ mode, allCompleted, onClub }) {
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(100);
   const rows = useMemo(() => getLeaguePhaseTeamRecords(allCompleted, mode), [allCompleted, mode]);
-  const query = search.trim().toLowerCase();
+  const query = matchText(search.trim());
   const filtered = rows.filter(row => {
     if (!query) return true;
     const club = CLUB_BY_ID[row.clubId];
     const season = "world " + (row.worldNo ?? "") + " cup " + (row.tournamentNo ?? "");
-    return clubName(row.clubId).toLowerCase().includes(query) ||
-      countryName(club).toLowerCase().includes(query) ||
-      String(club?.competition ?? "").toLowerCase().includes(query) ||
+    return matchText(clubName(row.clubId)).includes(query) ||
+      matchText(countryName(club)).includes(query) ||
+      matchText(club?.competition).includes(query) ||
       season.includes(query) ||
       ("pot " + row.pot).includes(query);
   });
+  const visibleRows = query ? filtered : filtered.slice(0, limit);
   const orderNote = worst
     ? "Order: fewest points, then lowest goal difference, then fewest goals scored, then most goals conceded. Each row is one club in one league phase season."
     : "Order: most points, then highest goal difference, then most goals scored, then fewest goals conceded. Each row is one club in one league phase season.";
@@ -813,7 +821,7 @@ function LeaguePhaseRecordsPage({ mode, allCompleted, onClub }) {
         </div>
         <p className="league-phase-tiebreak-note">{orderNote}</p>
         <div className="league-phase-full-table-wrap"><table className="ranking-table league-phase-table league-records-table"><thead><tr><th>RANK</th><th>CLUB</th><th>SEASON</th><th>POT</th><th>POS</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr></thead><tbody>
-          {filtered.slice(0, limit).map((row, index) => <tr key={row.key} onClick={() => onClub(row.clubId)}>
+          {visibleRows.map((row, index) => <tr key={row.key} onClick={() => onClub(row.clubId)}>
             <td className="rank-cell"><strong>{index + 1}</strong></td>
             <td><div className="club-cell"><ClubMark club={CLUB_BY_ID[row.clubId]} size="sm" /><strong>{clubName(row.clubId)}</strong>{row.cupChampion && <span className="league-status qualified">CHAMPIONS</span>}</div></td>
             <td><div className="league-record-season"><span>World {row.worldNo ?? "—"} · Cup {row.tournamentNo ?? "—"}</span>{row.completedAt && <small>{dateFmt(row.completedAt)}</small>}</div></td>
@@ -826,7 +834,7 @@ function LeaguePhaseRecordsPage({ mode, allCompleted, onClub }) {
           </tr>)}
           {!filtered.length && <tr><td colSpan="13" className="table-empty">No team seasons matched that search.</td></tr>}
         </tbody></table></div>
-        {filtered.length > limit && <button className="load-more" onClick={() => setLimit(value => Math.min(value + 100, filtered.length))}>Show {Math.min(100, filtered.length - limit)} more team seasons ↓</button>}
+        {!query && filtered.length > limit && <button className="load-more" onClick={() => setLimit(value => Math.min(value + 100, filtered.length))}>Show {Math.min(100, filtered.length - limit)} more team seasons ↓</button>}
       </section>}
   </div>;
 }
@@ -842,7 +850,7 @@ function FixtureRow({ fixture, index, roundName, onPlay, onSimulate, onStats, on
       <div className="fixture-row-actions"><button className="fixture-play" onClick={onPlay} disabled={busy||live}>Watch ↗</button><button className="fixture-simulate" onClick={onSimulate} disabled={busy||live}>Simulate</button></div>}
   </div>;
 }
-function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStep, onSimulate, completed = false, onDismiss }) {
+function LiveMatchPanel({ panelRef, world, autoPlay, setAutoPlay, matchSpeed, setMatchSpeed, onStep, onSimulate, completed = false, onDismiss }) {
   const match = world.liveMatch ?? world.completedLiveMatch;
   if (!match) return null;
   const home = CLUB_BY_ID[match.homeId], away = CLUB_BY_ID[match.awayId];
@@ -863,7 +871,7 @@ function LiveMatchPanel({ world, autoPlay, setAutoPlay, matchSpeed, setMatchSpee
     ["Yellow cards", match.homeStats.yellowCards, match.awayStats.yellowCards],
     ["Red cards", match.homeStats.redCards, match.awayStats.redCards]
   ];
-  return <section className={"live-centre " + (completed ? "completed" : "")}>
+  return <section ref={panelRef} className={"live-centre " + (completed ? "completed" : "")}>
     <div className="live-scoreboard">
       <div className="live-head"><span className="live-label"><i /> {completed ? "FULL-TIME MATCH REPORT" : "LIVE MATCH CENTRE"}</span><span>{match.roundName.toUpperCase()} · WORLD #{world.number}</span></div>
       <div className="scoreboard-teams">
