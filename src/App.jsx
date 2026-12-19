@@ -214,14 +214,14 @@ export default function App() {
   const currentLeader = ranking[0];
   const selectedMatch = selectedMatchId ? allRecords.find(record=>record.id===selectedMatchId) : null;
   const filteredRanking = useMemo(() => {
-    const q = rankSearch.trim().toLowerCase();
+    const q = matchText(rankSearch.trim());
     if (!q) return ranking;
-    return ranking.filter(({ club }) => club.name.toLowerCase().includes(q) || countryName(club).toLowerCase().includes(q) || club.competition.toLowerCase().includes(q));
+    return ranking.filter(({ club }) => matchText(club.name).includes(q) || matchText(countryName(club)).includes(q) || matchText(club.competition) === q);
   }, [ranking, rankSearch]);
   const filteredClubs = useMemo(() => {
-    const q = clubSearch.trim().toLowerCase();
+    const q = matchText(clubSearch.trim());
     if (!q) return CLUBS;
-    return CLUBS.filter((club) => club.name.toLowerCase().includes(q) || countryName(club).toLowerCase().includes(q) || club.competition.toLowerCase().includes(q));
+    return CLUBS.filter((club) => matchText(club.name).includes(q) || matchText(countryName(club)).includes(q) || matchText(club.competition) === q);
   }, [clubSearch]);
 
   const openClub = (id) => {
@@ -653,7 +653,7 @@ function LeaguePhaseTable({ tournament, records, onClub }) {
     const club = CLUB_BY_ID[row.clubId];
     return matchText(clubName(row.clubId)).includes(query) ||
       matchText(countryName(club)).includes(query) ||
-      matchText(club?.competition).includes(query) ||
+      matchText(club?.competition) === query ||
       ("pot " + row.pot).includes(query);
   });
   const visibleRows = query ? filtered : filtered.slice(0, limit);
@@ -731,7 +731,7 @@ function LeaguePhasePage({ world, allCompleted, onClub }) {
     const club = CLUB_BY_ID[row.clubId];
     return matchText(clubName(row.clubId)).includes(query) ||
       matchText(countryName(club)).includes(query) ||
-      matchText(club?.competition).includes(query) ||
+      matchText(club?.competition) === query ||
       ("pot " + row.pot).includes(query);
   });
   const defaultFormat = normalizeCupFormat(world.settings?.cupFormat);
@@ -793,7 +793,7 @@ function LeaguePhaseRecordsPage({ mode, allCompleted, onClub }) {
     const season = "world " + (row.worldNo ?? "") + " cup " + (row.tournamentNo ?? "");
     return matchText(clubName(row.clubId)).includes(query) ||
       matchText(countryName(club)).includes(query) ||
-      matchText(club?.competition).includes(query) ||
+      matchText(club?.competition) === query ||
       season.includes(query) ||
       ("pot " + row.pot).includes(query);
   });
